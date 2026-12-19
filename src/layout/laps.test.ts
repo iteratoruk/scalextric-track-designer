@@ -109,6 +109,21 @@ describe("lane lengths", () => {
     expect(lengths(pieces)).toEqual([[875, 875]]);
   });
 
+  test("lanes that part and take their own routes are each measured along them", () => {
+    const pieces: Placed[] = ring("a", S, S);
+    pieces[0]!.mates = [pieces[0]!.mates[0]!, null];
+    pieces[1]!.mates = [null, pieces[1]!.mates[1]!];
+    const single = (uid: string): Placed => ({ uid, defId: ONE, pos: { x: 0, y: 0 }, rotation: 0, mates: [null, null] });
+    pieces.push(...["l", "r1", "r2", "r3"].map(single));
+    join(pieces, "a0", 4, "l", 0);
+    join(pieces, "l", 1, "a1", 3);
+    join(pieces, "a0", 5, "r1", 0); // the long way round
+    join(pieces, "r1", 1, "r2", 0);
+    join(pieces, "r2", 1, "r3", 0);
+    join(pieces, "r3", 1, "a1", 2);
+    expect(lengths(pieces)).toEqual([[1225, 875]]);
+  });
+
   test("the built circuit: every lane is followed once, and ends meet all the way round", () => {
     const built = closeLoops(circuit01());
     const circuits = circuitsOf(built);

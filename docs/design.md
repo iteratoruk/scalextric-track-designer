@@ -90,6 +90,9 @@ two-lane end, so a pit entry can leave from one lane while single-lane straights
 carry the other past it. Its position is the middle of the lane, so it fits either
 half without being turned round.
 
+Nothing keeps the two lanes side by side. Each has its own rails, so one can leave the
+other, take any route and rejoin, and `circuitsOf` measures each along its own.
+
 A two-lane end is still one joint: whole to whole, or a single lane on either half or
 both. Two two-lane ends never join one lane across. `Placed.mates` has an entry per
 connector, and grows two more for each connector's halves only while one is joined.
@@ -360,7 +363,8 @@ from the red that marks an open loop or a piece that doesn't fit.
 The **palette** works everything out from the catalogue (`src/palette/pieces.ts`):
 which group a piece is in, its size, and what finds it. Pieces that need a Digital
 powerbase (`digital`) have a group of their own, and those no longer sold
-(`discontinued`) say so there and in the printed list. Pictures share one scale,
+(`discontinued`) say so there and in the printed list. Everything
+with a one-lane end shares a group, where the pit lanes are marked Digital only. Pictures share one scale,
 set by the longest piece. Beside each is how many the layout uses.
 
 The **status bar** suggests what can be done now, given the tool in hand and the

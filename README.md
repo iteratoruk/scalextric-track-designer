@@ -27,15 +27,16 @@ for the full plan):
 | C7018 | Start Grid            | 175 × 156 mm, with a staggered grid box on each lane; for analogue and Digital; ships 2 per pack |
 | C8545 | Analogue Powerbase    | 175 × 156 mm, plus its sockets: about 142 mm along one side, standing out 42 mm, so it needs room there |
 | C8211 | Leap Ramp             | 350 × 156 mm in all: a 173 mm ramp up, a 53 mm gap and a 124 mm ramp down; the chevrons point the way to go; not for Digital |
-| C7016 | Single Lane Half Straight | 175 × 78 mm; joins either half of a two-lane end, to carry one lane past a pit lane; ships 4 per pack |
 | C8202 | R1 Curve (45°)        | Outer R 214 mm, inner R 58 mm, centre-line 136 mm    |
 | C8278 | R1 Half Curve (22.5°) | Same radii as C8202; 8 pieces make a 180° hairpin    |
 | C8201 | R1 Hairpin (90°)      | R1 radius, both slots towards the outside (39 mm out and 7.5 mm in from the centre line); 2 pieces = 180°; enter/exit via C8246 sideswipes |
 | C8210 | Straight Crossover    | Two 409 mm straights at 90°, asymmetric `+`; crossing 117 mm from one end of each, 292 mm from the other; 4 connectors |
 | C8295 | Elevated Crossover    | Two 233 mm straights at 90°, one elevated; 4 connectors |
-| C7036 | Straight Lane Change  | 525 × 156 mm; Digital only; cars enter at the end with the two sensor dots, and can cross either way |
+| C7016 | Single Lane Half Straight | 175 × 78 mm; joins either half of a two-lane end, so one lane can go its own way, or past a pit lane; ships 4 per pack |
+| C7017 | R3 Single Lane Inner (22.5°) | The inner half of an R3 bend: 370 to 448 mm, 78 mm wide, one slot; joins either half of a two-lane end; ships 4 per pack |
 | C7014 | Pit Lane, left hand   | Entry and exit (two palette items), each 525 mm; Digital only. One lane wide (78 mm) where it leaves the main track, two (156 mm) where the pit lane has parted |
 | C7015 | Pit Lane, right hand  | Its mirror image |
+| C7036 | Straight Lane Change  | 525 × 156 mm; Digital only; cars enter at the end with the two sensor dots, and can cross either way |
 | C7007 | Lane Change Curve (left, out to in) | R2 radius, 90° (= 2 × C8206); Digital only; discontinued. Cars enter at the end with the sensor dot |
 | C7008 | Lane Change Curve (right, out to in) | The same for a right-hand bend; discontinued |
 | C7009 | Lane Change Curve (left, in to out) | As C7007, changing the other way; discontinued |
@@ -44,7 +45,6 @@ for the full plan):
 | C8206 | R2 Curve (45°)        | Outer R 370 mm, inner R 214 mm, centre-line 292 mm   |
 | C8234 | R2 Half Curve (22.5°) | Same radii as C8206; 8 pieces make a 180° hairpin    |
 | C8204 | R3 Curve (22.5°)      | Outer R 526 mm, inner R 370 mm, centre-line 448 mm   |
-| C7017 | R3 Single Lane Inner (22.5°) | The inner half of an R3 bend: 370 to 448 mm, 78 mm wide, one slot; joins either half of a two-lane end; ships 4 per pack |
 | C8235 | R4 Curve (22.5°)      | Outer R 682 mm, inner R 526 mm, centre-line 604 mm   |
 | C8203 | Racing Curve          | R2 radius, 90° (= 2 × C8206); slots cross over so inside lane becomes outside; sold as C8193, a pack of 2 |
 | C8240 | R1 Outer Border (45°) | Kerb & barrier on the outside of an R1 curve; from R 214 mm out to 278 mm (64 mm: rumble, sand, barrier); clips concentrically to a C8202 (one section), a C8201 hairpin (two sections) or two C8278 half-curves; ships 4 per pack |
@@ -102,7 +102,7 @@ fits any mix of lengths, and can hang past the end of a short one.
   screen at any zoom (at most 60 mm); catch rings show which end a
   dragged piece will join, and a ghost shows where it will lie
 - Single-lane track and pit lanes join half of a two-lane end, leaving the other
-  half for another piece
+  half for another piece. A lane can part from the other and take its own route
 - Connected pieces drag as a rigid chain; the chain re-snaps on drop. Hovering
   over a piece tints everything that would move with it
 - Closing a circuit shares any small misfit across its joints (up to 0.5 mm /
