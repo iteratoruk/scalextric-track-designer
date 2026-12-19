@@ -146,6 +146,7 @@ body.pan-ready.pan-active, body.pan-ready.pan-active * { cursor: grabbing !impor
 
 .free-connector { fill: rgba(255, 255, 255, 0.9); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
 
+.piece.ghost { opacity: 0.55; pointer-events: none; }
 .snap-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.55; vector-effect: non-scaling-stroke; pointer-events: none; }
 .snap-ring.target { fill: rgba(74, 168, 255, 0.18); stroke-width: 2.5; stroke-opacity: 1; }
 .open-loop-ring { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: stroke; }

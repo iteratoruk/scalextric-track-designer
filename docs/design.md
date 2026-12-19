@@ -119,8 +119,13 @@ be turned round always loses to an in-range end that needn't be.
 
 While a piece or chain is dragged, every free end it could attach to is ringed
 at the current radius, and the one it will attach to if dropped now is
-highlighted. (During a drag from the palette the browser hides which piece is
-coming, so the rings show without a highlight.)
+highlighted. A border shows a ghost of itself in the slot it will take. Both work
+for pieces dragged in from the palette too: browsers hide a drag's data until it
+is dropped, so the palette tells the canvas which piece it is carrying.
+
+The preview and the drop both ask `findDropSnap`, so what is shown is what
+happens. A border riding on a dragged curve stays with it, however close it
+passes to another curve.
 
 Loop closure doesn't use the snap radius: whether a loop closes is for the
 joints to decide, never the zoom.

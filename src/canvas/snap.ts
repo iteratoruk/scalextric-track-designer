@@ -359,3 +359,24 @@ export function findChainSnap(
   }
   return best?.snap ?? null;
 }
+
+/** What a drop will attach to: a free end, or a border slot on a host. */
+export type DropSnap = { kind: "end"; snap: ChainSnap } | { kind: "slot"; snap: BorderSnap };
+
+/** Where the dragged pieces will attach if dropped now. The drag preview and the
+ *  drop itself both ask this, so what is shown is what happens. `reach` is the
+ *  snap radius, in mm, for track ends and for border slots. */
+export function findDropSnap(
+  moving: Placed[],
+  others: Placed[],
+  reach: { end: number; slot: number },
+): DropSnap | null {
+  const end = findChainSnap(moving, others, reach.end);
+  if (end) return { kind: "end", snap: end };
+  for (const piece of moving) {
+    if (piece.host) continue; // riding on a dragged curve, so it stays with it
+    const slot = findBorderSnap(piece, others, reach.slot);
+    if (slot) return { kind: "slot", snap: slot };
+  }
+  return null;
+}

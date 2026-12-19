@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rotate, worldConnector, findBorderSnap, findChainSnap, snapRadius, SNAP_REACH, BORDER_SNAP_REACH } from "./snap";
+import { rotate, worldConnector, findBorderSnap, findChainSnap, findDropSnap, snapRadius, SNAP_REACH, BORDER_SNAP_REACH } from "./snap";
 import { getDef } from "../catalogue";
 import type { Placed, Vec } from "../types";
 
@@ -666,3 +666,36 @@ describe("snap reach: how close a dropped piece must be to attach", () => {
   });
 });
 
+describe("what a drop attaches to", () => {
+  const reach = { end: 60, slot: 100 };
+  const curve = (uid: string, x: number, y: number): Placed => ({
+    uid, defId: "c8206-r2-curve", pos: { x, y }, rotation: 0, mates: [null, null],
+  });
+  const border = (x: number, y: number, host?: string): Placed => ({
+    uid: "k", defId: "c8228-r2-outer-border", pos: { x, y }, rotation: 0, mates: [], host,
+  });
+
+  test("track attaches to the nearest free end", () => {
+    const drop = findDropSnap([curve("b", 340, 10)], [placed({ uid: "a" })], reach);
+    expect(drop).toMatchObject({ kind: "end", snap: { movingUid: "b", movingIdx: 0, targetUid: "a", targetIdx: 1 } });
+  });
+
+  test("a loose border attaches to the nearest slot on a host it fits", () => {
+    const drop = findDropSnap([border(1030, 1020)], [curve("h", 1000, 1000)], reach);
+    expect(drop).toMatchObject({ kind: "slot", snap: { borderUid: "k", hostUid: "h", rotation: 0 } });
+  });
+
+  test("each kind has its own reach", () => {
+    expect(findDropSnap([border(1080, 1000)], [curve("h", 1000, 1000)], reach)?.kind).toBe("slot");
+    expect(findDropSnap([curve("b", 430, 0)], [placed({ uid: "a" })], reach)).toBeNull();
+  });
+
+  test("a border riding on a dragged curve stays with it, however near another curve", () => {
+    const moving = [curve("b", 1000, 1070), border(1000, 1070, "b")];
+    expect(findDropSnap(moving, [curve("h", 1000, 1000)], reach)).toBeNull();
+  });
+
+  test("out of reach of everything, a drop attaches to nothing", () => {
+    expect(findDropSnap([border(2000, 2000)], [curve("h", 1000, 1000)], reach)).toBeNull();
+  });
+});

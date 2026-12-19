@@ -1,3 +1,4 @@
+import { setPaletteDrag } from "../canvas/canvas";
 import { catalogue } from "../catalogue";
 import type { PieceDef } from "../types";
 
@@ -28,7 +29,9 @@ function makeItem(def: PieceDef): HTMLElement {
     if (!ev.dataTransfer) return;
     ev.dataTransfer.setData("application/x-piece", def.id);
     ev.dataTransfer.effectAllowed = "copy";
+    setPaletteDrag(def.id);
   });
+  item.addEventListener("dragend", () => setPaletteDrag(null));
 
   return item;
 }

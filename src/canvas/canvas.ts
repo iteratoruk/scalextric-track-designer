@@ -19,8 +19,7 @@ import {
 import { renderRoom } from "./room";
 import { renderPiece } from "./piece";
 import {
-  findChainSnap,
-  findBorderSnap,
+  findDropSnap,
   snapRadius,
   SNAP_REACH,
   BORDER_SNAP_REACH,
@@ -57,7 +56,8 @@ type DragState = {
 
 let dragState: DragState | null = null;
 let pressDragged = false; // whether the latest press turned into a drag
-let paletteDragActive = false;
+// The piece being dragged in from the palette, and where it is over the canvas.
+let paletteDrag: { defId: string; at: Vec | null } | null = null;
 let panState: { startScreen: Vec; startView: { x: number; y: number } } | null = null;
 let spaceDown = false;
 
@@ -94,6 +94,18 @@ export function zoomToFit() {
   renderOverlay();
 }
 
+/** Tell the canvas which piece a palette drag is carrying, or null when it ends.
+ *  Browsers hide a drag's data until it is dropped, too late for a preview. */
+export function setPaletteDrag(defId: string | null) {
+  paletteDrag = defId === null ? null : { defId, at: null };
+  renderOverlay();
+}
+
+function newPiece(defId: string, pos: Vec): Placed {
+  const mates = getDef(defId).connectors.map(() => null);
+  return { uid: newUid(), defId, pos, rotation: 0, mates };
+}
+
 function viewBoxString() {
   return `${view.x} ${view.y} ${view.w} ${view.h}`;
 }
@@ -126,7 +138,7 @@ function renderOverlay() {
       overlayLayer.appendChild(makeFreeDot(c.pos));
     }
   }
-  for (const ring of renderSnapRings()) overlayLayer.appendChild(ring);
+  overlayLayer.append(...renderDropPreview());
   for (const loop of openLoops(track)) {
     overlayLayer.appendChild(renderOpenLoop(loop));
   }
@@ -139,33 +151,63 @@ function renderOverlay() {
   }
 }
 
-/** While a piece or chain is being dragged (or a piece dragged in from the
- *  palette), ring every free end it could attach to with the current snap
- *  radius, and highlight the one it will attach to if dropped now. */
-function renderSnapRings(): SVGElement[] {
-  if (!(dragState?.moved || paletteDragActive)) return [];
-  const { track } = getState();
-  const moving = new Set(dragState?.uids ?? []);
-  const inside = track.pieces.filter((p) => moving.has(p.uid));
-  if (dragState && inside.every((p) => p.mates.length === 0)) return []; // borders snap to slots, not ends
-  const outside = track.pieces.filter((p) => !moving.has(p.uid));
+/** The pieces being dragged, and the rest of the track. A piece coming from the
+ *  palette isn't placed yet, so stand in the one that dropping it would add. */
+function dragged(): { moving: Placed[]; others: Placed[] } | null {
+  const { pieces } = getState().track;
+  if (dragState?.moved) {
+    const uids = new Set(dragState.uids);
+    return {
+      moving: pieces.filter((p) => uids.has(p.uid)),
+      others: pieces.filter((p) => !uids.has(p.uid)),
+    };
+  }
+  if (paletteDrag?.at) {
+    return { moving: [newPiece(paletteDrag.defId, paletteDrag.at)], others: pieces };
+  }
+  return null;
+}
+
+function dropSnap(moving: Placed[], others: Placed[]) {
+  const scale = pxPerMm();
+  return findDropSnap(moving, others, {
+    end: snapRadius(SNAP_REACH, scale),
+    slot: snapRadius(BORDER_SNAP_REACH, scale),
+  });
+}
+
+/** Show where a drag will attach if dropped now. Track rings every free end with
+ *  the current snap radius and fills the one it will join; a border shows a
+ *  ghost of itself in the slot it will take. */
+function renderDropPreview(): SVGElement[] {
+  const drag = dragged();
+  if (!drag) return [];
+  const drop = dropSnap(drag.moving, drag.others);
+  const out: SVGElement[] = [];
+
+  if (drop?.kind === "slot") {
+    const { borderUid, pos, rotation } = drop.snap;
+    const border = drag.moving.find((p) => p.uid === borderUid)!;
+    const ghost = renderPiece({ ...border, pos, rotation }, false);
+    ghost.removeAttribute("data-uid"); // a picture, not the piece
+    ghost.classList.add("ghost");
+    out.push(ghost);
+  }
+
+  if (drag.moving.every((p) => p.mates.length === 0)) return out; // borders take slots, not ends
   const radius = snapRadius(SNAP_REACH, pxPerMm());
-  const target = dragState ? findChainSnap(inside, outside, radius) : null;
-  const rings: SVGElement[] = [];
-  for (const piece of outside) {
+  for (const piece of drag.others) {
     piece.mates.forEach((m, idx) => {
       if (m) return;
       const c = worldConnector(piece, idx);
-      const ring = document.createElementNS(NS, "circle");
+      const hit = drop?.kind === "end" && drop.snap.targetUid === piece.uid && drop.snap.targetIdx === idx;
+      const ring = makeCircle(radius, hit ? "snap-ring target" : "snap-ring");
       ring.setAttribute("cx", String(c.pos.x));
       ring.setAttribute("cy", String(c.pos.y));
-      ring.setAttribute("r", String(radius));
-      const hit = target?.targetUid === piece.uid && target.targetIdx === idx;
-      ring.setAttribute("class", hit ? "snap-ring target" : "snap-ring");
-      rings.push(ring);
+      out.push(ring);
     });
   }
-  return rings;
+  return out;
 }
 
 /** Screen pixels per mm at the current zoom (the viewBox is letterboxed). */
@@ -358,33 +400,27 @@ function attachEvents() {
   host.addEventListener("dragover", (ev) => {
     ev.preventDefault();
     if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
-    if (!paletteDragActive) {
-      paletteDragActive = true;
-      render();
-    }
+    if (!paletteDrag) return;
+    // This fires continually, even when the pointer is still.
+    const at = pointerToWorld(ev);
+    if (at.x === paletteDrag.at?.x && at.y === paletteDrag.at.y) return;
+    paletteDrag.at = at;
+    renderOverlay();
   });
   host.addEventListener("dragleave", (ev) => {
     if (ev.relatedTarget && host.contains(ev.relatedTarget as Node)) return;
-    paletteDragActive = false;
-    render();
+    if (paletteDrag) paletteDrag.at = null;
+    renderOverlay();
   });
   host.addEventListener("drop", (ev) => {
     ev.preventDefault();
-    paletteDragActive = false;
+    paletteDrag = null;
     const defId = ev.dataTransfer?.getData("application/x-piece");
     if (!defId) return;
-    const world = pointerToWorld(ev);
-    const def = getDef(defId);
-    const piece: Placed = {
-      uid: newUid(),
-      defId,
-      pos: world,
-      rotation: 0,
-      mates: new Array(def.connectors.length).fill(null),
-    };
+    const piece = newPiece(defId, pointerToWorld(ev));
     gesture(() => {
       addPiece(piece);
-      tryChainSnap([piece.uid]);
+      trySnap([piece.uid]);
       tryCloseLoops([piece.uid]);
       select(piece.uid);
     });
@@ -467,7 +503,7 @@ function finishDrag() {
   dragState = null;
   if (dropped) {
     try {
-      tryChainSnap(dropped);
+      trySnap(dropped);
       tryCloseLoops(dropped);
     } finally {
       commitGesture();
@@ -476,25 +512,15 @@ function finishDrag() {
   render();
 }
 
-function tryChainSnap(componentUids: string[]) {
-  const { track } = getState();
-  const set = new Set(componentUids);
-  const inside = track.pieces.filter((p) => set.has(p.uid));
-  const outside = track.pieces.filter((p) => !set.has(p.uid));
-  const snap = findChainSnap(inside, outside, snapRadius(SNAP_REACH, pxPerMm()));
-  if (snap) {
-    applyChainSnap(snap, componentUids);
-    return;
-  }
-  // Borders have no connectors, so findChainSnap skips them — clip any moving
-  // border onto a host curve concentrically instead.
-  for (const piece of inside) {
-    const bsnap = findBorderSnap(piece, outside, snapRadius(BORDER_SNAP_REACH, pxPerMm()));
-    if (bsnap) {
-      applyBorderSnap(bsnap);
-      break;
-    }
-  }
+function trySnap(droppedUids: string[]) {
+  const { pieces } = getState().track;
+  const set = new Set(droppedUids);
+  const drop = dropSnap(
+    pieces.filter((p) => set.has(p.uid)),
+    pieces.filter((p) => !set.has(p.uid)),
+  );
+  if (drop?.kind === "end") applyChainSnap(drop.snap, droppedUids);
+  else if (drop?.kind === "slot") applyBorderSnap(drop.snap);
 }
 
 /** After a drop has snapped, close any loop the dropped pieces now complete,
