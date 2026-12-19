@@ -1,4 +1,6 @@
-import { addFromPalette, setPaletteDrag } from "../canvas/canvas";
+import { addFromPalette, carryFromPalette, dropFromPalette, setPaletteDrag } from "../canvas/canvas";
+import { isDrag } from "../canvas/drag";
+import { onTouchChange, usingTouch } from "../canvas/touch";
 import { catalogue } from "../catalogue";
 import { getState, subscribe } from "../state/store";
 import type { PieceDef } from "../types";
@@ -21,7 +23,11 @@ export function mountPalette(el: HTMLElement) {
 
   const help = document.createElement("div");
   help.className = "palette-help";
-  help.append(span("Drag a piece onto the plan"), span("Size, number used"));
+  const how = span("");
+  const showHow = () => (how.textContent = usingTouch() ? "Tap or drag to add a piece" : "Drag a piece onto the plan");
+  showHow();
+  onTouchChange(showHow);
+  help.append(how, span("Size, number used"));
 
   const list = document.createElement("div");
   list.className = "palette-list";
@@ -92,7 +98,55 @@ function makeItem(def: PieceDef): { row: HTMLElement; count: HTMLElement } {
     if (ev.key === "Enter") addFromPalette(def.id);
   });
 
+  carryByFinger(row, thumb, def);
+
   return { row, count };
+}
+
+/** How far above the finger a piece is carried, so that it can be seen (px). */
+const ABOVE_FINGER = 50;
+
+/** Add a piece with a tap, or carry it onto the plan. Browsers only drag for a mouse.
+ *  A swipe along the list scrolls it: the browser then takes the press away. */
+function carryByFinger(row: HTMLElement, thumb: HTMLElement, def: PieceDef) {
+  let press: { id: number; from: { x: number; y: number }; picture: HTMLElement | null } | null = null;
+  const letGo = () => {
+    press?.picture?.remove();
+    press = null;
+  };
+  row.addEventListener("pointerdown", (ev) => {
+    row.draggable = ev.pointerType === "mouse"; // or holding still would start the browser's own drag
+    if (ev.pointerType === "mouse" || press) return;
+    press = { id: ev.pointerId, from: { x: ev.clientX, y: ev.clientY }, picture: null };
+  });
+  row.addEventListener("pointermove", (ev) => {
+    if (press?.id !== ev.pointerId) return;
+    if (!press.picture) {
+      if (!isDrag(press.from, { x: ev.clientX, y: ev.clientY })) return;
+      press.picture = thumb.cloneNode(true) as HTMLElement;
+      press.picture.className = "carried";
+      document.body.append(press.picture);
+    }
+    const at = { clientX: ev.clientX, clientY: ev.clientY - ABOVE_FINGER };
+    press.picture.hidden = carryFromPalette(def.id, at);
+    press.picture.style.left = `${at.clientX}px`;
+    press.picture.style.top = `${at.clientY}px`;
+  });
+  row.addEventListener("pointerup", (ev) => {
+    if (press?.id !== ev.pointerId) return;
+    const carried = press.picture !== null;
+    letGo();
+    if (carried) dropFromPalette();
+    else addFromPalette(def.id);
+  });
+  row.addEventListener("pointercancel", (ev) => {
+    if (press?.id !== ev.pointerId) return;
+    letGo();
+    setPaletteDrag(null);
+  });
+  row.addEventListener("contextmenu", (ev) => {
+    if (usingTouch()) ev.preventDefault(); // a long press
+  });
 }
 
 function span(text: string, cls?: string): HTMLSpanElement {

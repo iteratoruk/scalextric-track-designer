@@ -4,6 +4,8 @@ import "@fontsource/barlow-condensed/latin-600.css";
 import "./drawing.css";
 import "./print.css";
 import { mountCanvas } from "./canvas/canvas";
+import { watchForTouch } from "./canvas/touch";
+import { mountActions } from "./ui/actions";
 import { mountPalette } from "./palette/palette";
 import { acceptDroppedFiles, recoverUnsavedWork, warnBeforeLeaving } from "./ui/layouts";
 import { mountPrinting } from "./ui/print";
@@ -13,7 +15,9 @@ import { mountTools } from "./ui/tools";
 
 const at = (id: string) => document.getElementById(id)!;
 
+watchForTouch();
 mountCanvas(at("canvas-host"));
+mountActions(at("canvas-host"));
 mountPalette(at("palette"));
 mountToolbar(at("toolbar"));
 mountTools(at("tools"));

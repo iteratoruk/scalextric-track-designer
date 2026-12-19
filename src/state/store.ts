@@ -230,6 +230,15 @@ export function createStore() {
     emit(); // what can be undone may have changed, if only because the gesture is over
   }
 
+  /** Give up on a gesture, putting everything back as it was before. */
+  function cancelGesture() {
+    if (openGestures !== 1) return;
+    openGestures = 0;
+    doc = beforeGesture.doc;
+    state.track = JSON.parse(beforeGesture.track) as Track;
+    emit();
+  }
+
   /** Run a gesture that completes at once. */
   function gesture(change: () => void) {
     beginGesture();
@@ -329,6 +338,7 @@ export function createStore() {
     toggleBank,
     beginGesture,
     commitGesture,
+    cancelGesture,
     gesture,
     gestureOpen,
     undo,
@@ -363,6 +373,7 @@ export const {
   toggleBank,
   beginGesture,
   commitGesture,
+  cancelGesture,
   gesture,
   gestureOpen,
   undo,

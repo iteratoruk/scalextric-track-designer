@@ -316,3 +316,13 @@ test("recovered work still has unsaved changes, and can't be undone away", () =>
   store.markSaved("attic");
   expect(store.hasUnsavedChanges()).toBe(false);
 });
+
+test("a gesture given up on leaves no trace", () => {
+  const store = createStore();
+  const before = structuredClone(store.getState().track);
+  store.beginGesture();
+  store.changeRoom("add", { x: 0, y: 0, w: 9000, h: 3000 });
+  store.cancelGesture();
+  expect(store.getState().track).toEqual(before);
+  expect([store.gestureOpen(), store.canUndo(), store.hasUnsavedChanges()]).toEqual([false, false, false]);
+});

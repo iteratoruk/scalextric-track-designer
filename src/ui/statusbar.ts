@@ -1,4 +1,5 @@
 import { lanesShown, onTool, showLanes, type Tool } from "../canvas/canvas";
+import { onTouchChange, usingTouch } from "../canvas/touch";
 import { checksOf } from "../layout/checks";
 import { openEnds } from "../layout/ends";
 import { gestureOpen, getState, subscribe } from "../state/store";
@@ -29,7 +30,7 @@ export function mountStatusbar(el: HTMLElement) {
   let tool: Tool = null;
   const refresh = () => {
     const { track, selectedUid } = getState();
-    hint.textContent = hintFor({ tool, selected: track.pieces.find((p) => p.uid === selectedUid) ?? null });
+    hint.textContent = hintFor({ tool, touch: usingTouch(), selected: track.pieces.find((p) => p.uid === selectedUid) ?? null });
     const checks = checksOf(track);
     const open = checks.openLoops.length;
     loops.textContent = open === 0 ? "" : `${open} loop${open === 1 ? "" : "s"} nearly closed`;
@@ -61,6 +62,7 @@ export function mountStatusbar(el: HTMLElement) {
   };
   refresh();
   subscribe(refresh);
+  onTouchChange(refresh);
   onTool((t) => {
     tool = t;
     refresh();

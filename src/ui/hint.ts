@@ -2,13 +2,19 @@ import { getDef } from "../catalogue";
 import { canBank } from "../layout/banking";
 import { checksOf } from "../layout/checks";
 import { CAR_CLEARANCE } from "../layout/crossings";
+import { freeEnds } from "../layout/ends";
 import type { Circuit } from "../layout/laps";
 import { FINE_ROOM_GRID_MM, ROOM_GRID_MM } from "../layout/room";
 import { describePiece } from "../palette/pieces";
 import type { Placed, RoomRect, Track } from "../types";
 
 /** What the status bar suggests, given the tool in hand and the piece selected. */
-export function hintFor({ tool, selected }: { tool: RoomRect["op"] | "heights" | null; selected: Placed | null }): string {
+export function hintFor({ tool, selected, touch = false }: {
+  tool: RoomRect["op"] | "heights" | null;
+  selected: Placed | null;
+  touch?: boolean;
+}): string {
+  if (touch) return touchHint(tool, selected);
   if (tool === "heights")
     return "Click a joint to set its height. Track slopes evenly to the next one set, or down to the floor. Esc when you're done.";
   if (tool) {
@@ -27,6 +33,16 @@ export function hintFor({ tool, selected }: { tool: RoomRect["op"] | "heights" |
     "Delete removes it.",
     ...(joined ? ["Double-click frees it."] : []),
   ].join(" ");
+}
+
+/** The same for someone with no keyboard, who has buttons for what can be done. */
+function touchHint(tool: RoomRect["op"] | "heights" | null, selected: Placed | null): string {
+  if (tool === "heights") return "Tap a joint to set its height. Tap the arrow when you're done.";
+  if (tool) return `Drag out a rectangle to ${tool === "add" ? "add to the room" : "cut out of the room"}. Tap the arrow when you're done.`;
+  if (!selected) return "Tap a piece in the list to add it, or drag it onto the plan. Pinch to zoom.";
+  const { title } = describePiece(getDef(selected.defId));
+  const open = freeEnds(selected).length > 0;
+  return `${title} selected.${open ? " Tap another in the list to join it on." : ""}`;
 }
 
 /** What is wrong with the heights, if anything, for the status bar. */

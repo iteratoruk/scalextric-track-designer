@@ -278,3 +278,21 @@ export function findDropSnap(
   }
   return null;
 }
+
+/** A new piece, placed so that it carries on from an open end of one already laid:
+ *  the last one it can join. Null if there isn't one. */
+export function carryingOn(piece: Placed, from: Placed): Placed | null {
+  const count = getDef(from.defId).connectors.length;
+  const open = freeEnds(from);
+  const inOrder = [...open.filter((i) => i < count).reverse(), ...open.filter((i) => i >= count).reverse()];
+  for (const idx of inOrder) {
+    const mine = freeEnds(piece).find((i) => canJoin({ defId: piece.defId, idx: i }, { defId: from.defId, idx }));
+    if (mine === undefined) continue;
+    const target = worldConnector(from, idx);
+    const end = endOn(piece.defId, mine);
+    const rotation = (((target.angle + 180 - end.angle) % 360) + 360) % 360;
+    const offset = rotate(end.pos, rotation);
+    return { ...piece, rotation, pos: { x: target.pos.x - offset.x, y: target.pos.y - offset.y } };
+  }
+  return null;
+}

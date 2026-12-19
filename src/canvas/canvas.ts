@@ -14,6 +14,7 @@ import {
   connectedComponent,
   newUid,
   beginGesture,
+  cancelGesture,
   commitGesture,
   gesture,
   undo,
@@ -38,13 +39,15 @@ import {
   worldConnector,
   type ChainSnap,
   type BorderSnap,
+  carryingOn,
 } from "./snap";
 import { isDrag, turnedInHand } from "./drag";
 import { historyShortcut } from "./keys";
 import { onScreen } from "./overlay";
 import { renderDimensions } from "./dimensions";
 import { mountRulers, type Rulers } from "./ruler";
-import { panned } from "./view";
+import { onTouchChange, usingTouch } from "./touch";
+import { panned, pinched, type Pinch } from "./view";
 import { getDef } from "../catalogue";
 import { fitView, worldBounds, type Rect } from "../layout/bounds";
 import { circuitToShow, type Circuit } from "../layout/laps";
@@ -86,12 +89,17 @@ let pressDragged = false; // whether the latest press turned into a drag
 // The piece under the pointer, or being held: what a drag would act on.
 let hoveredUid: string | null = null;
 // The piece being dragged in from the palette, and where it is over the canvas.
-let paletteDrag: { defId: string; at: Vec | null } | null = null;
+let paletteDrag: { defId: string; at: Vec | null; byFinger?: true } | null = null;
 /** A press that pans the canvas: one on empty canvas, or anywhere while Space is
  *  held. `moved` is false until it pans, as it may still be a plain click. */
 type PanState = { start: Vec; last: Vec; moved: boolean; deselectIfClick: boolean };
 let panState: PanState | null = null;
 let spaceDown = false;
+/** Where each finger on the canvas is, on screen. Two or more move the view. */
+const fingers = new Map<number, Vec>();
+let pinching = false;
+/** What was selected before the latest press, to go back to if it was a pinch. */
+let selectedBefore: string | null = null;
 
 export function mountCanvas(el: HTMLElement) {
   host = el;
@@ -112,6 +120,7 @@ export function mountCanvas(el: HTMLElement) {
   attachEvents();
   render();
   subscribe(render);
+  onTouchChange(renderOverlay);
   // Overlay controls and rulers are drawn in screen pixels, which a resize
   // rescales.
   new ResizeObserver(() => {
@@ -181,14 +190,46 @@ export function setPaletteDrag(defId: string | null) {
   renderOverlay();
 }
 
-/** Add a piece in the middle of the view, for laying track without a mouse. */
+/** Add a piece without dragging it: joined on to the selected piece if it can be, so
+ *  that a run can be laid one after another, or else in the middle of the view. */
 export function addFromPalette(defId: string) {
-  dropNewPiece(defId, { x: view.x + view.w / 2, y: view.y + view.h / 2 });
+  const { track, selectedUid } = getState();
+  const selected = track.pieces.find((p) => p.uid === selectedUid);
+  const piece = newPiece(defId, { x: view.x + view.w / 2, y: view.y + view.h / 2 });
+  const joined = selected && carryingOn(piece, selected);
+  layPiece(joined ?? piece);
+  if (joined) bringIntoView(worldBounds(joined));
+}
+
+/** Move the view, if it has to, to show something. */
+function bringIntoView({ x, y, w, h }: Rect) {
+  if (x >= view.x && y >= view.y && x + w <= view.x + view.w && y + h <= view.y + view.h) return;
+  Object.assign(view, { x: x + w / 2 - view.w / 2, y: y + h / 2 - view.h / 2 });
+  setViewBox();
+  renderOverlay();
+}
+
+/** Carry a piece from the palette by finger, which browsers don't do themselves.
+ *  Returns whether it is over the plan, where it is drawn full size. */
+export function carryFromPalette(defId: string, at: { clientX: number; clientY: number }): boolean {
+  const { left, right, top, bottom } = svg.getBoundingClientRect();
+  const over = at.clientX >= left && at.clientX <= right && at.clientY >= top && at.clientY <= bottom;
+  const { x, y, w, h } = getDef(defId).bbox;
+  const middle = pointerToWorld(at);
+  paletteDrag = { defId, at: over ? { x: middle.x - x - w / 2, y: middle.y - y - h / 2 } : null, byFinger: true };
+  renderOverlay();
+  return over;
+}
+
+/** Lay the piece being carried, if it is over the plan. */
+export function dropFromPalette() {
+  const carried = paletteDrag;
+  setPaletteDrag(null);
+  if (carried?.at) layPiece(newPiece(carried.defId, carried.at));
 }
 
 /** Add a piece, snap it and close any loop, as one undoable step. */
-function dropNewPiece(defId: string, at: Vec) {
-  const piece = newPiece(defId, at);
+function layPiece(piece: Placed) {
   gesture(() => {
     addPiece(piece);
     trySnap([piece.uid]);
@@ -304,7 +345,7 @@ function renderOverlay() {
   if (selectedUid) {
     const selected = track.pieces.find((p) => p.uid === selectedUid);
     // A hosted border can't be turned, so don't offer the handles.
-    if (selected && !selected.host) {
+    if (selected && !selected.host && !usingTouch()) {
       for (const h of renderRotationHandles(selected)) overlayLayer.appendChild(h);
     }
   }
@@ -382,6 +423,11 @@ function renderDropPreview(): SVGElement[] {
     const { pos, rotation } = drop.kind === "end" ? snapped(joining, drop.snap) : drop.snap;
     const ghost = renderPiece({ ...joining, pos, rotation }, true);
     ghost.removeAttribute("data-uid"); // a picture, not the piece
+    ghost.setAttribute("class", "piece ghost");
+    out.push(ghost);
+  } else if (paletteDrag?.byFinger) {
+    const ghost = renderPiece(drag.moving[0]!, true);
+    ghost.removeAttribute("data-uid");
     ghost.setAttribute("class", "piece ghost");
     out.push(ghost);
   }
@@ -549,9 +595,19 @@ function attachEvents() {
 
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0) return;
+    const at = { x: ev.clientX, y: ev.clientY };
+    if (ev.pointerType === "touch") {
+      fingers.set(ev.pointerId, at);
+      if (fingers.size > 1) {
+        if (!pinching) abandonPress();
+        pinching = true;
+        svg.setPointerCapture(ev.pointerId);
+        return;
+      }
+    }
     finishPress(); // a second pointer takes over: drop what the first was holding
     pressDragged = false;
-    const at = { x: ev.clientX, y: ev.clientY };
+    selectedBefore = getState().selectedUid;
     if (spaceDown) {
       panState = { start: at, last: at, moved: true, deselectIfClick: false };
       document.body.classList.add("pan-active");
@@ -590,6 +646,16 @@ function attachEvents() {
   });
 
   svg.addEventListener("pointermove", (ev) => {
+    if (fingers.has(ev.pointerId)) {
+      const before = [...fingers.values()].slice(0, 2);
+      fingers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinching) {
+        const { px, scale, about } = pinched(before as Pinch, [...fingers.values()].slice(0, 2) as Pinch);
+        Object.assign(view, panned(view, px, pxPerMm()));
+        zoomAbout(pointerToWorld({ clientX: about.x, clientY: about.y }), scale);
+        return;
+      }
+    }
     if (panState) {
       const now = { x: ev.clientX, y: ev.clientY };
       if (!panState.moved) {
@@ -634,13 +700,14 @@ function attachEvents() {
   });
 
   svg.addEventListener("pointerup", (ev) => {
-    finishPress();
-    svg.releasePointerCapture(ev.pointerId);
+    if (svg.hasPointerCapture(ev.pointerId)) svg.releasePointerCapture(ev.pointerId);
+    if (!liftFinger(ev.pointerId)) finishPress();
   });
   // The browser can take the pointer away mid-press (a touch turned into a
   // scroll, say) with no pointerup. End it, or a drag's gesture stays open and
   // blocks undo, and a pan goes on following the pointer.
-  svg.addEventListener("pointercancel", () => {
+  svg.addEventListener("pointercancel", (ev) => {
+    if (liftFinger(ev.pointerId)) return;
     drawing = null; // unfinished, so not part of the room
     finishPress();
     renderOverlay();
@@ -650,7 +717,7 @@ function attachEvents() {
   // piece redraws it, so the element pressed is gone by release. It still counts
   // the presses, so act on the second release, at whatever is under the pointer.
   svg.addEventListener("mouseup", (ev) => {
-    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown || tool) return;
+    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown || tool || usingTouch()) return;
     const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".piece[data-uid]");
     if (target) gesture(() => detach(target.getAttribute("data-uid")!));
   });
@@ -686,7 +753,7 @@ function attachEvents() {
     paletteDrag = null;
     const defId = ev.dataTransfer?.getData("application/x-piece");
     if (!defId) return;
-    dropNewPiece(defId, pointerToWorld(ev));
+    layPiece(newPiece(defId, pointerToWorld(ev)));
   });
 
   // Capture-phase Space handling so a focused toolbar button can't activate
@@ -773,6 +840,30 @@ function attachEvents() {
       rotateSelected(ev.shiftKey ? -1 : +1);
     }
   });
+}
+
+/** Take a finger off the canvas. Returns whether it was moving the view with another.
+ *  The last one left goes on moving it, rather than picking up track. */
+function liftFinger(id: number): boolean {
+  if (!fingers.delete(id) || !pinching) return false;
+  if (fingers.size === 1) {
+    const [last] = fingers.values();
+    panState = { start: last!, last: last!, moved: true, deselectIfClick: false };
+  }
+  if (fingers.size < 2) pinching = false;
+  return true;
+}
+
+/** Forget the current press: a second finger shows it was the start of a pinch. */
+function abandonPress() {
+  drawing = null;
+  panState = null;
+  document.body.classList.remove("pan-active");
+  const moved = dragState?.moved;
+  dragState = null;
+  hoveredUid = null;
+  if (moved) cancelGesture();
+  select(selectedBefore);
 }
 
 /** End the current press, whatever it was doing. */
@@ -883,7 +974,7 @@ function applyChainSnap(snap: ChainSnap, componentUids: string[]) {
 /** Turn the selected piece and everything joined to it. It doesn't snap
  *  afterwards: a piece taken out of a chain still sits against its old
  *  neighbours, and a snap would turn it straight back. */
-function rotateSelected(direction: 1 | -1) {
+export function rotateSelected(direction: 1 | -1) {
   const { track, selectedUid } = getState();
   const piece = track.pieces.find((p) => p.uid === selectedUid);
   if (!piece) return;

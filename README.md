@@ -112,6 +112,8 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Pieces that don't fit in the room, whether across a wall, outside it or over a
   gap, are outlined in red with the part outside shaded, and counted in the
   status bar. Nothing stops you placing, saving or exporting them
+- Works by touch, on a tablet or phone: tap pieces to join them on one after another,
+  or drag them onto the plan, and pinch to zoom.
 - Lane lengths: the status bar shows how long each lane of a circuit is and how much
   they differ. Click them to colour each lane on the plan.
 - Heights: hold any joint at a height (H, then click it) and track slopes evenly to

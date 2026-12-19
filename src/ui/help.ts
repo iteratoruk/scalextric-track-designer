@@ -2,7 +2,7 @@ import { makeButton } from "./button";
 import { makeDialog } from "./dialog";
 
 const SHORTCUTS: [does: string, how: string][] = [
-  ["Add a piece", "Drag it from the list, or press Enter on it"],
+  ["Add a piece", "Drag it from the list, or press Enter on it to join it to the one selected"],
   ["Select a piece", "Click it"],
   ["Deselect", "Esc, or click empty floor"],
   ["Move a piece and all it is joined to", "Drag it"],
@@ -16,6 +16,8 @@ const SHORTCUTS: [does: string, how: string][] = [
   ["Move the view", "Drag empty floor, or hold Space and drag anywhere"],
   ["Zoom", "Scroll"],
   ["Zoom to fit", "F"],
+  ["By touch, add a piece", "Tap it in the list, or drag it onto the plan"],
+  ["By touch, move the view and zoom", "Pinch, or drag with two fingers"],
   ["Draw the room in 10 mm steps", "Hold Shift"],
 ];
 

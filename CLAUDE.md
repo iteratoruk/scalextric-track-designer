@@ -47,6 +47,8 @@ Local-frame convention: connector 0 sits at the origin facing −x, so straights
 
 **Canvas (`src/canvas/canvas.ts`).** Owns pointer interaction (palette drop, drag, rotate handles, setting heights, double-click detach, delete, pan/zoom), calls into `snap.ts`, and writes results back through the store. The overlay (handles, rings, `dimensions.ts`) is drawn in screen pixels and redrawn on every zoom. `src/ui/export.ts` rasterises the serialised SVG to PNG. `src/ui/print.ts` swaps the app for an A4 plan and piece list while the browser prints (`plan.ts` is the tested part, `src/print.css` the layout).
 
+**Touch.** `canvas/touch.ts` says whether a finger or a mouse was used last; hints, handles and `ui/actions.ts` depend on it. Pinching is in `canvas.ts`, and carrying a piece by finger in `palette.ts`. Anything that needs a key needs a button there too.
+
 **Interface (`src/ui/`, `src/palette/`).** Each part mounts itself into `index.html` and refreshes by subscribing to the store: `toolbar.ts` (name, files; the work is in `layouts.ts`, with `dialog.ts` for every question), `tools.ts` (room tools, history, zoom), `statusbar.ts`, `help.ts`, `palette.ts`. What they say is worked out by pure, tested functions in `palette/pieces.ts` and `ui/hint.ts`. Add a new shortcut to the list in `help.ts` as well as the README.
 
 ## Conventions

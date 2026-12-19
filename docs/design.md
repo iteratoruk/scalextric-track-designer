@@ -409,6 +409,27 @@ are drawn outside the floor too, so they take up none of it.
 - **F**, or the toolbar button → zoom to fit: the whole room, and any piece lying
   outside it, with a 300 mm margin. It is also the view the app opens with.
 
+### Touch
+
+Whether the app is being used by touch is whichever of mouse and finger was used last
+(`src/canvas/touch.ts`), since some devices have both.
+
+- **Two fingers** move and zoom the view. If the first had already begun to drag track or
+  draw a rectangle, that is undone without trace (`cancelGesture`): it was only the start
+  of a pinch. When one is lifted, the other goes on moving the view.
+- **Palette.** Browsers only drag for a mouse, so pieces are carried by pointer events. A
+  swipe along the list scrolls it, and one across it picks up a piece (`touch-action`).
+  The piece is carried 50 px above the finger, full size once over the plan.
+- **Tapping** a piece in the list adds it, as Enter does. It joins an open end of the
+  selected piece if it can (`carryingOn`), so a run can be laid by tapping; otherwise it
+  goes in the middle of the view.
+- **Buttons** along the bottom of the plan turn, bank, free and delete the selected piece
+  (`src/ui/actions.ts`). They replace the keys, and the handles beside the piece, which
+  are small for a finger. Tapping twice doesn't free a piece, as it is too easy to do by
+  accident.
+
+Below 600 px wide, as on a phone held upright, the list is a strip under the plan.
+
 ### Controls drawn over the track
 
 Rotation handles, free-end dots and open-loop rings are sized in **screen

@@ -11,6 +11,13 @@ describe("the hint", () => {
     expect(hintFor({ tool: null, selected: null })).toMatch(/^Drag a piece from the list/);
   });
 
+  test("by touch, it never mentions keys or clicks", () => {
+    for (const tool of [null, "heights", "add", "remove"] as const)
+      for (const selected of [null, piece("c8206-r2-curve")])
+        expect(hintFor({ tool, selected, touch: true })).not.toMatch(/Esc|Shift|Delete|click|scroll|\bR\b/i);
+    expect(hintFor({ tool: null, selected: piece("c8205-straight"), touch: true })).toContain("join it on");
+  });
+
   test("with heights in hand, how to set one", () => {
     expect(hintFor({ tool: "heights", selected: null })).toMatch(/^Click a joint to set its height/);
   });

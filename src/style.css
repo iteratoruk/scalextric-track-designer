@@ -135,7 +135,10 @@ button, input { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line);
   cursor: grab;
   user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y; /* a swipe across the list carries a piece instead */
 }
+.carried { position: fixed; z-index: 2; translate: -50% -50%; pointer-events: none; }
 .palette-item:hover { background: var(--accent-soft); }
 .palette-item:active { cursor: grabbing; }
 .palette-item .thumb { display: grid; place-items: center; }
@@ -227,6 +230,17 @@ body.pan-active, body.pan-active * { cursor: grabbing !important; }
 .room-drawing.remove { fill: rgb(176 22 22 / 0.15); stroke: var(--danger); }
 .room-drawing-label { fill: var(--ink); font: 600 18px var(--font); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
 
+/* Buttons for the selected piece, on a touch screen */
+
+.piece-actions { position: absolute; bottom: 12px; left: calc(50% + 18px); translate: -50% 0; display: flex; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(28 39 51 / 0.2); }
+.piece-actions button { width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.piece-actions button[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
+.piece-actions button:last-child { color: var(--danger); }
+/* A finger leaves whatever it last touched looking as if it were hovered over. */
+body.touch :is(#toolbar, #tools, .piece-actions) button:not([aria-pressed="true"]):hover, body.touch .palette-item:hover { background: none; }
+body.touch { touch-action: manipulation; } /* no zooming the whole page by tapping twice */
+body.touch #statusbar .lanes { min-height: 32px; }
+
 /* Status bar */
 
 #statusbar {
@@ -309,4 +323,42 @@ body.file-over #canvas-host svg { pointer-events: none; opacity: 0.6; }
   .palette-item .size, .palette-help span:last-child, #toolbar h1 { display: none; }
   #statusbar { flex-wrap: wrap; }
   #statusbar .hint { flex-basis: 100%; }
+}
+@media (max-height: 560px) {
+  #tools { padding-top: 0; gap: 2px; }
+  #tools button { height: 37px; }
+  #statusbar { flex-wrap: nowrap; padding: 6px 20px; }
+  #statusbar .hint { flex-basis: 0; }
+}
+/* A phone held upright: the list becomes a strip along the bottom. */
+@media (max-width: 600px) {
+  #app {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "toolbar toolbar"
+      "tools canvas"
+      "palette palette"
+      "status status";
+  }
+  #toolbar { flex-wrap: wrap; gap: 0; padding: 4px 8px 0; }
+  #toolbar .title { flex: 1 0 100%; margin: 0; padding: 0 6px; display: flex; align-items: baseline; gap: 10px; }
+  #toolbar strong { font-size: 20px; }
+  #toolbar h1.unsaved { display: block; }
+  #toolbar button, #toolbar summary { padding: 0 11px; }
+  .menu { margin-left: auto; }
+  #tools { padding-top: 0; gap: 6px; }
+  #tools button { height: 44px; }
+  #palette { border-left: 0; border-top: 1px solid var(--line); }
+  .find { height: 44px; }
+  .palette-help, .palette-list h2 { display: none; }
+  .palette-list { display: flex; overflow: auto hidden; }
+  .palette-list section { display: flex; flex: none; }
+  .palette-item .label { overflow: hidden; }
+  .palette-item .label > span:first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .palette-item .code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .palette-item { width: 124px; padding: 6px 8px; gap: 2px 6px; align-content: start; border-bottom: 0; border-right: 1px solid var(--line); touch-action: pan-x; }
+  .palette-item .thumb { height: 34px; place-content: center start; }
+  .palette-item svg { max-height: 34px; }
+  #statusbar { padding: 6px 12px; gap: 2px 16px; font-size: 16px; }
 }
