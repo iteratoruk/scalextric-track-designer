@@ -1,8 +1,9 @@
 import { renderDimensions } from "../canvas/dimensions";
-import { renderPiece } from "../canvas/piece";
+import { renderTrack } from "../canvas/layers";
 import { renderRoom } from "../canvas/room";
 import { rotate } from "../canvas/snap";
 import { getDef } from "../catalogue";
+import { heightsOf, type Joint } from "../layout/heights";
 import { roomBounds } from "../layout/room";
 import { availability } from "../palette/pieces";
 import { makeThumb } from "../palette/thumb";
@@ -22,6 +23,7 @@ const PICTURE_SCALE = 30;
  *  the sand. Where that would be huge on paper, `KEY_PAPER_MM` limits it. */
 const KEY_MM = { track: 60, border: 44 };
 const KEY_PAPER_MM = 4;
+const HEIGHT_PAPER_MM = 3;
 
 /** Print the layout's plan and piece list instead of the app, however printing is
  *  started. The browser's print window is also what saves it as a PDF. */
@@ -58,14 +60,16 @@ function planPage(track: Track, { scale, area, view }: PlanSheet): HTMLElement {
   svg.style.height = `${area.h}mm`;
   const { track: pieces, borders } = pieceList(track.pieces);
   const keys = new Map([...pieces, ...borders].map((e) => [e.def.id, e.key]));
+  const raised = heightsOf(track).joints.filter((j) => Math.round(j.height) > 0);
   svg.append(
     ...renderRoom(track.room, "plan-room-shape"),
-    ...track.pieces.map((p) => renderPiece(p, false)),
+    ...renderTrack(track),
     ...track.pieces.map((p) => renderKey(p, keys.get(p.defId)!, scale)),
+    ...raised.map((j) => renderHeight(j, scale)),
     ...renderDimensions(track.room, PX_PER_MM / scale),
   );
   const { w, h } = roomBounds(track.room);
-  return page(track.name, `Room ${mm(w)} × ${mm(h)} mm`, `Scale 1:${scale} on A4`, svg);
+  return page(track.name, `Room ${mm(w)} × ${mm(h)} mm${raised.length > 0 ? ", heights in mm in blue" : ""}`, `Scale 1:${scale} on A4`, svg);
 }
 
 function renderKey(piece: Placed, key: string, scale: number): SVGTextElement {
@@ -79,6 +83,18 @@ function renderKey(piece: Placed, key: string, scale: number): SVGTextElement {
   text.setAttribute("y", String(piece.pos.y + at.y + size * 0.35));
   text.setAttribute("font-size", String(size));
   text.textContent = key;
+  return text;
+}
+
+/** How high a raised joint is, beside it. */
+function renderHeight({ at, height }: Joint, scale: number): SVGTextElement {
+  const size = HEIGHT_PAPER_MM * scale;
+  const text = document.createElementNS(NS, "text");
+  text.setAttribute("class", "height");
+  text.setAttribute("x", String(at.x));
+  text.setAttribute("y", String(at.y + size * 0.35));
+  text.setAttribute("font-size", String(size));
+  text.textContent = String(Math.round(height));
   return text;
 }
 

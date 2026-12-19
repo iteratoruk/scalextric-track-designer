@@ -1,22 +1,24 @@
-import { onRoomTool, toggleRoomTool, zoomBy, zoomToFit } from "../canvas/canvas";
+import { onTool, type Tool, toggleTool, zoomBy, zoomToFit } from "../canvas/canvas";
 import { canRedo, canUndo, redo, subscribe, undo } from "../state/store";
 import { makeIconButton } from "./button";
 import { mountHelp } from "./help";
 
 /** The strip of tools down the left: what the pointer does, history, and view. */
 export function mountTools(el: HTMLElement) {
-  let inHand: "add" | "remove" | null = null;
-  const select = makeIconButton("select", "Select and move", () => inHand && toggleRoomTool(inHand), "Esc");
-  const add = makeIconButton("addRoom", "Add to room", () => toggleRoomTool("add"));
-  const cut = makeIconButton("cutRoom", "Cut out of room", () => toggleRoomTool("remove"));
+  let inHand: Tool = null;
+  const select = makeIconButton("select", "Select and move", () => inHand && toggleTool(inHand), "Esc");
+  const add = makeIconButton("addRoom", "Add to room", () => toggleTool("add"));
+  const cut = makeIconButton("cutRoom", "Cut out of room", () => toggleTool("remove"));
+  const heights = makeIconButton("heights", "Set heights", () => toggleTool("heights"), "H");
   const showTool = (tool: typeof inHand) => {
     inHand = tool;
     select.setAttribute("aria-pressed", String(tool === null));
     add.setAttribute("aria-pressed", String(tool === "add"));
     cut.setAttribute("aria-pressed", String(tool === "remove"));
+    heights.setAttribute("aria-pressed", String(tool === "heights"));
   };
   showTool(null);
-  onRoomTool(showTool);
+  onTool(showTool);
 
   const undoButton = makeIconButton("undo", "Undo", undo, "Ctrl+Z");
   const redoButton = makeIconButton("redo", "Redo", redo, "Ctrl+Shift+Z");
@@ -29,7 +31,7 @@ export function mountTools(el: HTMLElement) {
 
   const openHelp = mountHelp();
   el.replaceChildren(
-    group(select, add, cut),
+    group(select, add, cut, heights),
     group(undoButton, redoButton),
     group(
       makeIconButton("zoomIn", "Zoom in", () => zoomBy(1.25)),

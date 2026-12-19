@@ -5,6 +5,10 @@ import { edgesBetween, SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
 const HALF = TRACK_WIDTH / 2;
 
+/** How high the C8295's deck is above the track below it, in mm, from the official
+ *  Track Designer model. */
+const DECK_HEIGHT = 70;
+
 /** The C8295's bridge stands on a round post in each corner of the crossing. */
 const POST = { at: 98, r: 19 };
 const postsAt = <T>(make: (x: number, y: number) => T): T[] =>
@@ -55,7 +59,7 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
     { pos: { x: geom.aEast, y: 0 }, angle: 0 },
     { pos: { x: 0, y: -geom.bNorth }, angle: 270 },
     { pos: { x: 0, y: geom.bSouth }, angle: 90 },
-  ];
+  ].map((c, idx) => (elevated ? { ...c, height: idx < 2 ? 0 : DECK_HEIGHT } : c));
 
   // Bbox is the axis-aligned hull of both segment bodies in local coords.
   const minX = Math.min(-geom.aWest, -HALF);

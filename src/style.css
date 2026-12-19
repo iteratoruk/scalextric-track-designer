@@ -211,6 +211,17 @@ body.pan-active, body.pan-active * { cursor: grabbing !important; }
 .rotation-handle:hover circle { fill: #0d3396; }
 .rotation-handle path { fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 
+.joint { cursor: pointer; outline: none; }
+.joint.fixed { cursor: default; }
+.joint .target { fill: transparent; }
+.joint .dot { fill: #ffffff; stroke: var(--accent); stroke-width: 2.5; }
+.joint.held .dot { fill: var(--accent); stroke: #ffffff; stroke-width: 2; }
+.joint.fixed .dot { fill: var(--ink); stroke: #ffffff; stroke-width: 2; }
+.joint:not(.fixed):hover .dot, .joint:focus-visible .dot { stroke: #0d3396; stroke-width: 5; }
+.joint text { fill: var(--accent); font: 600 16px var(--font); text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.joint.fixed text { fill: var(--ink); }
+.steep-label { fill: var(--danger); font: 600 17px var(--font); text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+
 #canvas-host.drawing-room svg.canvas, #canvas-host.drawing-room svg.canvas * { cursor: crosshair; }
 .room-drawing { fill: rgb(18 68 196 / 0.15); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .room-drawing.remove { fill: rgb(176 22 22 / 0.15); stroke: var(--danger); }

@@ -23,6 +23,9 @@ const halvesOf = (defId: string, base: number): [number, number] => {
   return [first, first + 1];
 };
 
+/** The connector that an end is, or is half of. */
+export const baseOf = (defId: string, idx: number): number => resolve(defId, idx).base;
+
 /** Where an end is on its piece, and which way it faces. */
 export function endOn(defId: string, idx: number): Connector {
   const { base, side } = resolve(defId, idx);

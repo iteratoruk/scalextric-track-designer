@@ -1,7 +1,8 @@
 import type { Rect } from "../layout/bounds";
 import { getDef } from "../catalogue";
 import { componentOf } from "../layout/component";
-import { withMate } from "../layout/ends";
+import { baseOf, withMate, type End } from "../layout/ends";
+import { heightsOf, withHeldAt } from "../layout/heights";
 import { addToRoom, defaultRoom, removeFromRoom } from "../layout/room";
 import type { Placed, RoomRect, Track, Mate } from "../types";
 
@@ -100,6 +101,7 @@ export function createStore() {
     const idx = state.track.pieces.findIndex((p) => p.uid === uid);
     if (idx === -1) return;
     const piece = state.track.pieces[idx];
+    leaveHeights(piece);
     for (const mate of piece.mates) {
       if (!mate) continue;
       const neighbour = state.track.pieces.find((p) => p.uid === mate.uid);
@@ -122,6 +124,7 @@ export function createStore() {
   function detach(uid: string) {
     const piece = state.track.pieces.find((p) => p.uid === uid);
     if (!piece) return;
+    leaveHeights(piece);
     let changed = false;
     for (let i = 0; i < piece.mates.length; i++) {
       const m = piece.mates[i];
@@ -136,7 +139,39 @@ export function createStore() {
       piece.host = undefined;
       changed = true;
     }
-    if (changed) emit();
+    if (changed) {
+      hold(piece, piece.mates.map((_, i) => i), null); // what held it up stays behind
+      emit();
+    }
+  }
+
+  function hold(piece: Placed, idxs: number[], height: number | null) {
+    for (const idx of idxs) {
+      const heldAt = withHeldAt(piece, idx, height);
+      if (heldAt) piece.heldAt = heldAt;
+      else delete piece.heldAt;
+    }
+  }
+
+  /** Before a piece goes, see that its neighbours know how high their joints with
+   *  it are held: it may have been the only one, if they were joined later. */
+  function leaveHeights(piece: Placed) {
+    piece.mates.forEach((m, i) => {
+      const neighbour = m && state.track.pieces.find((p) => p.uid === m.uid);
+      const height = piece.heldAt?.[baseOf(piece.defId, i)] ?? null;
+      if (!neighbour || height === null) return;
+      const idx = baseOf(neighbour.defId, m.connectorIdx);
+      hold(neighbour, [idx], Math.max(height, neighbour.heldAt?.[idx] ?? 0));
+    });
+  }
+
+  /** Hold a joint at a height, or leave it to find its own level. A bridge's ends
+   *  can't be changed. */
+  function setHeight(end: End, height: number | null) {
+    const joint = heightsOf(state.track).joints.find((j) => j.ends.some((e) => e.uid === end.uid && e.idx === end.idx));
+    if (!joint || joint.by === "piece") return;
+    for (const { uid, idx } of joint.ends) hold(state.track.pieces.find((p) => p.uid === uid)!, [idx], height);
+    emit();
   }
 
   function setMate(uid: string, connectorIdx: number, mate: Mate | null) {
@@ -268,6 +303,7 @@ export function createStore() {
     select,
     detach,
     setMate,
+    setHeight,
     beginGesture,
     commitGesture,
     gesture,
@@ -298,6 +334,7 @@ export const {
   select,
   detach,
   setMate,
+  setHeight,
   beginGesture,
   commitGesture,
   gesture,

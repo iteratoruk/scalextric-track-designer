@@ -1,3 +1,4 @@
+import { MAX_HEIGHT } from "../layout/heights";
 import { makeButton } from "./button";
 
 /** A dialog with a heading. Esc, or a click outside it, closes it. */
@@ -82,6 +83,39 @@ export function askName(heading: string, suggested: string): Promise<string | nu
       ev.preventDefault();
       const name = input.value.trim();
       if (name !== "") finish(name);
+    });
+    dialog.append(form);
+    dialog.showModal();
+    input.select();
+  });
+}
+
+/** Ask how high to hold a joint. Resolves to that height, to a null one if it is to
+ *  find its own level, or to null if the dialog was closed. */
+export function askHeight(now: number, held: boolean): Promise<{ height: number | null } | null> {
+  return new Promise((resolve) => {
+    const dialog = makeDialog("question", "Height of this joint");
+    const finish = answering(dialog, resolve);
+    const form = document.createElement("form");
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = String(MAX_HEIGHT);
+    input.required = true;
+    input.value = String(now);
+    label.append("Millimetres above the floor", input);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const hold = makeButton("Hold here", () => form.requestSubmit());
+    hold.className = "main";
+    actions.append(hold);
+    if (held) actions.append(makeButton("Stop holding", () => finish({ height: null })));
+    actions.append(makeButton("Cancel", () => finish(null)));
+    form.append(label, actions);
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      finish({ height: input.valueAsNumber });
     });
     dialog.append(form);
     dialog.showModal();

@@ -1,8 +1,9 @@
 export type Vec = { x: number; y: number };
 
 /** An end of a piece. `singleLane` marks one that is one lane wide; its position
- *  is then the middle of that lane. */
-export type Connector = { pos: Vec; angle: number; singleLane?: true };
+ *  is then the middle of that lane. `height` is how high a bridge holds it above the
+ *  floor, in mm. */
+export type Connector = { pos: Vec; angle: number; singleLane?: true; height?: number };
 
 /** A stretch of centre line whose left-hand track edge is clear, so that a
  *  straight border can run alongside it. Heads off from `from` at `angle`. At a
@@ -54,6 +55,10 @@ export type Placed = {
    *  The border keeps its own pos/rotation, in the slot it took, and rides along
    *  when the host moves. */
   host?: string;
+  /** How high the builder holds each end above the floor, in mm, with `null` for
+   *  one they leave to find its own level. Left out if they hold none. Both sides
+   *  of a joint record it; layout/heights.ts works out the rest. */
+  heldAt?: (number | null)[];
 };
 
 /** A rectangle added to the room, or cut out of it. The room is the shape left by

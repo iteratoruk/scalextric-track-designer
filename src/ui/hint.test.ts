@@ -11,6 +11,10 @@ describe("the hint", () => {
     expect(hintFor({ tool: null, selected: null })).toMatch(/^Drag a piece from the list/);
   });
 
+  test("with heights in hand, how to set one", () => {
+    expect(hintFor({ tool: "heights", selected: null })).toMatch(/^Click a joint to set its height/);
+  });
+
   test("with a piece selected, what can be done to it", () => {
     const hint = hintFor({ tool: null, selected: piece("c8205-straight") });
     expect(hint).toMatch(/^Standard Straight selected\. R turns it/);

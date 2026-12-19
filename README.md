@@ -112,6 +112,12 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Pieces that don't fit in the room, whether across a wall, outside it or over a
   gap, are outlined in red with the part outside shaded, and counted in the
   status bar. Nothing stops you placing, saving or exporting them
+- Heights: hold any joint at a height (H, then click it) and track slopes evenly to
+  the next one held, or down to the floor. Bridges raise their own ends. Track that
+  passes over other track is drawn on top, with a shadow. Slopes above 8%, crossings
+  with less than the 62 mm a bridge gives, and track laid through other track are
+  marked and counted in the status bar; again, nothing stops you. Printed plans show
+  the height of each raised joint
 - Click to select; visible ↺ / ↻ rotation handles on the selected piece
   (R / Shift+R also rotate) in 22.5° steps; joined pieces turn together as one layout
 - Double-click to detach a piece from its neighbours
@@ -169,6 +175,7 @@ test, make it pass, open a PR.
 | Pan                    | Drag empty canvas, or hold `Space` and drag anywhere |
 | Zoom                   | Mouse wheel, or the + and − buttons    |
 | Shape the room         | The Add to room or Cut out of room tool, then drag out rectangles, with `Shift` for 10 mm steps; `Esc` to finish |
+| Set heights            | `H` or the Set heights tool, then click a joint; `Esc` to finish |
 | Zoom to fit            | `F`, or the toolbar button             |
 
 ## Project layout

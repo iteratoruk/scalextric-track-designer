@@ -21,6 +21,7 @@
   #plan .page > svg { display: block; }
 
   #plan text.key { fill: #ffffff; stroke: #3a4047; stroke-width: 0.2em; stroke-linejoin: round; paint-order: stroke; font-family: var(--font); font-weight: 600; text-anchor: middle; }
+  #plan text.height { fill: var(--accent); stroke: #ffffff; stroke-width: 0.3em; stroke-linejoin: round; paint-order: stroke; font-family: var(--font); font-weight: 600; text-anchor: middle; }
   #plan text.key.border { fill: var(--ink); stroke: #f3e4bd; }
 
   #plan .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }

@@ -8,6 +8,7 @@ import {
   detach,
   updatePiece,
   applyUpdates,
+  setHeight,
   setMate,
   connectedComponent,
   newUid,
@@ -18,9 +19,15 @@ import {
   redo,
 } from "../state/store";
 import { renderRoom } from "./room";
+import { CAR_CLEARANCE, crossings, type Crossing } from "../layout/crossings";
+import { heightsOf, type Joint } from "../layout/heights";
+import { askHeight } from "../ui/dialog";
+import { keyPoint } from "../ui/plan";
+import { renderTrack } from "./layers";
 import { renderPiece } from "./piece";
 import {
   findDropSnap,
+  rotate,
   snapRadius,
   SNAP_REACH,
   BORDER_SNAP_REACH,
@@ -64,13 +71,13 @@ type DragState = {
 };
 
 let dragState: DragState | null = null;
-/** What pressing the canvas draws a rectangle for, when not laying track: adding
- *  to the room, or cutting out of it. */
-type RoomTool = RoomRect["op"] | null;
-let roomTool: RoomTool = null;
+/** What the pointer does when not laying track: draw a rectangle to add to the
+ *  room or cut out of it, or set how high joints are. */
+export type Tool = RoomRect["op"] | "heights" | null;
+let tool: Tool = null;
 /** The rectangle being drawn, by two opposite corners, already snapped. */
 let drawing: { from: Vec; to: Vec } | null = null;
-const toolListeners: ((tool: RoomTool) => void)[] = [];
+const toolListeners: ((tool: Tool) => void)[] = [];
 let pressDragged = false; // whether the latest press turned into a drag
 // The piece under the pointer, or being held: what a drag would act on.
 let hoveredUid: string | null = null;
@@ -135,20 +142,22 @@ function zoomAbout(at: Vec, scale: number) {
   renderOverlay();
 }
 
-/** Pick up a room tool, or put it down if it is already in hand. It stays in hand
- *  until then, so several rectangles can be drawn in a row. */
-export function toggleRoomTool(op: RoomRect["op"]) {
-  roomTool = roomTool === op ? null : op;
+/** Pick up a tool, or put it down if it is already in hand. It stays in hand until
+ *  then, so several rectangles can be drawn in a row. */
+export function toggleTool(op: NonNullable<Tool>) {
+  tool = tool === op ? null : op;
   drawing = null;
-  host.classList.toggle("drawing-room", roomTool !== null);
-  if (roomTool) {
+  host.classList.toggle("drawing-room", isForRoom(tool));
+  if (tool) {
     setHovered(null);
     select(null); // its handles would be in the way
   } else renderOverlay();
-  for (const fn of toolListeners) fn(roomTool);
+  for (const fn of toolListeners) fn(tool);
 }
 
-export function onRoomTool(fn: (tool: RoomTool) => void) {
+const isForRoom = (t: Tool): t is RoomRect["op"] => t === "add" || t === "remove";
+
+export function onTool(fn: (tool: Tool) => void) {
   toolListeners.push(fn);
 }
 
@@ -219,12 +228,7 @@ function render() {
     renderRulers(); // its corner may have moved
   }
 
-  pieceLayer.replaceChildren();
-  // The selected piece goes last, so its neighbours don't cover its outline.
-  const selected = track.pieces.filter((p) => p.uid === selectedUid);
-  for (const piece of [...track.pieces.filter((p) => p.uid !== selectedUid), ...selected]) {
-    pieceLayer.appendChild(renderPiece(piece, piece.uid === selectedUid));
-  }
+  pieceLayer.replaceChildren(...renderTrack(track, selectedUid));
 
   highlightTogether();
   renderOverlay();
@@ -250,7 +254,8 @@ function setHovered(uid: string | null) {
 function renderOverlay() {
   const { track, selectedUid } = getState();
   overlayLayer.replaceChildren(...misfits(track).flatMap(renderMisfit), ...renderDimensions(track.room, pxPerMm()));
-  for (const piece of track.pieces) {
+  const heights = heightsOf(track);
+  if (tool !== "heights") for (const piece of track.pieces) {
     for (const idx of openEnds(piece)) {
       const c = worldConnector(piece, idx);
       overlayLayer.appendChild(makeFreeDot(c.pos));
@@ -260,6 +265,12 @@ function renderOverlay() {
   for (const loop of openLoops(track)) {
     overlayLayer.appendChild(renderOpenLoop(loop));
   }
+  if (!dragState?.moved) {
+    // Not while dragging: what is in hand passes over everything on its way.
+    overlayLayer.append(...crossings(track, heights).filter((c) => c.clear < CAR_CLEARANCE - 0.5).map(renderLowCrossing));
+    overlayLayer.append(...heights.steep.map((s) => renderSteep(track.pieces.find((p) => p.uid === s.uid)!, s.gradient)));
+  }
+  if (tool === "heights") overlayLayer.append(...heights.joints.map(renderJoint)); // over any warning
   if (selectedUid) {
     const selected = track.pieces.find((p) => p.uid === selectedUid);
     // A hosted border can't be turned, so don't offer the handles.
@@ -290,7 +301,7 @@ function renderDrawing(): SVGElement[] {
   box.setAttribute("y", String(rect.y));
   box.setAttribute("width", String(rect.w));
   box.setAttribute("height", String(rect.h));
-  box.setAttribute("class", `room-drawing ${roomTool}`);
+  box.setAttribute("class", `room-drawing ${tool}`);
   const g = screenGroup({ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
   const label = document.createElementNS(NS, "text");
   label.setAttribute("class", "room-drawing-label");
@@ -404,6 +415,62 @@ function renderOpenLoop(loop: OpenLoop): SVGGElement {
   return g;
 }
 
+/** Where a car won't fit under other track: a ring, with the space there is. */
+function renderLowCrossing({ clear, at }: Crossing): SVGGElement {
+  const g = screenGroup(at);
+  const label = document.createElementNS(NS, "text");
+  label.setAttribute("y", "34");
+  label.setAttribute("class", "open-loop-label");
+  label.textContent = clear > 0 ? `${Math.floor(clear)} mm clear` : "Overlaps";
+  g.append(makeCircle(15, "open-loop-edge"), makeCircle(15, "open-loop-ring"), label);
+  return g;
+}
+
+/** How steeply a piece climbs, on the piece. */
+function renderSteep(piece: Placed, gradient: number): SVGGElement {
+  const middle = rotate(keyPoint(getDef(piece.defId)), piece.rotation);
+  const g = screenGroup({ x: piece.pos.x + middle.x, y: piece.pos.y + middle.y });
+  const label = document.createElementNS(NS, "text");
+  label.setAttribute("y", "6");
+  label.setAttribute("class", "steep-label");
+  label.textContent = `${Math.round(gradient * 100)}% slope`;
+  g.append(label);
+  return g;
+}
+
+/** A joint to set the height of, with its height unless it is on the floor. */
+function renderJoint(joint: Joint): SVGGElement {
+  const g = screenGroup(joint.at);
+  g.classList.add("joint");
+  if (joint.by !== "track") g.classList.add(joint.by === "piece" ? "fixed" : "held");
+  g.append(makeCircle(13, "target"), makeCircle(6, "dot"));
+  const height = Math.round(joint.height);
+  if (height > 0 || joint.by === "builder") {
+    const label = document.createElementNS(NS, "text");
+    label.setAttribute("y", "-12");
+    label.textContent = String(height);
+    g.append(label);
+  }
+  if (joint.by === "piece") return g;
+
+  const open = () => void changeHeight(joint);
+  g.setAttribute("tabindex", "0");
+  g.setAttribute("role", "button");
+  g.setAttribute("aria-label", `Joint at ${height} mm${joint.by === "builder" ? ", held there" : ""}. Set its height.`);
+  // Not a press on the canvas, which would redraw this before it was released.
+  g.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+  g.addEventListener("click", open);
+  g.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") open();
+  });
+  return g;
+}
+
+async function changeHeight(joint: Joint) {
+  const answer = await askHeight(Math.round(joint.height), joint.by === "builder");
+  if (answer) gesture(() => setHeight(joint.ends[0]!, answer.height));
+}
+
 function makeFreeDot(at: Vec): SVGGElement {
   const g = screenGroup(at);
   g.appendChild(makeCircle(4, "free-connector"));
@@ -435,7 +502,7 @@ function pointerToWorld(ev: { clientX: number; clientY: number }): Vec {
 
 function attachEvents() {
   svg.addEventListener("pointerover", (ev) => {
-    if (dragState || panState || roomTool) return; // a held piece stays highlighted
+    if (dragState || panState || tool) return; // a held piece stays highlighted
     const target = ev.target as Element;
     // A rotation handle turns the same pieces a drag of the selection moves.
     setHovered(
@@ -461,13 +528,13 @@ function attachEvents() {
       svg.setPointerCapture(ev.pointerId);
       return;
     }
-    if (roomTool) {
+    if (isForRoom(tool)) {
       const from = snapCorner(pointerToWorld(ev), ev.shiftKey);
       drawing = { from, to: from };
       svg.setPointerCapture(ev.pointerId);
       return;
     }
-    const target = (ev.target as Element).closest(".piece") as SVGGElement | null;
+    const target = tool ? null : ((ev.target as Element).closest(".piece") as SVGGElement | null);
     if (target) {
       const uid = target.getAttribute("data-uid")!;
       hoveredUid = uid; // a touch presses without hovering first
@@ -553,7 +620,7 @@ function attachEvents() {
   // piece redraws it, so the element pressed is gone by release. It still counts
   // the presses, so act on the second release, at whatever is under the pointer.
   svg.addEventListener("mouseup", (ev) => {
-    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown || roomTool) return;
+    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown || tool) return;
     const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".piece[data-uid]");
     if (target) gesture(() => detach(target.getAttribute("data-uid")!));
   });
@@ -644,12 +711,17 @@ function attachEvents() {
       return;
     }
 
-    if (ev.key === "Escape" && roomTool) {
+    if (ev.key === "h" || ev.key === "H") {
+      toggleTool("heights");
+      return;
+    }
+
+    if (ev.key === "Escape" && tool) {
       // First drop a rectangle half-drawn, then put the tool down.
       if (drawing) {
         drawing = null;
         renderOverlay();
-      } else toggleRoomTool(roomTool);
+      } else toggleTool(tool);
       return;
     }
 
@@ -678,8 +750,8 @@ function finishPress() {
 /** Add the rectangle just drawn to the room, or cut it out, as one undoable
  *  step. */
 function finishDrawing() {
-  if (!drawing || !roomTool) return;
-  const op = roomTool;
+  if (!drawing || !isForRoom(tool)) return;
+  const op = tool;
   const rect = rectBetween(drawing.from, drawing.to);
   drawing = null;
   if (rect) gesture(() => changeRoom(op, rect));

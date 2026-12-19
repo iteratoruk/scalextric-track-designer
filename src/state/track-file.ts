@@ -2,6 +2,7 @@ import { catalogue, getDef } from "../catalogue";
 import { rectangularRoom, roomOutline } from "../layout/room";
 import { worldConnector } from "../canvas/snap";
 import { canJoin, freeEnds, hasEnd, withMate } from "../layout/ends";
+import { MAX_HEIGHT } from "../layout/heights";
 import type { Placed, Track } from "../types";
 
 export function trackFileName(track: Track): string {
@@ -69,6 +70,9 @@ function isRoom({ version, room }: Record<string, unknown>): boolean {
   );
 }
 
+const areHeights = (heldAt: unknown, ends: number) =>
+  Array.isArray(heldAt) && heldAt.length === ends && heldAt.every((h) => h === null || (areNumbers(h) && h >= 0 && h <= MAX_HEIGHT));
+
 function arePieces(pieces: unknown[]): pieces is Placed[] {
   const byUid = new Map<unknown, Placed>();
   for (const p of pieces) {
@@ -77,6 +81,7 @@ function arePieces(pieces: unknown[]): pieces is Placed[] {
     const { defId, mates } = p;
     if (!Array.isArray(mates) || mates.length < connectorCounts.get(defId as string)!) return false;
     if (!mates.every((m, idx) => m === null || hasEnd(defId as string, idx))) return false;
+    if (p.heldAt !== undefined && !areHeights(p.heldAt, connectorCounts.get(defId as string)!)) return false;
     byUid.set(p.uid, p as unknown as Placed);
   }
   // Both ends of a join record it, so each must name the other.

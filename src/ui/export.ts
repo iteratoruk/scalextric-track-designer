@@ -2,7 +2,7 @@ import { getState } from "../state/store";
 import { renderRoom } from "../canvas/room";
 import { pictureBounds } from "../layout/fit";
 import { pngScale } from "./png-scale";
-import { renderPiece } from "../canvas/piece";
+import { renderTrack } from "../canvas/layers";
 import drawing from "../drawing.css?raw";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -30,7 +30,7 @@ export function exportPng(filename = "track.png") {
   svg.appendChild(style);
 
   for (const el of renderRoom(track.room)) svg.appendChild(el);
-  for (const piece of track.pieces) svg.appendChild(renderPiece(piece, false));
+  svg.append(...renderTrack(track));
 
   const src = new XMLSerializer().serializeToString(svg);
   const blob = new Blob([src], { type: "image/svg+xml;charset=utf-8" });

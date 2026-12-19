@@ -1,10 +1,9 @@
-import { onRoomTool } from "../canvas/canvas";
+import { onTool, type Tool } from "../canvas/canvas";
 import { openLoops } from "../layout/closure";
 import { openEnds } from "../layout/ends";
 import { misfits } from "../layout/fit";
 import { getState, subscribe } from "../state/store";
-import type { RoomRect } from "../types";
-import { hintFor } from "./hint";
+import { heightWarnings, hintFor } from "./hint";
 
 export function mountStatusbar(el: HTMLElement) {
   const hint = document.createElement("span");
@@ -13,10 +12,12 @@ export function mountStatusbar(el: HTMLElement) {
   loops.className = "warning";
   const fit = document.createElement("span");
   fit.className = "warning";
+  const height = document.createElement("span");
+  height.className = "warning";
   const counts = document.createElement("span");
-  el.replaceChildren(hint, fit, loops, counts);
+  el.replaceChildren(hint, fit, loops, height, counts);
 
-  let tool: RoomRect["op"] | null = null;
+  let tool: Tool = null;
   const refresh = () => {
     const { track, selectedUid } = getState();
     hint.textContent = hintFor({ tool, selected: track.pieces.find((p) => p.uid === selectedUid) ?? null });
@@ -24,13 +25,14 @@ export function mountStatusbar(el: HTMLElement) {
     loops.textContent = open === 0 ? "" : `${open} loop${open === 1 ? "" : "s"} nearly closed`;
     const out = misfits(track).length;
     fit.textContent = out === 0 ? "" : `${out} piece${out === 1 ? " doesn't" : "s don't"} fit in the room`;
+    height.textContent = heightWarnings(track);
     const free = track.pieces.flatMap(openEnds).length;
     const pieces = track.pieces.length;
     counts.textContent = `${pieces} piece${pieces === 1 ? "" : "s"}, ${free} free end${free === 1 ? "" : "s"}`;
   };
   refresh();
   subscribe(refresh);
-  onRoomTool((t) => {
+  onTool((t) => {
     tool = t;
     refresh();
   });

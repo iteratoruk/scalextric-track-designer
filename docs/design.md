@@ -12,7 +12,7 @@ deployed to GitHub Pages.
 - New / Save / Open (browser storage) / Export (PNG, JSON, printed plan).
 
 Out of scope for v1: digital track features (lane changers, pit lanes, power),
-elevation, multi-circuit overlays, diagonal walls.
+multi-circuit overlays, diagonal walls.
 
 ## Stack
 
@@ -214,6 +214,46 @@ measured against the 156 mm track) and the official Track Designer models,
 which agree to about a millimetre; the track-sections sheet names every border,
 inner ones included, "kerb & barrier". The barrier is drawn because it is part
 of the real footprint, which matters when planning against walls and furniture.
+
+### Heights
+
+Track is drawn flat, but it has height. Only joints are given heights, because that is
+where real track is held up; the slope of each piece follows from its ends
+(`src/layout/heights.ts`). A height comes from one of three places:
+
+- **The piece.** The C8295 fixes its own ends: 0 for the road below and 70 mm for the
+  one above (`Connector.height`). They can't be changed.
+- **The builder**, who holds a joint at a height. `Placed.heldAt` records it on every
+  piece at the joint, so it outlasts any one of them being taken away. If pieces held
+  at different heights are then joined, the higher counts.
+- **The track round it**, for all other joints. Track comes down from each raised joint
+  at no more than a sound ramp's slope, and the first joint far enough away to have
+  reached the floor lies on it. Between heights that are given or on the floor, it
+  slopes evenly. A loose end lies on the floor, so half-built ramps show as too steep
+  until they are long enough. A loop too short for full ramps, held at one joint,
+  comes down to the floor at the joint furthest from it.
+
+These heights are worked out afresh each time, never saved. Where track branches, as at
+a crossroads, "evenly" means that each joint is at the average of its neighbours,
+weighted towards the nearest.
+
+A sound ramp climbs 70 mm in 875 mm of track (8%), which is how the official Track
+Designer's own layouts reach a C8295. On such a slope a 350 mm straight covers about
+1 mm less floor; that is ignored, and so nothing moves on the plan when heights change.
+
+`src/layout/crossings.ts` finds track that shares floor with track it isn't joined to.
+The space between them should be at least the 62 mm under a C8295, the one gap cars are
+known to fit through. Anything less is ringed, as too low or as an overlap. Overlaps of
+less than about 10 mm are let go, since real joints flex. Like fit, all this only
+advises. Track is drawn lowest first, with a shadow beside any that passes over other
+track.
+
+Heights are set with their own tool (H), which shows every joint: solid if held, dark
+if a bridge fixes it, hollow if it finds its own level. The printed plan gives the
+height of every raised joint.
+
+Supports and banked curves (C8226, C8296, C8297) aren't in the catalogue yet, as we
+have no measurements for them.
 
 ### Closing loops within joint tolerance
 

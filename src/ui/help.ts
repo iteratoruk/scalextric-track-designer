@@ -8,6 +8,7 @@ const SHORTCUTS: [does: string, how: string][] = [
   ["Move a piece and all it is joined to", "Drag it"],
   ["Turn them", "R, or Shift+R to turn back"],
   ["Free a piece from its neighbours", "Double-click it"],
+  ["Set how high joints are", "H, then click a joint"],
   ["Delete a piece", "Delete or Backspace"],
   ["Undo", "Ctrl+Z"],
   ["Redo", "Ctrl+Shift+Z or Ctrl+Y"],
