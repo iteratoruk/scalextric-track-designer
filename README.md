@@ -131,6 +131,8 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Delete / Backspace to remove the selected piece
 - Undo and redo, one step per gesture (the last 100)
 - Open-ring indicators on every unmated connector to help spot phantom gaps
+- Track box: enter what you own, and see which packs a layout still needs. The shopping
+  list is printed with the plan.
 - Save layouts in the browser; Open lists them with a picture and when each was
   saved, and can rename or delete them. The header shows when there are unsaved
   changes, and New, Open, importing and closing the page ask before losing them

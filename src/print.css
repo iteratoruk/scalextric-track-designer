@@ -35,6 +35,12 @@
   #plan .thumb svg { display: block; margin: auto; }
   #plan .code { font-weight: 600; }
   #plan .name { width: 100%; }
+  #plan .detail { display: block; font-size: 3.4mm; color: var(--muted); }
+  #plan .to-buy { columns: 2; column-gap: 10mm; }
+  #plan .to-buy section { margin-bottom: 8mm; }
+  #plan .to-buy h2 { break-after: avoid; }
+  #plan .to-buy p { margin: 0; }
+  #plan .count { white-space: nowrap; }
   #plan .size { white-space: nowrap; text-align: right; color: var(--muted); }
   #plan .count { min-width: 8mm; text-align: right; font-size: 5mm; font-weight: 600; }
 }

@@ -306,6 +306,25 @@ dialog button.main:disabled { background: #a3afba; cursor: default; }
 .picture .track { fill: #3a4047; }
 .picture .borders { fill: #e0c78f; }
 
+.track-box { width: min(900px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); }
+.track-box[open] { display: flex; flex-direction: column; }
+.track-box .body { flex: 1; min-height: 0; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid var(--line); }
+.track-box section { min-height: 0; overflow-y: auto; }
+.track-box h3 { margin: 14px 0 4px; font-size: 18px; font-weight: 600; }
+.track-box h3.title { margin-top: 12px; font-size: 20px; overflow-wrap: anywhere; }
+.track-box h4 { margin: 14px 0 2px; font-size: 17px; font-weight: 600; color: var(--muted); }
+.track-box p { margin: 8px 0; }
+.track-box ul { margin: 0; padding: 0; list-style: none; }
+.track-box li, .track-box .row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.track-box .words { flex: 1; min-width: 0; line-height: 1.2; }
+.track-box strong { display: block; font-weight: 500; }
+.track-box .detail { display: block; font-size: 16px; color: var(--muted); }
+.track-box .count { min-width: 36px; font-size: 19px; font-weight: 600; color: var(--accent); }
+.track-box .thumb { flex: none; width: 74px; display: grid; place-items: center; }
+.track-box .thumb svg { display: block; }
+.track-box .row input { width: 68px; text-align: right; }
+.track-box .row input:invalid { border-color: var(--danger); }
+
 .help { width: min(560px, calc(100vw - 32px)); }
 .help dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 24px; margin: 0 0 20px; }
 .help dt { font-weight: 500; }
@@ -330,6 +349,11 @@ body.file-over #canvas-host svg { pointer-events: none; opacity: 0.6; }
   #statusbar { flex-wrap: nowrap; padding: 6px 20px; }
   #statusbar .hint { flex-basis: 0; }
 }
+@media (max-width: 700px) {
+  .track-box { padding: 16px; }
+  .track-box .body { display: block; overflow-y: auto; }
+  .track-box section { overflow: visible; }
+}
 /* A phone held upright: the list becomes a strip along the bottom. */
 @media (max-width: 600px) {
   #app {
@@ -345,7 +369,7 @@ body.file-over #canvas-host svg { pointer-events: none; opacity: 0.6; }
   #toolbar .title { flex: 1 0 100%; margin: 0; padding: 0 6px; display: flex; align-items: baseline; gap: 10px; }
   #toolbar strong { font-size: 20px; }
   #toolbar h1.unsaved { display: block; }
-  #toolbar button, #toolbar summary { padding: 0 11px; }
+  #toolbar button, #toolbar summary { padding: 0 8px; }
   .menu { margin-left: auto; }
   #tools { padding-top: 0; gap: 6px; }
   #tools button { height: 44px; }

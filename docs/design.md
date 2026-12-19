@@ -497,6 +497,23 @@ The status bar gives the lengths, longest first, for the only circuit or the one
 selected piece is in. Choosing them colours each lane on the plan to match. The printed
 plan gives them for every circuit.
 
+## Track box and shopping list
+
+The **track box** is how many of each piece someone owns (`src/state/box.ts`). It lives
+in `localStorage` under `scalextric:box`, apart from the layouts, since the same track
+builds them all. It can be exported and imported to move it to another device.
+
+The **shopping list** (`src/ui/shopping.ts`) is what a layout uses, less what is owned,
+rounded up to whole packs. `src/catalogue/packs.ts` says what each pack holds, from
+Scalextric's product pages. Pieces sold as a pair share a pack. The leap ramp only comes
+in a pack with straights and sideswipes, so that is chosen first and the extras count
+towards the rest; otherwise only packs of one part number are suggested. Finding the
+cheapest mix of extension packs would need prices, which change. Pieces that no pack
+holds are listed as ones to find second-hand.
+
+Banked curves count as the ordinary curves they are, with a note that their supports come
+in the C8296 and C8297 packs. The printed list includes what to buy.
+
 ## Saving and opening
 
 Saved layouts live in `localStorage` under `scalextric:tracks`, as a record from

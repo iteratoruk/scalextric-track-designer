@@ -8,9 +8,11 @@ import type { Joint } from "../layout/heights";
 import { roomBounds } from "../layout/room";
 import { availability } from "../palette/pieces";
 import { makeThumb } from "../palette/thumb";
+import { box } from "../state/box";
 import { getState } from "../state/store";
 import type { Placed, Track } from "../types";
 import { laneSentence } from "./hint";
+import { isEmpty, shoppingLines, shoppingList, type ShoppingLine } from "./shopping";
 import { keyPoint, kindOf, pieceList, planSheet, type ListEntry, type PlanSheet } from "./plan";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -41,7 +43,7 @@ export function mountPrinting() {
     const paper = document.createElement("style");
     paper.textContent = `@page { size: A4 ${sheet.orientation}; margin: 0; }`;
     plan.append(paper, planPage(track, sheet));
-    if (track.pieces.length > 0) plan.append(listPage(track));
+    if (track.pieces.length > 0) plan.append(listPage(track), ...[shoppingPage(track)].filter((p) => p !== null));
     document.body.append(plan);
 
     const title = document.title;
@@ -109,6 +111,19 @@ function listPage(track: Track): HTMLElement {
   return page(track.name, "Keys match the plan", "Counts are single pieces, not packs", lists);
 }
 
+/** What to buy for the layout, if anything. */
+function shoppingPage(track: Track): HTMLElement | null {
+  const owned = box.owned();
+  const shopping = shoppingList(track.pieces, owned);
+  if (isEmpty(shopping)) return null;
+  const { buy, find, note } = shoppingLines(shopping);
+  const lists = element("div", "to-buy");
+  if (buy.length > 0) lists.append(shoppingTable("To buy", buy));
+  if (find.length > 0) lists.append(shoppingTable("To find second-hand", find));
+  if (note) lists.append(element("p", "", note));
+  return page(track.name, "Shopping list", owned.size > 0 ? "Allows for the track in your box" : "Assumes you own no track yet", lists);
+}
+
 function listOf(heading: string, entries: ListEntry[], keyClass: string): HTMLElement {
   const section = element("section");
   const table = element("table");
@@ -132,6 +147,22 @@ function listOf(heading: string, entries: ListEntry[], keyClass: string): HTMLEl
     }),
   );
   section.append(element("h2", "", `${heading}, ${total} ${total === 1 ? "piece" : "pieces"}`), table);
+  return section;
+}
+
+function shoppingTable(heading: string, lines: ShoppingLine[]): HTMLElement {
+  const section = element("section");
+  const table = element("table");
+  table.append(
+    ...lines.map(({ count, code, title, detail }) => {
+      const row = element("tr");
+      const name = element("td", "name", title);
+      name.append(element("span", "detail", detail));
+      row.append(element("td", "code", code), name, element("td", "count", `${count} ×`));
+      return row;
+    }),
+  );
+  section.append(element("h2", "", heading), table);
   return section;
 }
 

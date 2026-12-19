@@ -1,6 +1,8 @@
 import { getState, hasUnsavedChanges, subscribe } from "../state/store";
 import { trackFileName, trackToJson } from "../state/track-file";
 import { makeButton } from "./button";
+import { downloadJson } from "./files";
+import { openTrackBox } from "./track-box";
 import { exportPng } from "./export";
 import { newLayout, openLayouts, save, saveAs } from "./layouts";
 
@@ -31,6 +33,7 @@ export function mountToolbar(el: HTMLElement) {
     makeButton("Open", openLayouts),
     makeButton("Save", save),
     makeButton("Save as", saveAs),
+    makeButton("Track box", openTrackBox),
     makeMenu("Export", [
       ["Plan and piece list (print or PDF)", () => window.print()],
       ["Picture (PNG)", () => exportPng(`${getState().track.name || "track"}.png`)],
@@ -41,12 +44,7 @@ export function mountToolbar(el: HTMLElement) {
 
 function exportJson() {
   const { track } = getState();
-  const blob = new Blob([trackToJson(track)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = trackFileName(track);
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  downloadJson(trackToJson(track), trackFileName(track));
 }
 
 /** A button that opens a short list of choices under it. */

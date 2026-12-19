@@ -19,6 +19,7 @@ import { trackFromJson } from "../state/track-file";
 import type { Track } from "../types";
 import { makeButton } from "./button";
 import { ask, askName, makeDialog, tell } from "./dialog";
+import { chooseFile } from "./files";
 import { layoutPicture } from "./picture";
 
 // What can be done with a layout as a whole: start, open, import and save one,
@@ -103,17 +104,6 @@ export async function importFile(file: File): Promise<boolean> {
     return false;
   }
   return open(track, null);
-}
-
-function chooseFile(): Promise<File | null> {
-  return new Promise((resolve) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".json,application/json";
-    input.addEventListener("change", () => resolve(input.files?.[0] ?? null));
-    input.addEventListener("cancel", () => resolve(null));
-    input.click();
-  });
 }
 
 /** Let a layout file be dropped anywhere on the app. Without this the browser
