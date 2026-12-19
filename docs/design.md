@@ -252,6 +252,16 @@ track when zoomed in. Each is drawn in a group whose `onScreen()` transform
 cancels the zoom, and the overlay is redrawn when the zoom or window changes.
 Snap rings are the exception: their size shows the real snap radius.
 
+### Rulers
+
+Metric rulers run along the top and left of the canvas, in strips of their own so
+they never cover the track. They don't pan; their ticks follow the view, with
+zero at the room's top-left corner. Labelled ticks fall on round 1, 2 or 5 steps
+at least 70 px apart, with ten ticks to each, in metres from 0.5 m apart and
+centimetres below that. A line on each marks the pointer, including while a piece
+is being dragged in from the palette. They are part of the window, not the
+drawing, so they aren't in the PNG export.
+
 ### Undo and redo
 
 History is kept per **gesture**, not per change: one drop can add a piece, snap

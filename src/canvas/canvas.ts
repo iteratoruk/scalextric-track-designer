@@ -31,6 +31,7 @@ import {
 import { isDrag } from "./drag";
 import { historyShortcut } from "./keys";
 import { onScreen } from "./overlay";
+import { mountRulers, type Rulers } from "./ruler";
 import { panned } from "./view";
 import { getDef } from "../catalogue";
 import { fitView, worldBounds } from "../layout/bounds";
@@ -45,6 +46,7 @@ let svg: SVGSVGElement;
 let roomLayer: SVGGElement;
 let pieceLayer: SVGGElement;
 let overlayLayer: SVGGElement;
+let rulers: Rulers;
 const view = fitView(getState().track);
 
 type DragState = {
@@ -73,6 +75,7 @@ export function mountCanvas(el: HTMLElement) {
   svg.setAttribute("class", "canvas");
   svg.setAttribute("viewBox", viewBoxString());
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  rulers = mountRulers(host);
   host.appendChild(svg);
 
   roomLayer = document.createElementNS(NS, "g");
@@ -85,8 +88,12 @@ export function mountCanvas(el: HTMLElement) {
   attachEvents();
   render();
   subscribe(render);
-  // Overlay controls are sized in screen pixels, which a resize rescales.
-  new ResizeObserver(renderOverlay).observe(svg);
+  // Overlay controls and rulers are drawn in screen pixels, which a resize
+  // rescales.
+  new ResizeObserver(() => {
+    renderOverlay();
+    renderRulers();
+  }).observe(svg);
 }
 
 export function getSvg(): SVGSVGElement {
@@ -118,6 +125,28 @@ function viewBoxString() {
 
 function setViewBox() {
   svg.setAttribute("viewBox", viewBoxString());
+  renderRulers();
+}
+
+/** The rulers measure from the room's corner, wherever the view puts it. The
+ *  view is centred in the canvas, so it starts part-way in on one axis. */
+function renderRulers() {
+  const { width, height } = svg.getBoundingClientRect();
+  const scale = pxPerMm();
+  rulers.draw(
+    { x: width, y: height },
+    {
+      x: (width - view.w * scale) / 2 - view.x * scale,
+      y: (height - view.h * scale) / 2 - view.y * scale,
+    },
+    scale,
+  );
+}
+
+/** Mark where the pointer is on the rulers. */
+function pointOnRulers(ev: { clientX: number; clientY: number }) {
+  const { left, top } = svg.getBoundingClientRect();
+  rulers.point({ x: ev.clientX - left, y: ev.clientY - top });
 }
 
 function render() {
@@ -310,7 +339,9 @@ function attachEvents() {
         : target.closest(".piece")?.getAttribute("data-uid") ?? null,
     );
   });
+  svg.addEventListener("pointermove", pointOnRulers);
   svg.addEventListener("pointerleave", () => {
+    rulers.point(null);
     if (!dragState) setHovered(null);
   });
 
@@ -426,6 +457,7 @@ function attachEvents() {
   host.addEventListener("dragover", (ev) => {
     ev.preventDefault();
     if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+    pointOnRulers(ev);
     if (!paletteDrag) return;
     // This fires continually, even when the pointer is still.
     const at = pointerToWorld(ev);
@@ -435,6 +467,7 @@ function attachEvents() {
   });
   host.addEventListener("dragleave", (ev) => {
     if (ev.relatedTarget && host.contains(ev.relatedTarget as Node)) return;
+    rulers.point(null);
     if (paletteDrag) paletteDrag.at = null;
     renderOverlay();
   });

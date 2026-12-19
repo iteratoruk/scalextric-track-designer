@@ -80,6 +80,8 @@ puts it on the far side). So a half-straight border clips to either side of a
 
 - Scaled SVG canvas (units in millimetres) with pan and zoom
 - Rectangular room boundary with a 100 mm minor / 500 mm major grid
+- Metric rulers along the top and left, measured from the room's corner, with
+  the pointer marked on them; the scale adapts as you zoom
 - Drag and drop pieces from the palette onto the canvas
 - Automatic end-to-end snapping between free connectors, reaching 16 px on
   screen at any zoom (at most 60 mm); catch rings show which end a

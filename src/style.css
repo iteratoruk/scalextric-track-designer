@@ -103,11 +103,24 @@ body {
 #canvas-host {
   grid-area: canvas;
   position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: 22px minmax(0, 1fr);
   background: var(--bg);
   overflow: hidden;
 }
 
+.ruler, .ruler-corner { background: var(--panel); user-select: none; }
+.ruler { display: block; width: 100%; height: 100%; pointer-events: none; }
+.ruler-top { grid-area: 1 / 2; border-bottom: 1px solid var(--line); }
+.ruler-left { grid-area: 2 / 1; border-right: 1px solid var(--line); }
+.ruler-corner { grid-area: 1 / 1; color: var(--muted); font-size: 10px; line-height: 22px; text-align: center; }
+.ruler line { stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.6; shape-rendering: crispEdges; }
+.ruler text { fill: var(--muted); font-size: 10px; }
+.ruler .pointer-mark { stroke: var(--accent); stroke-opacity: 1; }
+
 #canvas-host svg.canvas {
+  grid-area: 2 / 2;
   display: block;
   width: 100%;
   height: 100%;
