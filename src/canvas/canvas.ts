@@ -22,7 +22,7 @@ import {
   type BorderSnap,
 } from "./snap";
 import { getDef } from "../catalogue";
-import { closeLoops } from "../layout/closure";
+import { closeLoops, openLoops, type OpenLoop } from "../layout/closure";
 import type { Placed, Vec } from "../types";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -94,12 +94,41 @@ function render() {
       overlayLayer.appendChild(makeFreeDot(c.pos.x, c.pos.y));
     }
   }
+  for (const loop of openLoops(track)) {
+    for (const el of renderOpenLoop(loop)) overlayLayer.appendChild(el);
+  }
   if (selectedUid) {
     const selected = track.pieces.find((p) => p.uid === selectedUid);
     if (selected) {
       for (const h of renderRotationHandles(selected)) overlayLayer.appendChild(h);
     }
   }
+}
+
+/** A loop left open by a near miss: a dashed ring round the gap, labelled with
+ *  how far it is from closing. */
+function renderOpenLoop(loop: OpenLoop): SVGElement[] {
+  const ring = document.createElementNS(NS, "circle");
+  ring.setAttribute("cx", String(loop.at.x));
+  ring.setAttribute("cy", String(loop.at.y));
+  ring.setAttribute("r", "55");
+  ring.setAttribute("class", "open-loop-ring");
+
+  const label = document.createElementNS(NS, "text");
+  label.setAttribute("x", String(loop.at.x));
+  label.setAttribute("y", String(loop.at.y - 72));
+  label.setAttribute("class", "open-loop-label");
+  label.textContent = describeGap(loop);
+
+  const title = document.createElementNS(NS, "title");
+  title.textContent = `Open loop: ${describeGap(loop)} from closing`;
+  ring.appendChild(title);
+  return [ring, label];
+}
+
+function describeGap(loop: OpenLoop): string {
+  const mm = loop.mm < 10 ? loop.mm.toFixed(1) : String(Math.round(loop.mm));
+  return loop.deg >= 0.5 ? `${mm} mm · ${loop.deg.toFixed(1)}°` : `${mm} mm`;
 }
 
 function makeFreeDot(cx: number, cy: number): SVGCircleElement {

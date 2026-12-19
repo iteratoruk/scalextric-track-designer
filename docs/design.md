@@ -164,6 +164,19 @@ misfit settles at 55 % of budget around eight R2 curves and 98 % around eight R1
 curves, and is refused across four R1 hairpins. The values (and the equal
 weighting of millimetres against degrees) are working assumptions to refine.
 
+### Reporting open loops
+
+A loop that can't close within joint tolerance stays open, and the designer
+says so. `openLoops` reports every **near miss**: two free ends of the same
+connected layout closer than the shortest straight (78 mm, C8236) and turned
+less than the smallest curve angle (22.5°). Those limits come from the
+catalogue: a smaller gap is one no piece could fill, so only the joints could
+close it; anything bigger is track not yet laid, and isn't flagged. Each free
+end belongs to at most one report, its closest, so loops sharing a piece (a
+C8210) are reported separately. The canvas rings each gap in a dashed warning
+colour labelled with its size (and angle, from 0.5°), and the status bar
+counts open loops.
+
 ## Interaction
 
 - **Drag from palette** → drop on canvas creates a new piece at cursor; runs

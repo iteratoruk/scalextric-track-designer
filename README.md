@@ -82,7 +82,8 @@ puts it on the far side). So a half-straight border clips to either side of a
 - Connected pieces drag as a rigid chain; the chain re-snaps on drop
 - Closing a circuit shares any small misfit across its joints (up to 0.5 mm /
   0.5° each), so a layout that slots together for real closes on screen,
-  whichever joint is closed last; a misfit too large for the joints stays open
+  whichever joint is closed last; a misfit too large for the joints stays open,
+  ringed on the canvas with how far it is from closing
 - Click to select; visible ↺ / ↻ rotation handles on the selected piece
   (R / Shift+R also rotate)
 - Double-click to detach a piece from its neighbours

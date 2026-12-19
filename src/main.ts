@@ -2,6 +2,7 @@ import { mountCanvas } from "./canvas/canvas";
 import { mountPalette } from "./palette/palette";
 import { mountToolbar } from "./ui/toolbar";
 import { getState, subscribe } from "./state/store";
+import { openLoops } from "./layout/closure";
 
 const canvasHost = document.getElementById("canvas-host")!;
 const palette = document.getElementById("palette")!;
@@ -27,7 +28,9 @@ function refreshStats() {
   for (const p of track.pieces) {
     for (const m of p.mates) if (!m) free++;
   }
-  stats.textContent = `${track.pieces.length} pieces · ${free} free ends`;
+  const open = openLoops(track).length;
+  const loops = open === 0 ? "" : ` · ${open} open loop${open === 1 ? "" : "s"}`;
+  stats.textContent = `${track.pieces.length} pieces · ${free} free ends${loops}`;
 }
 refreshStats();
 subscribe(refreshStats);

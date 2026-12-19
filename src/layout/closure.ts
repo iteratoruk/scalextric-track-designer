@@ -1,6 +1,6 @@
 import { SNAP_DISTANCE, worldConnector } from "../canvas/snap";
-import { getDef } from "../catalogue";
-import type { Connector, Placed, Track } from "../types";
+import { catalogue, getDef } from "../catalogue";
+import type { Connector, Placed, Track, Vec } from "../types";
 
 /** How far a real Sport joint can flex without forcing it: starting values from
  *  the #42 spike against circuit-01, to be refined. The designer only claims a
@@ -53,6 +53,62 @@ export function closeLoops(track: Track, near?: Iterable<string>): Track {
     if (settled) current = settled;
     else rejected.add(pairKey(candidate.a, candidate.b));
   }
+}
+
+/**
+ * A near miss: the largest gap that no piece could fill. Anything shorter than
+ * the shortest straight, and turned less than the smallest curve, can only be
+ * closed by the joints themselves; anything bigger is track not yet laid.
+ */
+export const NEAR_MISS = {
+  mm: Math.min(
+    ...catalogue
+      .filter((d) => d.connectors.length === 2 && !d.arc)
+      .map((d) => Math.hypot(d.connectors[1]!.pos.x - d.connectors[0]!.pos.x, d.connectors[1]!.pos.y - d.connectors[0]!.pos.y)),
+  ),
+  deg: Math.min(...catalogue.filter((d) => d.connectors.length === 2 && d.arc).map((d) => d.arc!.angleDeg)),
+};
+
+/** A loop left open by a near miss: its two free ends, how far apart they are,
+ *  and where the gap is. */
+export type OpenLoop = { a: End; b: End; mm: number; deg: number; at: Vec };
+
+/** Every loop left open by a near miss, each free end in at most one (its
+ *  closest), so loops sharing a piece are reported separately. */
+export function openLoops(track: Track): OpenLoop[] {
+  const component = componentIds(track);
+  const free: { piece: Placed; idx: number; c: Connector }[] = [];
+  for (const piece of track.pieces)
+    piece.mates.forEach((m, idx) => {
+      if (m === null) free.push({ piece, idx, c: worldConnector(piece, idx) });
+    });
+  const near: OpenLoop[] = [];
+  for (let i = 0; i < free.length; i++) {
+    for (let j = i + 1; j < free.length; j++) {
+      const a = free[i]!;
+      const b = free[j]!;
+      if (a.piece.uid === b.piece.uid) continue;
+      if (component.get(a.piece.uid) !== component.get(b.piece.uid)) continue;
+      const { mm, deg } = misfit(a.c, b.c);
+      if (mm >= NEAR_MISS.mm || deg >= NEAR_MISS.deg) continue;
+      near.push({
+        a: { uid: a.piece.uid, idx: a.idx },
+        b: { uid: b.piece.uid, idx: b.idx },
+        mm,
+        deg,
+        at: { x: (a.c.pos.x + b.c.pos.x) / 2, y: (a.c.pos.y + b.c.pos.y) / 2 },
+      });
+    }
+  }
+  const used = new Set<string>();
+  return near
+    .sort((x, y) => x.mm - y.mm)
+    .filter((loop) => {
+      if (used.has(endKey(loop.a)) || used.has(endKey(loop.b))) return false;
+      used.add(endKey(loop.a));
+      used.add(endKey(loop.b));
+      return true;
+    });
 }
 
 // ---------------------------------------------------------------------------
