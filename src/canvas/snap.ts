@@ -1,15 +1,25 @@
 import type { Placed, Connector, Vec } from "../types";
 import { getDef } from "../catalogue";
 
-export const SNAP_DISTANCE = 15;
-// Borders snap by overlaying their local origin on the host's, so the catch
-// radius can be more generous than end-to-end mating: there's exactly one
-// valid placement per host and the whole band aligns at once.
-export const BORDER_SNAP_DISTANCE = 50;
-// Each degree of required rotation costs this many "millimetres" of score,
-// so a near-pair that demands a 180° flip loses to a slightly farther pair
-// that needs no rotation.
-const ANGLE_WEIGHT_MM_PER_DEG = 0.08;
+/** How far a drop reaches to attach. Snapping belongs to the drop gesture, so the
+ *  reach is a distance on screen, the same at any zoom; but it never stretches
+ *  further than `maxMm` of real track, so a zoomed-out drop can't reach across
+ *  to the wrong end (parallel tracks are at least 156 mm apart). */
+export type SnapReach = { px: number; maxMm: number };
+export const SNAP_REACH: SnapReach = { px: 16, maxMm: 60 };
+/** Borders snap by overlaying their local origin on the host's, with exactly
+ *  one valid placement per slot, so they can reach twice as far. */
+export const BORDER_SNAP_REACH: SnapReach = { px: 32, maxMm: 100 };
+
+/** The snap radius in mm at the current zoom (screen pixels per mm). */
+export function snapRadius(reach: SnapReach, pxPerMm: number): number {
+  return Math.min(reach.px / pxPerMm, reach.maxMm);
+}
+
+/** Each degree of rotation a snap needs costs radius/180 mm of score: a full
+ *  180° flip costs the whole radius, so an end that would have to be turned
+ *  round always loses to an in-range end that needn't be. */
+const angleWeight = (radius: number) => radius / 180;
 
 const D2R = Math.PI / 180;
 
@@ -43,7 +53,11 @@ function shortestAngle(target: number, current: number): number {
   return d;
 }
 
-export function findSnap(moving: Placed, others: Placed[]): SingleSnap | null {
+export function findSnap(
+  moving: Placed,
+  others: Placed[],
+  radius: number = SNAP_REACH.maxMm,
+): SingleSnap | null {
   let best: { score: number; res: SingleSnap } | null = null;
   const def = getDef(moving.defId);
 
@@ -59,11 +73,11 @@ export function findSnap(moving: Placed, others: Placed[]): SingleSnap | null {
           movingWorld.pos.x - targetWorld.pos.x,
           movingWorld.pos.y - targetWorld.pos.y,
         );
-        if (dist > SNAP_DISTANCE) continue;
+        if (dist > radius) continue;
 
         const desiredAngle = (targetWorld.angle + 180) % 360;
         const delta = shortestAngle(desiredAngle, movingWorld.angle);
-        const score = dist + ANGLE_WEIGHT_MM_PER_DEG * Math.abs(delta);
+        const score = dist + angleWeight(radius) * Math.abs(delta);
 
         const localConn = def.connectors[movingIdx];
         const newRotation = (desiredAngle - localConn.angle + 720) % 360;
@@ -118,11 +132,15 @@ function mergeRuns(intervals: Array<[number, number]>): Array<[number, number]> 
  *  its hosts in `borderFor`. Dispatches by border kind: a curve border snaps
  *  concentrically onto an arc host (sharing its centre of curvature); a straight
  *  border snaps along the edge of a collinear straight run. */
-export function findBorderSnap(border: Placed, others: Placed[]): BorderSnap | null {
+export function findBorderSnap(
+  border: Placed,
+  others: Placed[],
+  radius: number = BORDER_SNAP_REACH.maxMm,
+): BorderSnap | null {
   const def = getDef(border.defId);
   if (!def.borderFor || def.borderFor.length === 0) return null;
-  if (def.arc) return curveBorderSnap(border, others);
-  if (def.straight) return straightBorderSnap(border, others, def.straight.length);
+  if (def.arc) return curveBorderSnap(border, others, radius);
+  if (def.straight) return straightBorderSnap(border, others, def.straight.length, radius);
   return null;
 }
 
@@ -132,7 +150,7 @@ export function findBorderSnap(border: Placed, others: Placed[]): BorderSnap | n
  *  offers several section-sized slots, anchored at each section boundary; the
  *  border snaps to whichever it was dropped nearest. Each slot shares the host
  *  centre of curvature, so the kerb lands exactly on that section. */
-function curveBorderSnap(border: Placed, others: Placed[]): BorderSnap | null {
+function curveBorderSnap(border: Placed, others: Placed[], radius: number): BorderSnap | null {
   const def = getDef(border.defId);
   if (!def.borderFor || !def.arc) return null;
   const bAng = def.arc.angleDeg;
@@ -184,10 +202,10 @@ function curveBorderSnap(border: Placed, others: Placed[]): BorderSnap | null {
         const bc = rotate({ x: 0, y: bR }, rotation);
         const pos = { x: cv.x - bc.x, y: cv.y - bc.y };
         const dist = Math.hypot(border.pos.x - pos.x, border.pos.y - pos.y);
-        if (dist > BORDER_SNAP_DISTANCE) continue;
+        if (dist > radius) continue;
 
         const angDelta = Math.abs(shortestAngle(rotation, border.rotation));
-        const score = dist + ANGLE_WEIGHT_MM_PER_DEG * angDelta;
+        const score = dist + angleWeight(radius) * angDelta;
         if (!best || score < best.score) {
           // Attach to the section that holds the slot's start, so the border
           // rides along with that curve (and its connected run).
@@ -216,6 +234,7 @@ function straightBorderSnap(
   border: Placed,
   others: Placed[],
   borderLen: number,
+  radius: number,
 ): BorderSnap | null {
   const borderFor = getDef(border.defId).borderFor!;
 
@@ -262,10 +281,10 @@ function straightBorderSnap(
           const at = side === 0 ? t : t + borderLen;
           const pos = { x: g.ref.x + at * d.x, y: g.ref.y + at * d.y };
           const dist = Math.hypot(border.pos.x - pos.x, border.pos.y - pos.y);
-          if (dist > BORDER_SNAP_DISTANCE) continue;
+          if (dist > radius) continue;
 
           const angDelta = Math.abs(shortestAngle(rotation, border.rotation));
-          const score = dist + ANGLE_WEIGHT_MM_PER_DEG * angDelta;
+          const score = dist + angleWeight(radius) * angDelta;
           if (!best || score < best.score) {
             const host =
               g.segs.find((seg) => t >= seg.lo - LINE_EPS && t < seg.hi - LINE_EPS) ?? g.segs[0];
@@ -294,6 +313,7 @@ export type ChainSnap = {
 export function findChainSnap(
   insidePieces: Placed[],
   outsidePieces: Placed[],
+  radius: number = SNAP_REACH.maxMm,
 ): ChainSnap | null {
   let best: { score: number; snap: ChainSnap } | null = null;
 
@@ -310,11 +330,11 @@ export function findChainSnap(
             movingWorld.pos.x - targetWorld.pos.x,
             movingWorld.pos.y - targetWorld.pos.y,
           );
-          if (dist > SNAP_DISTANCE) continue;
+          if (dist > radius) continue;
 
           const desiredAngle = (targetWorld.angle + 180) % 360;
           const deltaAngle = shortestAngle(desiredAngle, movingWorld.angle);
-          const score = dist + ANGLE_WEIGHT_MM_PER_DEG * Math.abs(deltaAngle);
+          const score = dist + angleWeight(radius) * Math.abs(deltaAngle);
 
           if (!best || score < best.score) {
             best = {

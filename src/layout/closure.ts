@@ -1,4 +1,4 @@
-import { SNAP_DISTANCE, worldConnector } from "../canvas/snap";
+import { worldConnector } from "../canvas/snap";
 import { catalogue, getDef } from "../catalogue";
 import type { Connector, Placed, Track, Vec } from "../types";
 
@@ -30,8 +30,8 @@ export function jointFlex(track: Track): JointFlex[] {
 /**
  * Closes every loop that real track would close without forcing it.
  *
- * A loop closes when two free ends of the same connected layout lie within snap
- * distance and the misfit can be shared out across the layout's joints with
+ * A loop closes when two free ends of the same connected layout make a near
+ * miss (see NEAR_MISS) and the misfit can be shared out across the layout's joints with
  * none of them flexing beyond JOINT_SLACK. The pieces stay rigid ideals; their
  * placements settle by the least-squares flex that closes every loop exactly,
  * and the settled layout is re-aligned onto where it already sat. Loops that
@@ -139,8 +139,9 @@ function joints(track: Track): Joint[] {
 const endKey = (e: End) => `${e.uid}#${e.idx}`;
 const pairKey = (a: End, b: End) => [endKey(a), endKey(b)].sort().join("|");
 
-/** Pairs of free ends in the same connected layout that lie within snap
- *  distance, roughly facing each other — closest first. */
+/** Pairs of free ends in the same connected layout that make a near miss,
+ *  closest first. Whether one actually closes is for the joint budget to say,
+ *  not the drop gesture, so closure doesn't depend on zoom. */
 function loopClosingCandidates(track: Track, near: Set<string> | null): Joint[] {
   const component = componentIds(track);
   const free: { piece: Placed; idx: number }[] = [];
@@ -157,7 +158,7 @@ function loopClosingCandidates(track: Track, near: Set<string> | null): Joint[] 
       if (component.get(a.piece.uid) !== component.get(b.piece.uid)) continue;
       if (near && !near.has(a.piece.uid) && !near.has(b.piece.uid)) continue;
       const { mm, deg } = misfit(worldConnector(a.piece, a.idx), worldConnector(b.piece, b.idx));
-      if (mm > SNAP_DISTANCE || deg > 45) continue;
+      if (mm >= NEAR_MISS.mm || deg >= NEAR_MISS.deg) continue;
       out.push({
         joint: { a: { uid: a.piece.uid, idx: a.idx }, b: { uid: b.piece.uid, idx: b.idx } },
         gap: mm,

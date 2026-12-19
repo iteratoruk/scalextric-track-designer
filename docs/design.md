@@ -93,13 +93,37 @@ When a piece is placed or moved:
 
 1. Compute world-space position+angle of each of its free connectors.
 2. For every other piece, compute world-space position+angle of free connectors.
-3. If any pair is within `SNAP_DISTANCE` (e.g. 12 mm), snap:
+3. If any pair is within the snap radius (see below), snap:
    - Translate the moving piece so its connector position equals the target's.
    - Rotate so the moving connector faces *opposite* the target connector
      (mating direction = target.angle + 180°).
    - Record a `Mate` on both sides.
 4. If both ends of the moving piece can snap, prefer the closer one; the other
    only snaps if its geometry already lines up (don't tear the piece).
+
+### Snap radius
+
+Snapping belongs to the drop gesture, not to the track, so its reach is a
+distance on screen: **16 px at any zoom** (`SNAP_REACH`). A fixed world distance
+was tiny when zoomed out (the old 15 mm was about 3.5 px with the whole room in
+view) and grabby when zoomed in. The reach is capped at **60 mm** of real track,
+so a zoomed-out drop can never stretch to the wrong end: parallel tracks are at
+least 156 mm apart. Borders, which snap to one exact slot per host, reach twice
+as far (`BORDER_SNAP_REACH`: 32 px, at most 100 mm). `snapRadius()` turns a reach
+into millimetres at the current zoom; the pure snap functions take the radius as
+a parameter.
+
+Among pairs in range, each degree of rotation a snap needs costs radius/180 mm
+of score, so a full 180° flip costs the whole radius: an end that would have to
+be turned round always loses to an in-range end that needn't be.
+
+While a piece or chain is dragged, every free end it could attach to is ringed
+at the current radius, and the one it will attach to if dropped now is
+highlighted. (During a drag from the palette the browser hides which piece is
+coming, so the rings show without a highlight.)
+
+Loop closure doesn't use the snap radius: whether a loop closes is for the
+joints to decide, never the zoom.
 
 ### Borders (accessories)
 
@@ -150,7 +174,7 @@ closure must not depend on placement order.
 
 `closeLoops` in `src/layout/closure.ts` handles it. After a drop has snapped, it
 looks for pairs of free ends on the dropped pieces that would close a loop in
-the same connected layout and lie within `SNAP_DISTANCE`, closest first. For
+the same connected layout and make a near miss (see below), closest first. For
 each, it re-derives every placement in that layout from the ideal geometry and
 finds the least total flex (sum of squares, each joint's flex measured in units
 of its slack) that closes every loop exactly. The joint is accepted only if no

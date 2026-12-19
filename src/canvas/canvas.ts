@@ -16,6 +16,9 @@ import { renderPiece } from "./piece";
 import {
   findChainSnap,
   findBorderSnap,
+  snapRadius,
+  SNAP_REACH,
+  BORDER_SNAP_REACH,
   rotate,
   worldConnector,
   type ChainSnap,
@@ -42,6 +45,7 @@ type DragState = {
 };
 
 let dragState: DragState | null = null;
+let paletteDragActive = false;
 let panState: { startScreen: Vec; startView: { x: number; y: number } } | null = null;
 let spaceDown = false;
 
@@ -94,6 +98,7 @@ function render() {
       overlayLayer.appendChild(makeFreeDot(c.pos.x, c.pos.y));
     }
   }
+  for (const ring of renderSnapRings()) overlayLayer.appendChild(ring);
   for (const loop of openLoops(track)) {
     for (const el of renderOpenLoop(loop)) overlayLayer.appendChild(el);
   }
@@ -103,6 +108,42 @@ function render() {
       for (const h of renderRotationHandles(selected)) overlayLayer.appendChild(h);
     }
   }
+}
+
+/** While a piece or chain is being dragged (or a piece dragged in from the
+ *  palette), ring every free end it could attach to with the current snap
+ *  radius, and highlight the one it will attach to if dropped now. */
+function renderSnapRings(): SVGElement[] {
+  if (!(dragState?.moved || paletteDragActive)) return [];
+  const { track } = getState();
+  const moving = new Set(dragState?.uids ?? []);
+  const inside = track.pieces.filter((p) => moving.has(p.uid));
+  if (dragState && inside.every((p) => p.mates.length === 0)) return []; // borders snap to slots, not ends
+  const outside = track.pieces.filter((p) => !moving.has(p.uid));
+  const radius = snapRadius(SNAP_REACH, pxPerMm());
+  const target = dragState ? findChainSnap(inside, outside, radius) : null;
+  const rings: SVGElement[] = [];
+  for (const piece of outside) {
+    piece.mates.forEach((m, idx) => {
+      if (m) return;
+      const c = worldConnector(piece, idx);
+      const ring = document.createElementNS(NS, "circle");
+      ring.setAttribute("cx", String(c.pos.x));
+      ring.setAttribute("cy", String(c.pos.y));
+      ring.setAttribute("r", String(radius));
+      const hit = target?.targetUid === piece.uid && target.targetIdx === idx;
+      ring.setAttribute("class", hit ? "snap-ring target" : "snap-ring");
+      rings.push(ring);
+    });
+  }
+  return rings;
+}
+
+/** Screen pixels per mm at the current zoom (the viewBox is letterboxed). */
+function pxPerMm(): number {
+  const rect = svg.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return 1;
+  return Math.min(rect.width / view.w, rect.height / view.h);
 }
 
 /** A loop left open by a near miss: a dashed ring round the gap, labelled with
@@ -234,11 +275,13 @@ function attachEvents() {
       svg.releasePointerCapture(ev.pointerId);
       return;
     }
-    if (dragState && dragState.moved) {
-      tryChainSnap(dragState.uids);
-      tryCloseLoops(dragState.uids);
-    }
+    const dropped = dragState?.moved ? dragState.uids : null;
     dragState = null;
+    if (dropped) {
+      tryChainSnap(dropped);
+      tryCloseLoops(dropped);
+    }
+    render();
     svg.releasePointerCapture(ev.pointerId);
   });
 
@@ -268,9 +311,19 @@ function attachEvents() {
   host.addEventListener("dragover", (ev) => {
     ev.preventDefault();
     if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+    if (!paletteDragActive) {
+      paletteDragActive = true;
+      render();
+    }
+  });
+  host.addEventListener("dragleave", (ev) => {
+    if (ev.relatedTarget && host.contains(ev.relatedTarget as Node)) return;
+    paletteDragActive = false;
+    render();
   });
   host.addEventListener("drop", (ev) => {
     ev.preventDefault();
+    paletteDragActive = false;
     const defId = ev.dataTransfer?.getData("application/x-piece");
     if (!defId) return;
     const world = pointerToWorld(ev);
@@ -343,7 +396,7 @@ function tryChainSnap(componentUids: string[]) {
   const set = new Set(componentUids);
   const inside = track.pieces.filter((p) => set.has(p.uid));
   const outside = track.pieces.filter((p) => !set.has(p.uid));
-  const snap = findChainSnap(inside, outside);
+  const snap = findChainSnap(inside, outside, snapRadius(SNAP_REACH, pxPerMm()));
   if (snap) {
     applyChainSnap(snap, componentUids);
     return;
@@ -351,7 +404,7 @@ function tryChainSnap(componentUids: string[]) {
   // Borders have no connectors, so findChainSnap skips them — clip any moving
   // border onto a host curve concentrically instead.
   for (const piece of inside) {
-    const bsnap = findBorderSnap(piece, outside);
+    const bsnap = findBorderSnap(piece, outside, snapRadius(BORDER_SNAP_REACH, pxPerMm()));
     if (bsnap) {
       applyBorderSnap(bsnap);
       break;

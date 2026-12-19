@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rotate, worldConnector, findBorderSnap, BORDER_SNAP_DISTANCE } from "./snap";
+import { rotate, worldConnector, findBorderSnap, findChainSnap, snapRadius, SNAP_REACH, BORDER_SNAP_REACH } from "./snap";
 import { getDef } from "../catalogue";
 import type { Placed, Vec } from "../types";
 
@@ -130,8 +130,9 @@ describe("findBorderSnap", () => {
 
   test("does not snap when the border is beyond the catch radius", () => {
     const host = r1Curve();
-    const far = border({ pos: { x: 1000 + BORDER_SNAP_DISTANCE + 1, y: 500 } });
-    expect(findBorderSnap(far, [host])).toBeNull();
+    const far = border({ pos: { x: 1000 + 41, y: 500 } });
+    expect(findBorderSnap(far, [host], 40)).toBeNull();
+    expect(findBorderSnap(far, [host], 42)).not.toBeNull();
   });
 
   test("ignores curves it is not a border for (e.g. R2)", () => {
@@ -626,3 +627,43 @@ describe("C8233 lead-in / lead-out borders (mirrored pair)", () => {
     expect(getDef("c8233-lead-in-border")).not.toBe(getDef("c8233-lead-out-border"));
   });
 });
+
+describe("snap reach: how close a dropped piece must be to attach", () => {
+  test("reaches 16 px on screen at any zoom, but never more than 60 mm of track", () => {
+    expect(SNAP_REACH).toEqual({ px: 16, maxMm: 60 });
+    expect(snapRadius(SNAP_REACH, 2)).toBeCloseTo(8); // zoomed in: 2 px per mm
+    expect(snapRadius(SNAP_REACH, 0.5)).toBeCloseTo(32);
+    expect(snapRadius(SNAP_REACH, 0.23)).toBe(60); // whole room in view: capped
+  });
+
+  test("borders reach twice as far: 32 px, at most 100 mm", () => {
+    expect(BORDER_SNAP_REACH).toEqual({ px: 32, maxMm: 100 });
+    expect(snapRadius(BORDER_SNAP_REACH, 2)).toBeCloseTo(16);
+    expect(snapRadius(BORDER_SNAP_REACH, 0.23)).toBe(100);
+  });
+
+  // A target straight at the origin, its connector 1 (east end) at (350, 0),
+  // facing east. A dropped straight's connector 0 faces west.
+  const target: Placed = { uid: "t", defId: "c8205-straight", pos: { x: 0, y: 0 }, rotation: 0, mates: [null, null] };
+  const dropped = (x: number, y: number, rotation = 0): Placed => ({
+    uid: "d", defId: "c8205-straight", pos: { x, y }, rotation, mates: [null, null],
+  });
+
+  test("a dropped end attaches within the radius and not beyond it", () => {
+    expect(findChainSnap([dropped(370, 0)], [target], 30)).not.toBeNull();
+    expect(findChainSnap([dropped(370, 0)], [target], 15)).toBeNull();
+  });
+
+  test("an end that needs flipping round loses to an in-range end that doesn't", () => {
+    // Two free ends on the target side: the straight's east end (350, 0), and a
+    // second straight's west end placed 25 mm further along. The dropped piece
+    // sits 5 mm from the second one's end, but would have to turn 180° to meet
+    // it; its own west end is 25 mm from the first straight's east end, facing
+    // correctly. A full flip costs the whole radius, so the unflipped pair wins.
+    const second: Placed = { uid: "s", defId: "c8205-straight", pos: { x: 380, y: 0 }, rotation: 0, mates: [null, null] };
+    const snap = findChainSnap([dropped(375, 0)], [target, second], 30)!;
+    expect(snap.targetUid).toBe("t");
+    expect(snap.deltaAngle).toBe(0);
+  });
+});
+
