@@ -2,6 +2,12 @@ import { rotate, worldConnector } from "../canvas/snap";
 import type { Placed, Track, Vec } from "../types";
 import { componentOf } from "./component";
 
+/** One press of R or a rotation handle. Every Sport curve turns through a
+ *  multiple of 22.5°, so this one step reaches every direction a layout can
+ *  face. Turns are relative, never rounded to it: joint flex leaves the pieces
+ *  of a closed circuit slightly off. */
+export const ROTATE_STEP_DEG = 22.5;
+
 /**
  * Turns a piece, and everything joined to it, by `deltaDeg` clockwise. A joined
  * chain turns as one rigid layout, just as it drags as one, so no joint is

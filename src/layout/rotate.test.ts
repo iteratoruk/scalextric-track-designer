@@ -3,7 +3,7 @@ import { worldConnector } from "../canvas/snap";
 import type { Placed, Track } from "../types";
 import { closeLoops, jointFlex } from "./closure";
 import { circuit01 } from "./fixtures/rebuild";
-import { rotateLayout } from "./rotate";
+import { rotateLayout, ROTATE_STEP_DEG } from "./rotate";
 
 const track = (pieces: Placed[]): Track => ({ version: 1, name: "t", room: { w: 4000, h: 3000 }, pieces });
 
@@ -96,6 +96,12 @@ describe("rotating a layout", () => {
       expect(f.mm).toBeCloseTo(before[n]!.mm, 6);
       expect(f.deg).toBeCloseTo(before[n]!.deg, 6);
     });
+  });
+
+  test("sixteen steps bring a chain full circle", () => {
+    let t = chain();
+    for (let i = 0; i < 16; i++) t = rotateLayout(t, "b", ROTATE_STEP_DEG);
+    expectSamePlaces(t, chain());
   });
 
   test("the original track is left untouched", () => {

@@ -26,7 +26,7 @@ import {
 } from "./snap";
 import { isDrag } from "./drag";
 import { getDef } from "../catalogue";
-import { rotateLayout } from "../layout/rotate";
+import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
 import type { Placed, Vec } from "../types";
 
@@ -485,7 +485,7 @@ function rotateSelected(direction: 1 | -1) {
   const { track, selectedUid } = getState();
   const piece = track.pieces.find((p) => p.uid === selectedUid);
   if (!piece) return;
-  const turned = rotateLayout(track, piece.uid, getDef(piece.defId).rotateStep * direction);
+  const turned = rotateLayout(track, piece.uid, ROTATE_STEP_DEG * direction);
   const updates = new Map<string, Partial<Placed>>();
   turned.pieces.forEach((after, n) => {
     if (after !== track.pieces[n]) updates.set(after.uid, { pos: after.pos, rotation: after.rotation });

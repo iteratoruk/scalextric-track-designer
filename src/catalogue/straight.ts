@@ -16,8 +16,6 @@ interface StraightOptions {
   name: string;
   /** Length along the long axis, in mm. */
   length: number;
-  /** Rotation step for the R-key / rotation handles. Defaults to 90°. */
-  rotateStep?: number;
   /** Absolute slot offset from centre at the conn0 (x=0) end. Defaults to SLOT_Y. */
   slotYStart?: number;
   /** Absolute slot offset from centre at the conn1 (x=length) end. Defaults to SLOT_Y. */
@@ -36,7 +34,6 @@ export function makeStraight(opts: StraightOptions): PieceDef {
     id,
     name,
     connectors: [conn0, conn1],
-    rotateStep: opts.rotateStep ?? 90,
     bbox: { x: 0, y: -W / 2, w: LEN, h: W },
     render() {
       const body = document.createElementNS(NS, "rect");

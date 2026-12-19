@@ -16,8 +16,6 @@ interface CurveOptions {
   centreRadius: number;
   /** Arc angle in degrees. */
   angleDeg: number;
-  /** Rotation step for the R-key / rotation handles. Defaults to angleDeg. */
-  rotateStep?: number;
   /** Slot offset from centre line, in mm. Defaults to SLOT_Y (standard). */
   slotY?: number;
 }
@@ -51,7 +49,6 @@ export function makeCurve(opts: CurveOptions): PieceDef {
     id,
     name,
     connectors: [conn0, conn1],
-    rotateStep: opts.rotateStep ?? angleDeg,
     arc: { centreRadius: R, angleDeg },
     bbox: { x: 0, y: -W / 2, w: Ro * sin, h: R - Ri * cos + W / 2 },
     render() {

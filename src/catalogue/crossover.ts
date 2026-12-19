@@ -36,8 +36,6 @@ interface CrossoverOptions {
   segmentLength?: number;
   /** For asymmetric crossovers, specify each side explicitly. */
   geometry?: CrossoverGeometry;
-  /** Rotation step for the R-key / rotation handles. Defaults to 90°. */
-  rotateStep?: number;
   /**
    * If true, segment B (perpendicular) is rendered as if elevated above
    * segment A — B's body conceals A's slots at the crossing and a drop-shadow
@@ -72,7 +70,6 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
     id,
     name,
     connectors,
-    rotateStep: opts.rotateStep ?? 90,
     bbox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
     render() {
       return elevated ? renderElevated(geom) : renderFlat(geom);
