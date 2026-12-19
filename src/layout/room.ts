@@ -130,3 +130,24 @@ export function roomOutline(room: RoomRect[]): Vec[][] {
   }
   return loops;
 }
+
+/** A wall, by how long it is, its middle, and which way is out of the room. */
+export type Wall = { length: number; middle: Vec; outward: Vec };
+
+/** The walls whose lengths the room's overall width and height don't give. */
+export function wallLengths(room: RoomRect[]): Wall[] {
+  const { w, h } = roomBounds(room);
+  return roomOutline(room)
+    .flatMap((loop) => loop.map((from, i) => ({ from, to: loop[(i + 1) % loop.length]! })))
+    .map(({ from, to }) => {
+      const along = { x: to.x - from.x, y: to.y - from.y };
+      const length = Math.abs(along.x + along.y); // one of them is 0
+      return {
+        length,
+        middle: { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 },
+        // The room is on the right, so out is to the left.
+        outward: { x: Math.sign(along.y), y: -Math.sign(along.x) || 0 },
+      };
+    })
+    .filter(({ length, outward }) => length !== (outward.x === 0 ? w : h));
+}

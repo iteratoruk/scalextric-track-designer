@@ -9,7 +9,7 @@ deployed to GitHub Pages.
 - A palette of track pieces, drag-and-drop onto the canvas.
 - Snapping: pieces clip together end-to-end automatically.
 - Select / rotate / delete pieces.
-- New / Save / Load (browser storage) / Export (PNG; PDF later).
+- New / Save / Open (browser storage) / Export (PNG; PDF later).
 
 Out of scope for v1: digital track features (lane changers, pit lanes, power),
 elevation, multi-circuit overlays, diagonal walls.
@@ -134,7 +134,8 @@ be turned round always loses to an in-range end that needn't be.
 
 While a piece or chain is dragged, every free end it could attach to is ringed
 at the current radius, and the one it will attach to if dropped now is
-highlighted. A border shows a ghost of itself in the slot it will take. Both work
+highlighted. A ghost of the piece that will join shows where it will lie; for a
+border, that is the slot it will take. Both work
 for pieces dragged in from the palette too: browsers hide a drag's data until it
 is dropped, so the palette tells the canvas which piece it is carrying.
 
@@ -233,10 +234,33 @@ colour labelled with its size ("touching" when the ends meet but aren't joined,
 and the angle from 0.5°), and the status bar
 counts open loops.
 
+## The window
+
+It is laid out as a measured plan: the drawing in the middle, tools down the left,
+the list of pieces on the right, the layout's name and files along the top, and a
+status bar below. Colours are custom properties at the top of `src/style.css`. Blue
+is for anything the app adds to the drawing (selection, dimensions, snapping), so
+it never looks like part of the track; yellow and red are left to the pieces, apart
+from the red that rings an open loop.
+
+The **palette** works everything out from the catalogue (`src/palette/pieces.ts`):
+which group a piece is in, its size, and what finds it. Pictures share one scale,
+set by the longest piece. Beside each is how many the layout uses.
+
+The **status bar** suggests what can be done now, given the tool in hand and the
+piece selected (`src/ui/hint.ts`). The full list of shortcuts is behind the ?
+button.
+
+**Dimensions** (`src/canvas/dimensions.ts`) give the room's overall width and
+height, then the length of every other wall long enough on screen to hold its label.
+They are drawn outside the room, over the canvas only, and aren't in the PNG. Walls
+are drawn outside the floor too, so they take up none of it.
+
 ## Interaction
 
 - **Drag from palette** → drop on canvas creates a new piece at cursor; runs
-  snapping immediately.
+  snapping immediately. **Enter** on a palette item adds one in the middle of the
+  view instead, so track can be laid without a mouse.
 - **Click** a piece → select (highlight via stroke).
 - **Double-click** a piece → detach: frees all its ends, or takes a border off
   its host. It stays where it is until dragged.
@@ -276,7 +300,7 @@ Snap rings are the exception: their size shows the real snap radius.
 
 ### Drawing the room
 
-The Add to room and Remove from room buttons each pick up a tool, which stays in
+The Add to room and Cut out of room buttons each pick up a tool, which stays in
 hand until Escape, the same button, or the other one. Dragging out a rectangle
 adds it to the room, or cuts it out, as one undoable step. Corners snap to 50 mm,
 or to 10 mm while Shift is held. The first one drawn on an empty canvas replaces the default room,
@@ -305,14 +329,14 @@ it and settle a whole circuit, and undo reverses all of that in one step. The
 store wraps each gesture in `gesture()`, or `beginGesture()` / `commitGesture()`
 for a drag, and records the track as it was beforehand, only if the gesture
 changed it. Entries are whole tracks as JSON text: small at this scale, and safe
-from later in-place edits. The last 100 are kept. New and Load can be undone.
+from later in-place edits. The last 100 are kept. New and Open can be undone.
 Selection, pan and zoom are not history. Any new way of changing the track must
 run inside a gesture, or it can't be undone.
 
 ## Persistence
 
 - `localStorage` key: `scalextric:tracks` → `Record<string, Track>` (name → track).
-- Save prompts for a name; Load prompts with a list of the saved ones.
+- Save prompts for a name; Open prompts with a list of the saved ones.
 - New clears the canvas, after confirming if there are any pieces on it.
 
 ## Export

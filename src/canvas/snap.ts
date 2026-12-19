@@ -310,6 +310,18 @@ export type ChainSnap = {
   translation: Vec;  // additional translation after rotation
 };
 
+/** Where a snap puts one of the pieces it moves. */
+export function snapped(piece: Placed, snap: ChainSnap): Pick<Placed, "pos" | "rotation"> {
+  const r = rotate({ x: piece.pos.x - snap.pivot.x, y: piece.pos.y - snap.pivot.y }, snap.deltaAngle);
+  return {
+    pos: {
+      x: r.x + snap.pivot.x + snap.translation.x,
+      y: r.y + snap.pivot.y + snap.translation.y,
+    },
+    rotation: (piece.rotation + snap.deltaAngle + 720) % 360,
+  };
+}
+
 export function findChainSnap(
   insidePieces: Placed[],
   outsidePieces: Placed[],

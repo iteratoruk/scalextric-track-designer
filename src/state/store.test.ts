@@ -167,3 +167,27 @@ describe("undo and redo", () => {
     expect(heard).toBe(1);
   });
 });
+
+describe("what can be undone, as listeners see it", () => {
+  test("nothing at first; then a gesture, its undo and its redo each report the change", () => {
+    const store = createStore();
+    let seen = { undo: false, redo: false };
+    store.subscribe(() => void (seen = { undo: store.canUndo(), redo: store.canRedo() }));
+    expect([store.canUndo(), store.canRedo()]).toEqual([false, false]);
+    store.gesture(() => store.addPiece(piece("a")));
+    expect(seen).toEqual({ undo: true, redo: false });
+    store.undo();
+    expect(seen).toEqual({ undo: false, redo: true });
+    store.redo();
+    expect(seen).toEqual({ undo: true, redo: false });
+  });
+
+  test("not while a gesture is still going on", () => {
+    const store = createStore();
+    store.gesture(() => store.addPiece(piece("a")));
+    store.beginGesture();
+    expect(store.canUndo()).toBe(false);
+    store.commitGesture();
+    expect(store.canUndo()).toBe(true);
+  });
+});

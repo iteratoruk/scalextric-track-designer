@@ -1,55 +1,119 @@
-import { setPaletteDrag } from "../canvas/canvas";
+import { addFromPalette, setPaletteDrag } from "../canvas/canvas";
 import { catalogue } from "../catalogue";
+import { getState, subscribe } from "../state/store";
 import type { PieceDef } from "../types";
+import { icon } from "../ui/icons";
+import { describePiece, matches, pieceGroups, usedCounts } from "./pieces";
 
 const NS = "http://www.w3.org/2000/svg";
 
-const THUMB_SIZE = 140;
+/** Every picture is at this scale, so they show the pieces' relative sizes. The
+ *  longest piece, at 584 mm, sets it. */
+const THUMB_PX_PER_MM = 0.14;
 
 export function mountPalette(el: HTMLElement) {
-  el.replaceChildren();
-  const heading = document.createElement("h2");
-  heading.textContent = "Pieces";
-  el.appendChild(heading);
-  for (const def of catalogue) el.appendChild(makeItem(def));
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Find by name or number";
+  search.setAttribute("aria-label", "Find a piece");
+  const find = document.createElement("label");
+  find.className = "find";
+  find.append(icon("search"), search);
+
+  const help = document.createElement("div");
+  help.className = "palette-help";
+  help.append(span("Drag a piece onto the plan"), span("Size, number used"));
+
+  const list = document.createElement("div");
+  list.className = "palette-list";
+  const groups = pieceGroups(catalogue).map(({ title, defs }) => {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    const items = defs.map((def) => ({ def, ...makeItem(def) }));
+    section.append(heading, ...items.map((i) => i.row));
+    return { section, items };
+  });
+  const none = document.createElement("p");
+  none.className = "palette-none";
+  none.textContent = "No pieces match. Try a part number, like C8206, or a word, like curve.";
+  none.hidden = true;
+  list.append(...groups.map((g) => g.section), none);
+  el.replaceChildren(find, help, list);
+
+  search.addEventListener("input", () => {
+    for (const { section, items } of groups) {
+      for (const { def, row } of items) row.hidden = !matches(def, search.value);
+      section.hidden = items.every((i) => i.row.hidden);
+    }
+    none.hidden = groups.some((g) => !g.section.hidden);
+    list.scrollTop = 0;
+  });
+
+  const showCounts = () => {
+    const used = usedCounts(getState().track.pieces);
+    for (const { def, count, row } of groups.flatMap((g) => g.items)) {
+      const n = String(used.get(def.id) ?? 0);
+      if (count.textContent === n) continue; // this runs on every move of a drag
+      count.textContent = n;
+      count.classList.toggle("used", n !== "0");
+      const { code, title, size } = describePiece(def);
+      row.setAttribute("aria-label", `${title}, ${code}, ${size}, ${n} used. Press Enter to add one.`);
+    }
+  };
+  showCounts();
+  subscribe(showCounts);
 }
 
-function makeItem(def: PieceDef): HTMLElement {
-  const item = document.createElement("div");
-  item.className = "palette-item";
-  item.draggable = true;
-  item.appendChild(makeThumb(def));
+function makeItem(def: PieceDef): { row: HTMLElement; count: HTMLElement } {
+  const { code, title, size } = describePiece(def);
+  // Not a <button>, which Firefox won't let you drag.
+  const row = document.createElement("div");
+  row.className = "palette-item";
+  row.draggable = true;
+  row.tabIndex = 0;
+  row.setAttribute("role", "button");
 
-  const label = document.createElement("div");
-  label.className = "label";
-  label.textContent = def.name;
-  item.appendChild(label);
+  const thumb = span("", "thumb");
+  thumb.appendChild(makeThumb(def));
+  const label = span("", "label");
+  label.append(span(title), span(code, "code"));
+  const count = span("", "count");
+  row.append(thumb, label, span(size, "size"), count);
 
-  item.addEventListener("dragstart", (ev) => {
+  row.addEventListener("dragstart", (ev) => {
     if (!ev.dataTransfer) return;
     ev.dataTransfer.setData("application/x-piece", def.id);
     ev.dataTransfer.effectAllowed = "copy";
+    ev.dataTransfer.setDragImage(thumb, thumb.clientWidth / 2, thumb.clientHeight / 2);
     setPaletteDrag(def.id);
   });
-  item.addEventListener("dragend", () => setPaletteDrag(null));
+  row.addEventListener("dragend", () => setPaletteDrag(null));
+  row.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") addFromPalette(def.id);
+  });
 
-  return item;
+  return { row, count };
 }
 
 function makeThumb(def: PieceDef): SVGSVGElement {
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("width", String(THUMB_SIZE));
-  svg.setAttribute("height", String(THUMB_SIZE));
-  const pad = 20;
-  svg.setAttribute(
-    "viewBox",
-    `${def.bbox.x - pad} ${def.bbox.y - pad} ${def.bbox.w + 2 * pad} ${def.bbox.h + 2 * pad}`,
-  );
-  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const pad = 4;
+  const { x, y, w, h } = def.bbox;
+  svg.setAttribute("width", String((w + 2 * pad) * THUMB_PX_PER_MM));
+  svg.setAttribute("height", String((h + 2 * pad) * THUMB_PX_PER_MM));
+  svg.setAttribute("viewBox", `${x - pad} ${y - pad} ${w + 2 * pad} ${h + 2 * pad}`);
 
   const g = document.createElementNS(NS, "g");
   g.setAttribute("class", "piece");
   for (const el of def.render()) g.appendChild(el);
   svg.appendChild(g);
   return svg;
+}
+
+function span(text: string, cls?: string): HTMLSpanElement {
+  const el = document.createElement("span");
+  el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
 }

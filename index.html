@@ -4,13 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Scalextric Track Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&display=swap"
+    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <div id="app">
       <header id="toolbar"></header>
-      <aside id="palette"></aside>
+      <nav id="tools" aria-label="Tools"></nav>
       <main id="canvas-host"></main>
+      <aside id="palette" aria-label="Pieces"></aside>
       <footer id="statusbar"></footer>
     </div>
     <script type="module" src="/src/main.ts"></script>

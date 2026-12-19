@@ -39,7 +39,9 @@ Local-frame convention: connector 0 sits at the origin facing −x, so straights
 
 **State (`src/state/store.ts`).** `createStore()` builds a mutable store with `subscribe()`; the module exports one default instance, and tests build their own. Undo history is recorded per user gesture: every change to the track must run inside `gesture()` (or `beginGesture()`/`commitGesture()` when it spans events, like a drag), or it can't be undone. `connectedComponent()` (the pure walk is `componentOf` in `src/layout/component.ts`) defines what drags and rotates together: the mated chain plus any borders hosted on it. Ride-along is one-directional, so dragging a border alone just repositions it. `detach()` clears mates. `persistence.ts` stores `Record<string, Track>` under the `localStorage` key `scalextric:tracks`.
 
-**Canvas (`src/canvas/canvas.ts`).** Owns pointer interaction (palette drop, drag, rotate handles, double-click detach, delete, pan/zoom), calls into `snap.ts`, and writes results back through the store. `src/ui/export.ts` rasterises the serialised SVG to PNG.
+**Canvas (`src/canvas/canvas.ts`).** Owns pointer interaction (palette drop, drag, rotate handles, double-click detach, delete, pan/zoom), calls into `snap.ts`, and writes results back through the store. The overlay (handles, rings, `dimensions.ts`) is drawn in screen pixels and redrawn on every zoom. `src/ui/export.ts` rasterises the serialised SVG to PNG.
+
+**Interface (`src/ui/`, `src/palette/`).** Each part mounts itself into `index.html` and refreshes by subscribing to the store: `toolbar.ts` (name, files), `tools.ts` (room tools, history, zoom), `statusbar.ts`, `help.ts`, `palette.ts`. What they say is worked out by pure, tested functions in `palette/pieces.ts` and `ui/hint.ts`. Add a new shortcut to the list in `help.ts` as well as the README.
 
 ## Conventions
 

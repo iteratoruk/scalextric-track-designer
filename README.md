@@ -81,12 +81,16 @@ puts it on the far side). So a half-straight border clips to either side of a
 - Scaled SVG canvas (units in millimetres) with pan and zoom
 - A room of any right-angled shape, built by drawing rectangles to add to it or
   cut out of it, snapped to 50 mm or 10 mm, with a 100 mm minor / 500 mm major grid
+- The room's size marked as on a plan, with the length of each wall
 - Metric rulers along the top and left, measured from the room's corner, with
   the pointer marked on them; the scale adapts as you zoom
+- A palette grouped by kind and searchable by name or part number, with pictures
+  all to one scale and a running count of how many of each piece you've used
 - Drag and drop pieces from the palette onto the canvas
+- Pieces drawn with their real markings, such as the crossroads' yellow hatching
 - Automatic end-to-end snapping between free connectors, reaching 16 px on
   screen at any zoom (at most 60 mm); catch rings show which end a
-  dragged piece will join, and a ghost shows the slot a border will take
+  dragged piece will join, and a ghost shows where it will lie
 - Connected pieces drag as a rigid chain; the chain re-snaps on drop. Hovering
   over a piece tints everything that would move with it
 - Closing a circuit shares any small misfit across its joints (up to 0.5 mm /
@@ -99,7 +103,7 @@ puts it on the far side). So a half-straight border clips to either side of a
 - Delete / Backspace to remove the selected piece
 - Undo and redo, one step per gesture (the last 100)
 - Open-ring indicators on every unmated connector to help spot phantom gaps
-- New / Save / Load to browser `localStorage` (keyed by track name)
+- New / Save / Open to browser `localStorage` (keyed by track name)
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
 
 Not yet implemented: PDF export.
@@ -130,7 +134,7 @@ test, make it pass, open a PR.
 
 | Action                 | Input                                  |
 | ---------------------- | -------------------------------------- |
-| Add a piece            | Drag from the palette onto the canvas  |
+| Add a piece            | Drag from the palette onto the canvas, or `Enter` on it to add one in the middle of the view |
 | Select                 | Click a piece                          |
 | Deselect               | `Esc`, or click empty canvas           |
 | Move                   | Drag a piece (whole chain moves)       |
@@ -140,8 +144,8 @@ test, make it pass, open a PR.
 | Undo                   | `Ctrl`/`Cmd` + `Z`                     |
 | Redo                   | `Ctrl`/`Cmd` + `Shift` + `Z`, `Ctrl` + `Y` |
 | Pan                    | Drag empty canvas, or hold `Space` and drag anywhere |
-| Zoom                   | Mouse wheel                            |
-| Shape the room         | `Add to room` or `Remove from room`, then drag out rectangles, with `Shift` for 10 mm steps; `Esc` to finish |
+| Zoom                   | Mouse wheel, or the + and − buttons    |
+| Shape the room         | The Add to room or Cut out of room tool, then drag out rectangles, with `Shift` for 10 mm steps; `Esc` to finish |
 | Zoom to fit            | `F`, or the toolbar button             |
 
 ## Project layout
@@ -157,7 +161,9 @@ src/
   layout/                         # whole layouts: what is joined, closing loops, turning, bounds
   palette/                        # piece palette / drag source
   state/                          # store with undo history, saving, JSON files
-  ui/                             # toolbar and PNG export
+  ui/                             # header, tools, status bar, shortcuts and PNG export
+  drawing.css                     # how the room and pieces look, on screen and in a PNG
+  style.css                       # how the app round them looks
   types.ts                        # the data model
   main.ts                         # entry point
 ```

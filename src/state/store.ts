@@ -156,10 +156,12 @@ export function createStore() {
   /** Finish a gesture, recording it only if it changed the track. */
   function commitGesture() {
     if (openGestures === 0 || --openGestures > 0) return;
-    if (JSON.stringify(state.track) === beforeGesture) return;
-    past.push(beforeGesture);
-    if (past.length > HISTORY_LIMIT) past.shift();
-    future.length = 0;
+    if (JSON.stringify(state.track) !== beforeGesture) {
+      past.push(beforeGesture);
+      if (past.length > HISTORY_LIMIT) past.shift();
+      future.length = 0;
+    }
+    emit(); // what can be undone may have changed, if only because the gesture is over
   }
 
   /** Run a gesture that completes at once. */
@@ -182,6 +184,9 @@ export function createStore() {
   function redo(): boolean {
     return step(future, past);
   }
+
+  const canUndo = () => openGestures === 0 && past.length > 0;
+  const canRedo = () => openGestures === 0 && future.length > 0;
 
   function step(from: string[], to: string[]): boolean {
     if (openGestures > 0 || from.length === 0) return false;
@@ -211,6 +216,8 @@ export function createStore() {
     gesture,
     undo,
     redo,
+    canUndo,
+    canRedo,
   };
 }
 
@@ -234,6 +241,8 @@ export const {
   gesture,
   undo,
   redo,
+  canUndo,
+  canRedo,
 } = createStore();
 
 export function newUid(): string {

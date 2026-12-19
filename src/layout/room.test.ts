@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { RoomRect } from "../types";
-import { addToRoom, defaultRoom, rectangularRoom, rectBetween, removeFromRoom, roomBounds, roomOutline, snapCorner } from "./room";
+import { addToRoom, defaultRoom, rectangularRoom, rectBetween, removeFromRoom, roomBounds, roomOutline, snapCorner, wallLengths } from "./room";
 
 const add = (x: number, y: number, w: number, h: number): RoomRect => ({ op: "add", x, y, w, h });
 const remove = (x: number, y: number, w: number, h: number): RoomRect => ({ op: "remove", x, y, w, h });
@@ -136,5 +136,29 @@ describe("drawing a rectangle", () => {
 
   test("one with no area is nothing", () => {
     expect(rectBetween({ x: 1000, y: 1000 }, { x: 1000, y: 2000 })).toBeNull();
+  });
+});
+
+describe("the lengths of the walls", () => {
+  const summary = (room: RoomRect[]) => wallLengths(room).map((w) => `${w.length} at ${w.middle.x},${w.middle.y} facing ${w.outward.x},${w.outward.y}`);
+
+  test("a plain rectangle needs none: its overall size says it all", () => {
+    expect(wallLengths(rectangularRoom(4000, 3000))).toEqual([]);
+  });
+
+  test("a chimney breast: the walls it breaks up, and its own three sides", () => {
+    expect(summary([add(0, 0, 3700, 2400), remove(1300, 2100, 1000, 300)]).sort()).toEqual([
+      "1000 at 1800,2100 facing 0,1",
+      "1300 at 650,2400 facing 0,1",
+      "1400 at 3000,2400 facing 0,1",
+      "300 at 1300,2250 facing 1,0",
+      "300 at 2300,2250 facing -1,0",
+    ]);
+  });
+
+  test("a column in the middle is measured from inside it", () => {
+    const walls = summary([add(0, 0, 4000, 3000), remove(1000, 1000, 400, 200)]);
+    expect(walls).toContain("400 at 1200,1000 facing 0,1");
+    expect(walls).toHaveLength(4);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rotate, worldConnector, findBorderSnap, findChainSnap, findDropSnap, snapRadius, SNAP_REACH, BORDER_SNAP_REACH } from "./snap";
+import { rotate, worldConnector, findBorderSnap, findChainSnap, findDropSnap, snapped, snapRadius, SNAP_REACH, BORDER_SNAP_REACH } from "./snap";
 import { getDef } from "../catalogue";
 import type { Placed, Vec } from "../types";
 
@@ -698,4 +698,14 @@ describe("what a drop attaches to", () => {
   test("out of reach of everything, a drop attaches to nothing", () => {
     expect(findDropSnap([border(2000, 2000)], [curve("h", 1000, 1000)], reach)).toBeNull();
   });
+});
+
+test("a snap puts the piece it moves end to end with its target", () => {
+  const target = placed({ uid: "target" });
+  const moving = placed({ uid: "moving", pos: { x: 360, y: 12 }, rotation: 10 });
+  const snap = findChainSnap([moving], [target], 60)!;
+  const at = snapped(moving, snap);
+  expect(at.pos.x).toBeCloseTo(350);
+  expect(at.pos.y).toBeCloseTo(0);
+  expect(at.rotation % 360).toBeCloseTo(0);
 });

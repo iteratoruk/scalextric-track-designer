@@ -24,7 +24,7 @@ import {
   snapRadius,
   SNAP_REACH,
   BORDER_SNAP_REACH,
-  rotate,
+  snapped,
   worldConnector,
   type ChainSnap,
   type BorderSnap,
@@ -32,6 +32,7 @@ import {
 import { isDrag } from "./drag";
 import { historyShortcut } from "./keys";
 import { onScreen } from "./overlay";
+import { renderDimensions } from "./dimensions";
 import { mountRulers, type Rulers } from "./ruler";
 import { panned } from "./view";
 import { getDef } from "../catalogue";
@@ -117,6 +118,21 @@ export function zoomToFit() {
   renderOverlay();
 }
 
+/** Zoom in (above 1) or out, about the middle of the view. */
+export function zoomBy(factor: number) {
+  zoomAbout({ x: view.x + view.w / 2, y: view.y + view.h / 2 }, 1 / factor);
+}
+
+/** Scale how much is in view, keeping one point of the track where it is. */
+function zoomAbout(at: Vec, scale: number) {
+  view.x = at.x - (at.x - view.x) * scale;
+  view.y = at.y - (at.y - view.y) * scale;
+  view.w *= scale;
+  view.h *= scale;
+  setViewBox();
+  renderOverlay();
+}
+
 /** Pick up a room tool, or put it down if it is already in hand. It stays in hand
  *  until then, so several rectangles can be drawn in a row. */
 export function toggleRoomTool(op: RoomRect["op"]) {
@@ -139,6 +155,22 @@ export function onRoomTool(fn: (tool: RoomTool) => void) {
 export function setPaletteDrag(defId: string | null) {
   paletteDrag = defId === null ? null : { defId, at: null };
   renderOverlay();
+}
+
+/** Add a piece in the middle of the view, for laying track without a mouse. */
+export function addFromPalette(defId: string) {
+  dropNewPiece(defId, { x: view.x + view.w / 2, y: view.y + view.h / 2 });
+}
+
+/** Add a piece, snap it and close any loop, as one undoable step. */
+function dropNewPiece(defId: string, at: Vec) {
+  const piece = newPiece(defId, at);
+  gesture(() => {
+    addPiece(piece);
+    trySnap([piece.uid]);
+    tryCloseLoops([piece.uid]);
+    select(piece.uid);
+  });
 }
 
 function newPiece(defId: string, pos: Vec): Placed {
@@ -215,7 +247,7 @@ function setHovered(uid: string | null) {
  *  millimetres, so redraw it whenever the zoom changes too. */
 function renderOverlay() {
   const { track, selectedUid } = getState();
-  overlayLayer.replaceChildren();
+  overlayLayer.replaceChildren(...renderDimensions(track.room, pxPerMm()));
   for (const piece of track.pieces) {
     for (let idx = 0; idx < piece.mates.length; idx++) {
       if (piece.mates[idx]) continue;
@@ -281,21 +313,22 @@ function dropSnap(moving: Placed[], others: Placed[]) {
   });
 }
 
-/** Show where a drag will attach if dropped now. Track rings every free end with
- *  the current snap radius and fills the one it will join; a border shows a
- *  ghost of itself in the slot it will take. */
+/** Show where a drag will attach if dropped now, with a ghost of the piece that
+ *  will be joined. Track also rings every free end with the current snap radius,
+ *  and fills the one it will join. */
 function renderDropPreview(): SVGElement[] {
   const drag = dragged();
   if (!drag) return [];
   const drop = dropSnap(drag.moving, drag.others);
   const out: SVGElement[] = [];
 
-  if (drop?.kind === "slot") {
-    const { borderUid, pos, rotation } = drop.snap;
-    const border = drag.moving.find((p) => p.uid === borderUid)!;
-    const ghost = renderPiece({ ...border, pos, rotation }, false);
+  if (drop) {
+    const uid = drop.kind === "end" ? drop.snap.movingUid : drop.snap.borderUid;
+    const joining = drag.moving.find((p) => p.uid === uid)!;
+    const { pos, rotation } = drop.kind === "end" ? snapped(joining, drop.snap) : drop.snap;
+    const ghost = renderPiece({ ...joining, pos, rotation }, true);
     ghost.removeAttribute("data-uid"); // a picture, not the piece
-    ghost.classList.add("ghost");
+    ghost.setAttribute("class", "piece ghost");
     out.push(ghost);
   }
 
@@ -336,10 +369,11 @@ function makeCircle(r: number, cls?: string): SVGCircleElement {
   return c;
 }
 
-/** A loop left open by a near miss: a dashed ring round the gap, labelled with
+/** A loop left open by a near miss: a ring round the gap, labelled with
  *  how far it is from closing. */
 function renderOpenLoop(loop: OpenLoop): SVGGElement {
   const g = screenGroup(loop.at);
+  const edge = makeCircle(15, "open-loop-edge"); // so it shows against track
   const ring = makeCircle(15, "open-loop-ring");
   const title = document.createElementNS(NS, "title");
   title.textContent = loop.mm < 0.05 ? "Open loop: ends touching but not joined" : `Open loop: ${describeGap(loop)} from closing`;
@@ -349,7 +383,7 @@ function renderOpenLoop(loop: OpenLoop): SVGGElement {
   label.setAttribute("y", "-20");
   label.setAttribute("class", "open-loop-label");
   label.textContent = describeGap(loop);
-  g.append(ring, label);
+  g.append(edge, ring, label);
   return g;
 }
 
@@ -511,14 +545,7 @@ function attachEvents() {
     "wheel",
     (ev) => {
       ev.preventDefault();
-      const factor = ev.deltaY > 0 ? 1.1 : 1 / 1.1;
-      const world = pointerToWorld(ev);
-      view.x = world.x - (world.x - view.x) * factor;
-      view.y = world.y - (world.y - view.y) * factor;
-      view.w *= factor;
-      view.h *= factor;
-      setViewBox();
-      renderOverlay();
+      zoomAbout(pointerToWorld(ev), ev.deltaY > 0 ? 1.1 : 1 / 1.1);
     },
     { passive: false },
   );
@@ -545,13 +572,7 @@ function attachEvents() {
     paletteDrag = null;
     const defId = ev.dataTransfer?.getData("application/x-piece");
     if (!defId) return;
-    const piece = newPiece(defId, pointerToWorld(ev));
-    gesture(() => {
-      addPiece(piece);
-      trySnap([piece.uid]);
-      tryCloseLoops([piece.uid]);
-      select(piece.uid);
-    });
+    dropNewPiece(defId, pointerToWorld(ev));
   });
 
   // Capture-phase Space handling so a focused toolbar button can't activate
@@ -589,7 +610,7 @@ function attachEvents() {
 
   window.addEventListener("keydown", (ev) => {
     const tag = (ev.target as HTMLElement | null)?.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || document.querySelector("dialog[open]")) return;
 
     const shortcut = historyShortcut(ev);
     if (shortcut) {
@@ -722,15 +743,7 @@ function applyChainSnap(snap: ChainSnap, componentUids: string[]) {
   for (const uid of componentUids) {
     const piece = getState().track.pieces.find((p) => p.uid === uid);
     if (!piece) continue;
-    const rel = { x: piece.pos.x - snap.pivot.x, y: piece.pos.y - snap.pivot.y };
-    const r = rotate(rel, snap.deltaAngle);
-    updates.set(uid, {
-      pos: {
-        x: r.x + snap.pivot.x + snap.translation.x,
-        y: r.y + snap.pivot.y + snap.translation.y,
-      },
-      rotation: (piece.rotation + snap.deltaAngle + 720) % 360,
-    });
+    updates.set(uid, snapped(piece, snap));
   }
   applyUpdates(updates);
   setMate(snap.movingUid, snap.movingIdx, {
