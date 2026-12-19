@@ -1,5 +1,6 @@
 import { onRoomTool } from "../canvas/canvas";
 import { openLoops } from "../layout/closure";
+import { openEnds } from "../layout/ends";
 import { misfits } from "../layout/fit";
 import { getState, subscribe } from "../state/store";
 import type { RoomRect } from "../types";
@@ -23,7 +24,7 @@ export function mountStatusbar(el: HTMLElement) {
     loops.textContent = open === 0 ? "" : `${open} loop${open === 1 ? "" : "s"} nearly closed`;
     const out = misfits(track).length;
     fit.textContent = out === 0 ? "" : `${out} piece${out === 1 ? " doesn't" : "s don't"} fit in the room`;
-    const free = track.pieces.flatMap((p) => p.mates).filter((m) => !m).length;
+    const free = track.pieces.flatMap(openEnds).length;
     const pieces = track.pieces.length;
     counts.textContent = `${pieces} piece${pieces === 1 ? "" : "s"}, ${free} free end${free === 1 ? "" : "s"}`;
   };

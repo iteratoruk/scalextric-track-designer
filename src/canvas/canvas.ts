@@ -41,6 +41,7 @@ import { misfits, type Misfit } from "../layout/fit";
 import { rectBetween, roomBounds, snapCorner } from "../layout/room";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
+import { canJoin, freeEnds, openEnds } from "../layout/ends";
 import type { Placed, RoomRect, Vec } from "../types";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -250,8 +251,7 @@ function renderOverlay() {
   const { track, selectedUid } = getState();
   overlayLayer.replaceChildren(...misfits(track).flatMap(renderMisfit), ...renderDimensions(track.room, pxPerMm()));
   for (const piece of track.pieces) {
-    for (let idx = 0; idx < piece.mates.length; idx++) {
-      if (piece.mates[idx]) continue;
+    for (const idx of openEnds(piece)) {
       const c = worldConnector(piece, idx);
       overlayLayer.appendChild(makeFreeDot(c.pos));
     }
@@ -348,8 +348,12 @@ function renderDropPreview(): SVGElement[] {
   if (drag.moving.every((p) => p.mates.length === 0)) return out; // borders take slots, not ends
   const radius = snapRadius(SNAP_REACH, pxPerMm());
   for (const piece of drag.others) {
-    piece.mates.forEach((m, idx) => {
-      if (m) return;
+    // A two-lane end catches two-lane track in the middle, and single lanes on
+    // either half, so show only what the dragged pieces could join.
+    const catches = freeEnds(piece).filter((idx) =>
+      drag.moving.some((m) => freeEnds(m).some((i) => canJoin({ defId: m.defId, idx: i }, { defId: piece.defId, idx }))),
+    );
+    catches.forEach((idx) => {
       const c = worldConnector(piece, idx);
       const hit = drop?.kind === "end" && drop.snap.targetUid === piece.uid && drop.snap.targetIdx === idx;
       const ring = makeCircle(radius, hit ? "snap-ring target" : "snap-ring");

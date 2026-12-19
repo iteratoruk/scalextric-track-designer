@@ -1,5 +1,7 @@
 import type { Rect } from "../layout/bounds";
+import { getDef } from "../catalogue";
 import { componentOf } from "../layout/component";
+import { withMate } from "../layout/ends";
 import { addToRoom, defaultRoom, removeFromRoom } from "../layout/room";
 import type { Placed, RoomRect, Track, Mate } from "../types";
 
@@ -101,7 +103,7 @@ export function createStore() {
     for (const mate of piece.mates) {
       if (!mate) continue;
       const neighbour = state.track.pieces.find((p) => p.uid === mate.uid);
-      if (neighbour) neighbour.mates[mate.connectorIdx] = null;
+      if (neighbour) neighbour.mates = withMate(neighbour, mate.connectorIdx, null);
     }
     // Orphan any borders clipped onto the piece being removed.
     for (const p of state.track.pieces) {
@@ -125,10 +127,10 @@ export function createStore() {
       const m = piece.mates[i];
       if (!m) continue;
       const n = state.track.pieces.find((p) => p.uid === m.uid);
-      if (n) n.mates[m.connectorIdx] = null;
-      piece.mates[i] = null;
+      if (n) n.mates = withMate(n, m.connectorIdx, null);
       changed = true;
     }
+    piece.mates = getDef(piece.defId).connectors.map(() => null);
     // A border detaches from its host (it has no mates of its own).
     if (piece.host) {
       piece.host = undefined;
@@ -140,9 +142,7 @@ export function createStore() {
   function setMate(uid: string, connectorIdx: number, mate: Mate | null) {
     const piece = state.track.pieces.find((p) => p.uid === uid);
     if (!piece) return;
-    const newMates = piece.mates.slice();
-    newMates[connectorIdx] = mate;
-    piece.mates = newMates;
+    piece.mates = withMate(piece, connectorIdx, mate);
     emit();
   }
 

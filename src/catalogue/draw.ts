@@ -32,15 +32,13 @@ export function lanes(paths: string[]): SVGElement[] {
   return [...paths.map((d) => path(d, "rail")), ...paths.map((d) => path(d, "slot"))];
 }
 
-/** The line across each end of a piece, where it meets the next. `outward` and
- *  `inward` are how far the track reaches to the left and right of the
- *  connector, looking out of connector 1 (the reverse at connector 0). */
-export function seams(connectors: Connector[], outward = TRACK_WIDTH / 2, inward = TRACK_WIDTH / 2): SVGElement[] {
-  return connectors.map(({ pos, angle }, idx) => {
+/** The line across each end of a piece, where it meets the next. */
+export function seams(connectors: Connector[]): SVGElement[] {
+  return connectors.map(({ pos, angle, singleLane }) => {
     const a = (angle * Math.PI) / 180;
-    const right = { x: -Math.sin(a), y: Math.cos(a) };
-    const [l, r] = idx === 0 ? [inward, outward] : [outward, inward];
-    return path(`M ${pos.x - right.x * l} ${pos.y - right.y * l} L ${pos.x + right.x * r} ${pos.y + right.y * r}`, "seam");
+    const reach = singleLane ? TRACK_WIDTH / 4 : TRACK_WIDTH / 2;
+    const across = { x: -Math.sin(a) * reach, y: Math.cos(a) * reach };
+    return path(`M ${pos.x - across.x} ${pos.y - across.y} L ${pos.x + across.x} ${pos.y + across.y}`, "seam");
   });
 }
 

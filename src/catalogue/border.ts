@@ -236,6 +236,7 @@ const STRAIGHTS = [
   "c8545-powerbase",
   "c8211-leap-ramp",
   "c7036-straight-lane-change",
+  "c7016-single-lane-half-straight",
 ];
 
 // C8240 R1 Outer Borders — 45° kerb on the outside of any R1 curve (outer edge

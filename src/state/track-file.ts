@@ -1,5 +1,7 @@
-import { catalogue } from "../catalogue";
+import { catalogue, getDef } from "../catalogue";
 import { rectangularRoom, roomOutline } from "../layout/room";
+import { worldConnector } from "../canvas/snap";
+import { canJoin, freeEnds, hasEnd, withMate } from "../layout/ends";
 import type { Placed, Track } from "../types";
 
 export function trackFileName(track: Track): string {
@@ -42,7 +44,7 @@ export function readTrack(data: unknown): Track {
   if (unknown.length > 0)
     throw new LayoutError(`This layout uses pieces that this version of the app doesn't have: ${[...new Set(unknown)].join(", ")}.`);
 
-  if (typeof data.name !== "string" || !isRoom(data) || !arePieces(data.pieces))
+  if (typeof data.name !== "string" || !isRoom(data) || !arePieces(data.pieces) || !fitSingleLanes(data.pieces))
     throw new LayoutError("This layout is damaged: part of it is missing or doesn't make sense.");
   return upgrade(data as unknown as Track | TrackV1);
 }
@@ -72,7 +74,9 @@ function arePieces(pieces: unknown[]): pieces is Placed[] {
   for (const p of pieces) {
     if (!isObject(p) || typeof p.uid !== "string" || byUid.has(p.uid)) return false;
     if (!isObject(p.pos) || !areNumbers(p.pos.x, p.pos.y, p.rotation)) return false;
-    if (!Array.isArray(p.mates) || p.mates.length !== connectorCounts.get(p.defId as string)) return false;
+    const { defId, mates } = p;
+    if (!Array.isArray(mates) || mates.length < connectorCounts.get(defId as string)!) return false;
+    if (!mates.every((m, idx) => m === null || hasEnd(defId as string, idx))) return false;
     byUid.set(p.uid, p as unknown as Placed);
   }
   // Both ends of a join record it, so each must name the other.
@@ -85,4 +89,44 @@ function arePieces(pieces: unknown[]): pieces is Placed[] {
         return isObject(back) && back.uid === p.uid && back.connectorIdx === idx;
       }),
   );
+}
+
+/** Layouts saved before single-lane track could join half an end have each C7017
+ *  taking up the whole of one. Move those joints to the half it lies against; the
+ *  pieces stay where they are. Any that don't line up were never sound, so come
+ *  apart. Returns false if an end is joined both whole and by halves. */
+function fitSingleLanes(pieces: Placed[]): boolean {
+  const byUid = new Map(pieces.map((p) => [p.uid, p]));
+  const isSingle = (p: Placed, idx: number) => getDef(p.defId).connectors[idx]?.singleLane;
+  for (const p of pieces) {
+    for (const [idx, mate] of [...p.mates.entries()]) {
+      if (!mate || !isSingle(p, idx)) continue;
+      const q = byUid.get(mate.uid)!;
+      const fits = (i: number) =>
+        canJoin({ defId: p.defId, idx }, { defId: q.defId, idx: i }) && apart(p, idx, q, i) < MAX_FLEX_MM;
+      if (fits(mate.connectorIdx)) continue;
+      q.mates = withMate(q, mate.connectorIdx, null);
+      const half = freeEnds(q).find(fits);
+      p.mates = withMate(p, idx, half === undefined ? null : { uid: q.uid, connectorIdx: half });
+      if (half !== undefined) q.mates = withMate(q, half, { uid: p.uid, connectorIdx: idx });
+    }
+  }
+  // What each end is joined to must be something it could join.
+  return pieces.every((p) =>
+    p.mates.every(
+      (m, idx) =>
+        !m ||
+        (freeEnds({ ...p, mates: withMate(p, idx, null) }).includes(idx) &&
+          canJoin({ defId: p.defId, idx }, { defId: byUid.get(m.uid)!.defId, idx: m.connectorIdx })),
+    ),
+  );
+}
+
+/** More than any joint flexes, and far less than the distance between lanes. */
+const MAX_FLEX_MM = 5;
+
+function apart(p: Placed, i: number, q: Placed, j: number): number {
+  const a = worldConnector(p, i).pos;
+  const b = worldConnector(q, j).pos;
+  return Math.hypot(a.x - b.x, a.y - b.y);
 }

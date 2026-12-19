@@ -16,7 +16,10 @@ describe("palette groups", () => {
     expect(idsIn("Straights")).toContain("c8246-sideswipe-narrowing");
     expect(idsIn("Curves")).toContain("c8193-racing-curve");
     expect(idsIn("Crossings")).toEqual(["c8210-straight-crossover", "c8295-elevated-crossover"]);
-    expect(idsIn("Digital")).toEqual(["c7036-straight-lane-change"]);
+    expect(idsIn("Digital")).toEqual([
+      "c7036-straight-lane-change",
+      "c7014-pit-entry-left", "c7014-pit-exit-left", "c7015-pit-entry-right", "c7015-pit-exit-right",
+    ]);
     expect(idsIn("Straights")).toContain("c7018-start-grid"); // works with either
     expect(idsIn("Borders")).toContain("c8223-half-straight-border");
   });

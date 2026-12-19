@@ -1,14 +1,14 @@
 import { worldConnector } from "../canvas/snap";
-import { catalogue, getDef } from "../catalogue";
+import { catalogue } from "../catalogue";
 import type { Connector, Placed, Track, Vec } from "../types";
+import { canJoin, endOn, freeEnds, lanesOf, withMate, type End } from "./ends";
+
+export type { End };
 
 /** How far a real Sport joint can flex without forcing it: starting values from
  *  the #42 spike against circuit-01, to be refined. The designer only claims a
  *  closure that fits within this, so it never encourages forcing real track. */
 export const JOINT_SLACK = { mm: 0.5, deg: 0.5 };
-
-/** One end of a piece: which connector, on which placed piece. */
-export type End = { uid: string; idx: number };
 
 /** How far a joint is bent away from a perfect fit: the gap between its two
  *  ends, and how far they are from facing each other squarely. */
@@ -69,6 +69,32 @@ export const NEAR_MISS = {
   deg: Math.min(...catalogue.filter((d) => d.connectors.length === 2 && d.arc).map((d) => d.arc!.angleDeg)),
 };
 
+/** Whether a gap is a near miss. The hair's breadth keeps out lanes that lie side
+ *  by side, exactly as far apart as the shortest straight is long. */
+const isNearMiss = ({ mm, deg }: { mm: number; deg: number }) => mm < NEAR_MISS.mm - 1e-6 && deg < NEAR_MISS.deg;
+
+/** Two free ends of one connected layout that make a near miss, and could join. */
+type FreePair = { a: { piece: Placed; idx: number; c: Connector }; b: { piece: Placed; idx: number; c: Connector }; mm: number; deg: number };
+
+function nearMisses(track: Track): FreePair[] {
+  const component = componentIds(track);
+  const free = track.pieces.flatMap((piece) => freeEnds(piece).map((idx) => ({ piece, idx, c: worldConnector(piece, idx) })));
+  const out: FreePair[] = [];
+  for (let i = 0; i < free.length; i++) {
+    for (let j = i + 1; j < free.length; j++) {
+      const a = free[i]!;
+      const b = free[j]!;
+      if (a.piece.uid === b.piece.uid) continue;
+      if (component.get(a.piece.uid) !== component.get(b.piece.uid)) continue;
+      const gap = misfit(a.c, b.c);
+      if (!isNearMiss(gap)) continue;
+      if (!canJoin({ defId: a.piece.defId, idx: a.idx }, { defId: b.piece.defId, idx: b.idx })) continue;
+      out.push({ a, b, ...gap });
+    }
+  }
+  return out.sort((x, y) => x.mm - y.mm);
+}
+
 /** A loop left open by a near miss: its two free ends, how far apart they are,
  *  and where the gap is. */
 export type OpenLoop = { a: End; b: End; mm: number; deg: number; at: Vec };
@@ -76,39 +102,19 @@ export type OpenLoop = { a: End; b: End; mm: number; deg: number; at: Vec };
 /** Every loop left open by a near miss, each free end in at most one (its
  *  closest), so loops sharing a piece are reported separately. */
 export function openLoops(track: Track): OpenLoop[] {
-  const component = componentIds(track);
-  const free: { piece: Placed; idx: number; c: Connector }[] = [];
-  for (const piece of track.pieces)
-    piece.mates.forEach((m, idx) => {
-      if (m === null) free.push({ piece, idx, c: worldConnector(piece, idx) });
-    });
-  const near: OpenLoop[] = [];
-  for (let i = 0; i < free.length; i++) {
-    for (let j = i + 1; j < free.length; j++) {
-      const a = free[i]!;
-      const b = free[j]!;
-      if (a.piece.uid === b.piece.uid) continue;
-      if (component.get(a.piece.uid) !== component.get(b.piece.uid)) continue;
-      const { mm, deg } = misfit(a.c, b.c);
-      if (mm >= NEAR_MISS.mm || deg >= NEAR_MISS.deg) continue;
-      near.push({
-        a: { uid: a.piece.uid, idx: a.idx },
-        b: { uid: b.piece.uid, idx: b.idx },
-        mm,
-        deg,
-        at: { x: (a.c.pos.x + b.c.pos.x) / 2, y: (a.c.pos.y + b.c.pos.y) / 2 },
-      });
-    }
-  }
   const used = new Set<string>();
-  return near
-    .sort((x, y) => x.mm - y.mm)
-    .filter((loop) => {
-      if (used.has(endKey(loop.a)) || used.has(endKey(loop.b))) return false;
-      used.add(endKey(loop.a));
-      used.add(endKey(loop.b));
-      return true;
-    });
+  return nearMisses(track).flatMap(({ a, b, mm, deg }) => {
+    const lanes = [...lanesOf(a.piece, a.idx), ...lanesOf(b.piece, b.idx)];
+    if (lanes.some((l) => used.has(l))) return [];
+    lanes.forEach((l) => used.add(l));
+    return [{
+      a: { uid: a.piece.uid, idx: a.idx },
+      b: { uid: b.piece.uid, idx: b.idx },
+      mm,
+      deg,
+      at: { x: (a.c.pos.x + b.c.pos.x) / 2, y: (a.c.pos.y + b.c.pos.y) / 2 },
+    }];
+  });
 }
 
 /** How a gap reads to a layout builder: its size, "touching" when the ends
@@ -143,29 +149,9 @@ const pairKey = (a: End, b: End) => [endKey(a), endKey(b)].sort().join("|");
  *  closest first. Whether one actually closes is for the joint budget to say,
  *  not the drop gesture, so closure doesn't depend on zoom. */
 function loopClosingCandidates(track: Track, near: Set<string> | null): Joint[] {
-  const component = componentIds(track);
-  const free: { piece: Placed; idx: number }[] = [];
-  for (const piece of track.pieces)
-    piece.mates.forEach((m, idx) => {
-      if (m === null) free.push({ piece, idx });
-    });
-  const out: { joint: Joint; gap: number }[] = [];
-  for (let i = 0; i < free.length; i++) {
-    for (let j = i + 1; j < free.length; j++) {
-      const a = free[i]!;
-      const b = free[j]!;
-      if (a.piece.uid === b.piece.uid) continue;
-      if (component.get(a.piece.uid) !== component.get(b.piece.uid)) continue;
-      if (near && !near.has(a.piece.uid) && !near.has(b.piece.uid)) continue;
-      const { mm, deg } = misfit(worldConnector(a.piece, a.idx), worldConnector(b.piece, b.idx));
-      if (mm >= NEAR_MISS.mm || deg >= NEAR_MISS.deg) continue;
-      out.push({
-        joint: { a: { uid: a.piece.uid, idx: a.idx }, b: { uid: b.piece.uid, idx: b.idx } },
-        gap: mm,
-      });
-    }
-  }
-  return out.sort((x, y) => x.gap - y.gap).map((c) => c.joint);
+  return nearMisses(track)
+    .filter(({ a, b }) => !near || near.has(a.piece.uid) || near.has(b.piece.uid))
+    .map(({ a, b }) => ({ a: { uid: a.piece.uid, idx: a.idx }, b: { uid: b.piece.uid, idx: b.idx } }));
 }
 
 /** Connected-layout id for every piece that has connectors (borders excluded). */
@@ -207,7 +193,7 @@ function invert(a: Pose): Pose {
 const TURN: Pose = { x: 0, y: 0, t: 180 };
 const poseOf = (p: Placed): Pose => ({ x: p.pos.x, y: p.pos.y, t: p.rotation });
 function connectorPose(p: Placed, idx: number): Pose {
-  const c = getDef(p.defId).connectors[idx]!;
+  const c = endOn(p.defId, idx);
   return { x: c.pos.x, y: c.pos.y, t: c.angle };
 }
 
@@ -330,8 +316,10 @@ function settleWithJoint(track: Track, a: End, b: End): Track | null {
     target.pos = { x: pose.x, y: pose.y };
     target.rotation = normaliseDeg(pose.t);
   }
-  outByUid.get(a.uid)!.mates[a.idx] = { uid: b.uid, connectorIdx: b.idx };
-  outByUid.get(b.uid)!.mates[b.idx] = { uid: a.uid, connectorIdx: a.idx };
+  for (const [here, there] of [[a, b], [b, a]] as const) {
+    const piece = outByUid.get(here.uid)!;
+    piece.mates = withMate(piece, here.idx, { uid: there.uid, connectorIdx: there.idx });
+  }
 
   // Hosted borders keep their exact placement relative to their host.
   for (const border of out.pieces) {

@@ -1,6 +1,8 @@
 export type Vec = { x: number; y: number };
 
-export type Connector = { pos: Vec; angle: number };
+/** An end of a piece. `singleLane` marks one that is one lane wide; its position
+ *  is then the middle of that lane. */
+export type Connector = { pos: Vec; angle: number; singleLane?: true };
 
 /** A stretch of centre line whose left-hand track edge is clear, so that a
  *  straight border can run alongside it. Heads off from `from` at `angle`. At a
@@ -42,7 +44,9 @@ export type Placed = {
   defId: string;
   pos: Vec;
   rotation: number;
-  /** One entry per connector on the def; `null` means free, otherwise mated. */
+  /** One entry per connector on the def; `null` means free, otherwise mated.
+   *  Single-lane track joined to half a two-lane end is recorded after those: see
+   *  layout/ends.ts, which is how to read and change them. */
   mates: (Mate | null)[];
   /** For border pieces: the uid of the host piece this border is clipped onto.
    *  The border keeps its own pos/rotation, in the slot it took, and rides along

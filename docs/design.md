@@ -82,10 +82,27 @@ towards the outside of the bend, so the C8246 chicanes that lead into and out of
 it are a handed pair: the outer slot runs straight, and the other sweeps across.
 Slots are only drawn. Nothing stops pieces joining whose slots don't line up.
 
-The C7017 single-lane curve is the inner half of an R3 bend. It joins on the R3
-centre line, its outer edge, which puts its slot in line with the inner slot of
-the two-lane track it meets. That uses up the whole of the two-lane end, so
-nothing can be joined to the other half.
+### Single-lane track
+
+The C7016 straight, the C7017 curve and the narrow end of each pit lane are one lane
+wide, 78 mm. Such an end (`singleLane` on its connector) joins either half of a
+two-lane end, so a pit entry can leave from one lane while single-lane straights
+carry the other past it. Its position is the middle of the lane, so it fits either
+half without being turned round.
+
+A two-lane end is still one joint: whole to whole, or a single lane on either half or
+both. Two two-lane ends never join one lane across. `Placed.mates` has an entry per
+connector, and grows two more for each connector's halves only while one is joined.
+`src/layout/ends.ts` numbers them and is the only place that knows how: use its
+`freeEnds` for what could be joined, `openEnds` for what to show and count, `canJoin`
+for what fits what, and `withMate` to change a join.
+
+Until this existed, a C7017 took up the whole of a two-lane end. `readTrack` moves
+those joints to the half the piece lies against, without moving the piece.
+
+Each pit lane is an entry and an exit, drawn so that cars go towards +x. The shapes
+are mirror images in pairs (a right-hand entry turned round is a left-hand exit), but
+they are sold as different pieces, so each is listed.
 
 In a straight or curve's local frame, connector 0 is at the origin, facing −x: a
 straight extends along +x, and a curve sweeps clockwise from +x toward +y, about

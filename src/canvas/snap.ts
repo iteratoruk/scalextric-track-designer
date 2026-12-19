@@ -1,5 +1,6 @@
 import type { Placed, Connector, Vec } from "../types";
 import { getDef } from "../catalogue";
+import { canJoin, endOn, freeEnds } from "../layout/ends";
 
 /** How far a drop reaches to attach. Snapping belongs to the drop gesture, so the
  *  reach is a distance on screen, the same at any zoom; but it never stretches
@@ -31,8 +32,7 @@ export function rotate(v: Vec, angleDeg: number): Vec {
 }
 
 export function worldConnector(piece: Placed, idx: number): Connector {
-  const def = getDef(piece.defId);
-  const local = def.connectors[idx];
+  const local = endOn(piece.defId, idx);
   const r = rotate(local.pos, piece.rotation);
   return {
     pos: { x: piece.pos.x + r.x, y: piece.pos.y + r.y },
@@ -40,63 +40,9 @@ export function worldConnector(piece: Placed, idx: number): Connector {
   };
 }
 
-export type SingleSnap = {
-  movingIdx: number;
-  targetUid: string;
-  targetIdx: number;
-  newPos: Vec;
-  newRotation: number;
-};
-
 function shortestAngle(target: number, current: number): number {
   const d = ((target - current) % 360 + 540) % 360 - 180;
   return d;
-}
-
-export function findSnap(
-  moving: Placed,
-  others: Placed[],
-  radius: number = SNAP_REACH.maxMm,
-): SingleSnap | null {
-  let best: { score: number; res: SingleSnap } | null = null;
-  const def = getDef(moving.defId);
-
-  for (let movingIdx = 0; movingIdx < moving.mates.length; movingIdx++) {
-    if (moving.mates[movingIdx]) continue;
-    const movingWorld = worldConnector(moving, movingIdx);
-
-    for (const other of others) {
-      for (let targetIdx = 0; targetIdx < other.mates.length; targetIdx++) {
-        if (other.mates[targetIdx]) continue;
-        const targetWorld = worldConnector(other, targetIdx);
-        const dist = Math.hypot(
-          movingWorld.pos.x - targetWorld.pos.x,
-          movingWorld.pos.y - targetWorld.pos.y,
-        );
-        if (dist > radius) continue;
-
-        const desiredAngle = (targetWorld.angle + 180) % 360;
-        const delta = shortestAngle(desiredAngle, movingWorld.angle);
-        const score = dist + angleWeight(radius) * Math.abs(delta);
-
-        const localConn = def.connectors[movingIdx];
-        const newRotation = (desiredAngle - localConn.angle + 720) % 360;
-        const r = rotate(localConn.pos, newRotation);
-        const newPos = {
-          x: targetWorld.pos.x - r.x,
-          y: targetWorld.pos.y - r.y,
-        };
-
-        if (!best || score < best.score) {
-          best = {
-            score,
-            res: { movingIdx, targetUid: other.uid, targetIdx, newPos, newRotation },
-          };
-        }
-      }
-    }
-  }
-  return best?.res ?? null;
 }
 
 export type BorderSnap = {
@@ -271,13 +217,12 @@ export function findChainSnap(
   let best: { score: number; snap: ChainSnap } | null = null;
 
   for (const moving of insidePieces) {
-    for (let movingIdx = 0; movingIdx < moving.mates.length; movingIdx++) {
-      if (moving.mates[movingIdx]) continue;
+    for (const movingIdx of freeEnds(moving)) {
       const movingWorld = worldConnector(moving, movingIdx);
 
       for (const other of outsidePieces) {
-        for (let targetIdx = 0; targetIdx < other.mates.length; targetIdx++) {
-          if (other.mates[targetIdx]) continue;
+        for (const targetIdx of freeEnds(other)) {
+          if (!canJoin({ defId: moving.defId, idx: movingIdx }, { defId: other.defId, idx: targetIdx })) continue;
           const targetWorld = worldConnector(other, targetIdx);
           const dist = Math.hypot(
             movingWorld.pos.x - targetWorld.pos.x,

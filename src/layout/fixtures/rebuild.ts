@@ -3,6 +3,7 @@ import { getDef } from "../../catalogue";
 import type { Placed, Track } from "../../types";
 import { readTrack } from "../../state/track-file";
 import type { End } from "../closure";
+import { endOn, withMate } from "../ends";
 import circuit01Json from "./circuit-01.json";
 
 /** circuit-01: a layout built physically, which slots together on the floor. */
@@ -71,15 +72,16 @@ export function layOutRigidly(
       if (!from || !to) continue;
       const near = worldConnector(placed.get(from.uid)!, from.idx);
       const piece = fresh(to.uid);
-      const c = getDef(piece.defId).connectors[to.idx]!;
+      const c = endOn(piece.defId, to.idx);
       piece.rotation = (((near.angle + 180 - c.angle) % 360) + 360) % 360;
       const r = (piece.rotation * Math.PI) / 180;
       piece.pos = {
         x: near.pos.x - (Math.cos(r) * c.pos.x - Math.sin(r) * c.pos.y),
         y: near.pos.y - (Math.sin(r) * c.pos.x + Math.cos(r) * c.pos.y),
       };
-      placed.get(from.uid)!.mates[from.idx] = { uid: to.uid, connectorIdx: to.idx };
-      piece.mates[to.idx] = { uid: from.uid, connectorIdx: from.idx };
+      const host = placed.get(from.uid)!;
+      host.mates = withMate(host, from.idx, { uid: to.uid, connectorIdx: to.idx });
+      piece.mates = withMate(piece, to.idx, { uid: from.uid, connectorIdx: from.idx });
       placed.set(to.uid, piece);
       grew = true;
     }

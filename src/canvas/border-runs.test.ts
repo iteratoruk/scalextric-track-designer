@@ -189,8 +189,11 @@ describe("circuit-01, closed, with its misfit shared round every joint", () => {
   });
 });
 
-test("every track piece but the bridge and the single lane takes some border", () => {
+test("every track piece but the bridge, the single-lane curve and the pit lanes takes some border", () => {
   const taken = new Set(catalogue.flatMap((d) => d.borderFor ?? []));
   const refused = catalogue.filter((d) => !d.borderFor && !taken.has(d.id)).map((d) => d.id);
-  expect(refused).toEqual(["c7017-r3-single-lane", "c8295-elevated-crossover"]);
+  expect(refused).toEqual([
+    "c7017-r3-single-lane", "c8295-elevated-crossover",
+    "c7014-pit-entry-left", "c7014-pit-exit-left", "c7015-pit-entry-right", "c7015-pit-exit-right",
+  ]);
 });

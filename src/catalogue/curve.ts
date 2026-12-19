@@ -8,31 +8,32 @@ const W = TRACK_WIDTH;
 interface CurveOptions {
   id: string;
   name: string;
-  /** Radius of the line its ends join on, in mm: the centre line of a full-width
-   *  bend, which reaches W/2 either side of it. */
+  /** Radius of a full-width bend's centre line, in mm. It reaches W/2 either side. */
   centreRadius: number;
   /** Arc angle in degrees. */
   angleDeg: number;
   /** Where each slot runs, in mm outward from that line. Defaults to the two
    *  slots of ordinary track. */
   slots?: number[];
-  /** How far the body reaches outward from that line. Defaults to W/2; 0 leaves
-   *  only the inner half of the bend. */
-  outward?: number;
+  /** Only the inner half of the bend, with its one lane. */
+  innerLaneOnly?: true;
 }
 
 export function makeCurve(opts: CurveOptions): PieceDef {
   const { id, name, centreRadius: R, angleDeg } = opts;
-  const slots = opts.slots ?? [SLOT_OFFSET, -SLOT_OFFSET];
-  const outward = opts.outward ?? W / 2;
+  const single = opts.innerLaneOnly;
+  const slots = single ? [-SLOT_OFFSET] : (opts.slots ?? [SLOT_OFFSET, -SLOT_OFFSET]);
+  const outward = single ? 0 : W / 2;
+  const join = single ? R - SLOT_OFFSET : R; // radius of the line its ends join on
   const ANG = (angleDeg * Math.PI) / 180;
   const Ro = R + outward;
   const Ri = R - W / 2;
   const sin = Math.sin(ANG);
   const cos = Math.cos(ANG);
 
-  const conn0: Connector = { pos: { x: 0, y: 0 }, angle: 180 };
-  const conn1: Connector = { pos: { x: R * sin, y: R * (1 - cos) }, angle: angleDeg };
+  const width = single ? { singleLane: true as const } : {};
+  const conn0: Connector = { pos: { x: 0, y: R - join }, angle: 180, ...width };
+  const conn1: Connector = { pos: { x: join * sin, y: R - join * cos }, angle: angleDeg, ...width };
 
   const arcAt = (r: number) => `M 0 ${R - r} A ${r} ${r} 0 0 1 ${r * sin} ${R - r * cos}`;
 
@@ -47,7 +48,7 @@ export function makeCurve(opts: CurveOptions): PieceDef {
       return [
         path(bendOutline(R, Ro, Ri, ANG), "body"),
         ...lanes(slots.map((out) => arcAt(R + out))),
-        ...seams([conn0, conn1], outward),
+        ...seams([conn0, conn1]),
       ];
     },
   };
@@ -115,8 +116,8 @@ export const c8235: PieceDef = makeCurve({
 });
 
 // C7017 R3 Single-Lane Inner Curve — the inner half of an R3 bend (370 to 448 mm,
-// 78 mm wide), carrying its inner slot alone. It joins on the R3 centre line, its
-// outer edge, so that slot runs on from the inner slot of two-lane track. Size
+// 78 mm wide), carrying its inner slot alone, which runs on from one slot of
+// two-lane track. Size
 // and position from the official Track Designer model and layouts; the
 // track-sections sheet gives only the radius and angle.
 export const c7017: PieceDef = makeCurve({
@@ -124,8 +125,7 @@ export const c7017: PieceDef = makeCurve({
   name: "C7017 R3 Single Lane Inner (22.5°)",
   centreRadius: 448,
   angleDeg: 22.5,
-  slots: [-SLOT_OFFSET],
-  outward: 0,
+  innerLaneOnly: true,
 });
 
 // C8201 R1 Hairpin — R1 radius, 90° per piece (2 pieces = 180° hairpin). Both

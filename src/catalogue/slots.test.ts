@@ -38,12 +38,12 @@ function expectSlots(id: string, idx: number, want: number[]) {
 }
 
 // Offsets measured from the official Track Designer models.
-const SPECIAL = ["c8201-r1-hairpin", "c8246-sideswipe-narrowing", "c8246-sideswipe-expanding", "c7017-r3-single-lane"];
+const SPECIAL = ["c8201-r1-hairpin", "c8246-sideswipe-narrowing", "c8246-sideswipe-expanding"];
 
 describe("where the slots run", () => {
   const ordinary = catalogue.filter((d) => d.connectors.length > 0 && !SPECIAL.includes(d.id));
-  test.each(ordinary.map((d) => d.id))("%s: 39 mm either side of centre at every end", (id) => {
-    getDef(id).connectors.forEach((_, idx) => expectSlots(id, idx, [-39, 39]));
+  test.each(ordinary.map((d) => d.id))("%s: 39 mm either side of centre, or along the middle of a single lane", (id) => {
+    getDef(id).connectors.forEach((c, idx) => expectSlots(id, idx, c.singleLane ? [0] : [-39, 39]));
   });
 
   test("the R1 hairpin: both slots towards the outside, 39 mm out and 7.5 mm in", () => {
@@ -56,11 +56,6 @@ describe("where the slots run", () => {
     expectSlots("c8246-sideswipe-narrowing", 1, [-39, 7.5]);
     expectSlots("c8246-sideswipe-expanding", 0, [-7.5, 39]);
     expectSlots("c8246-sideswipe-expanding", 1, [-39, 39]);
-  });
-
-  test("C7017 carries on the inner slot of an R3 bend", () => {
-    expectSlots("c7017-r3-single-lane", 0, [-39]);
-    expectSlots("c7017-r3-single-lane", 1, [39]);
   });
 });
 
@@ -94,10 +89,10 @@ describe("C7017 R3 single-lane inner curve", () => {
   const id = "c7017-r3-single-lane";
   const at = (defId: string): Placed => ({ uid: defId, defId, pos: { x: 100, y: 200 }, rotation: 45, mates: [null, null] });
 
-  test("turns 22.5° on the R3 centre line, so it replaces a C8204 exactly", () => {
-    for (const idx of [0, 1]) {
+  test("replaces the inner lane of a C8204 exactly", () => {
+    for (const [idx, innerHalf] of [[0, 2], [1, 5]] as const) {
       const single = worldConnector(at(id), idx);
-      const full = worldConnector(at("c8204-r3-curve"), idx);
+      const full = worldConnector(at("c8204-r3-curve"), innerHalf);
       expect(single.pos.x).toBeCloseTo(full.pos.x);
       expect(single.pos.y).toBeCloseTo(full.pos.y);
       expect(single.angle).toBeCloseTo(full.angle);
