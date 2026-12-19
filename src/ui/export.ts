@@ -14,6 +14,7 @@ const STYLE = `
 .piece .rail { stroke: #b4b4b4; stroke-width: 1.2; fill: none; stroke-linecap: butt; }
 .piece .shadow { fill: rgba(0, 0, 0, 0.35); }
 .piece .kerb-apron { fill: #c8aa66; stroke: #6b5a2e; stroke-width: 1; }
+.piece .kerb-barrier { fill: #9aa1ab; stroke: #3d434c; stroke-width: 1; }
 .piece .kerb-rumble-red { fill: #cf3a2c; stroke: none; }
 .piece .kerb-rumble-white { fill: #f2ede0; stroke: none; }
 .piece .kerb-guide { stroke: #6b5a2e; stroke-width: 1; fill: none; opacity: 0.5; }

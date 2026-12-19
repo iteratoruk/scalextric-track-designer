@@ -96,7 +96,7 @@ describe("C8240 R1 outer border def", () => {
     // Built in the host's local frame: inner radius = 136 + 156/2 = 214, so
     // the band's top-left corner matches the curve's outer corner at (0, -78).
     const def = getDef("c8240-r1-outer-border");
-    expect(def.bbox.y).toBeCloseTo(136 - 254); // outer radius 254 → top of band
+    expect(def.bbox.y).toBeCloseTo(136 - 278); // far edge 214 + 64 = 278 → top of band
   });
 });
 

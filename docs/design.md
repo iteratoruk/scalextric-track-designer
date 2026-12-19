@@ -119,7 +119,18 @@ start. `connectedComponent` then pulls hosted borders along when the host is
 dragged or rotated (one-directional — grabbing the border alone just repositions
 it). C8240 (R1, 45°) and C8228 (R2, 45°) are the first such pieces: one section
 borders a 45° curve, two wrap a 90° curve, and one spans two joined half-curves.
-Inner borders (C8279) reuse all of this but render on the inside edge.
+Inner borders reuse all of this but render on the inside edge.
+
+Every border shares one cross-section (`BORDER_PROFILE` in
+`src/catalogue/border.ts`), measured outward from the track edge: a 13 mm
+red/white rumble strip, sand, then a 10 mm barrier, 64 mm in all. Inner borders
+mirror it inward; lead-in / lead-out borders taper it to rumble and barrier
+alone (27 mm); C8279 is sand filling the R1 hub to 5 mm from the centre. The
+figures come from Scalextric's to-scale product diagrams (`docs/borders/`,
+measured against the 156 mm track) and the official Track Designer models,
+which agree to about a millimetre; the track-sections sheet names every border,
+inner ones included, "kerb & barrier". The barrier is drawn because it is part
+of the real footprint, which matters when planning against walls and furniture.
 
 **Straight borders** (C8223) are the linear analogue: `findBorderSnap` dispatches
 on the border kind (`arc` → concentric curve snap; `straight` → edge snap). The

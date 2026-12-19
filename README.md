@@ -34,18 +34,18 @@ for the full plan):
 | C8204 | R3 Curve (22.5°)      | Outer R 526 mm, inner R 370 mm, centre-line 448 mm   |
 | C8235 | R4 Curve (22.5°)      | Outer R 682 mm, inner R 526 mm, centre-line 604 mm   |
 | C8193 | Racing Curve          | R2 radius, 90° (= 2 × C8206); slots cross over so inside lane becomes outside |
-| C8240 | R1 Outer Border (45°) | Kerb on the outside of an R1 curve; inner R 214 mm, 40 mm wide; clips concentrically to a C8202 (one section) or a C8201 hairpin (two sections); ships 4 per pack |
-| C8228 | R2 Outer Border (45°) | Kerb on the outside of an R2 curve; inner R 370 mm, 40 mm wide; clips to a C8206, the C8193 racing curve (two sections), or two C8234 half-curves spanned as one; ships 4 per pack |
-| C8239 | R2 Outer Border (22.5°) | The 22.5° half-section for R2 bends built from C8234 half-curves; same R2 outer edge (370 mm) and 40 mm width as C8228; subdivides longer hosts into more slots; ships 4 per pack |
-| C8224 | R3 Outer Border (22.5°) | Kerb on the outside of the R3 curve (C8204); inner R 526 mm, 40 mm wide; joined C8204s merge into one host arc; ships 4 per pack |
-| C8238 | R4 Outer Border (22.5°) | Kerb on the outside of the R4 curve (C8235); inner R 682 mm, 40 mm wide; joined C8235s merge into one host arc; ships 4 per pack |
-| C8279 | R1 Inner Border (45°) | 40 mm sand band hugging the **inside** edge of an R1 bend (C8202 / C8278 / C8201); no rumble strip; the real 180° piece is scored at 22.5°, modelled here as the practical 45° section; ships 2 per pack |
-| C8280 | R2 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of an R2 bend (C8206 / C8234 / C8193); inner edge 214 mm, no rumble strip; same R2 host set as C8228/C8239; ships 4 per pack |
-| C8225 | R2 Inner Border (45°) | The 45° R2 inner section; inner edge 214 mm, 40 mm band, no rumble strip; same R2 host set as C8280; ships 4 per pack |
-| C8281 | R3 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of the R3 curve (C8204); inner edge 370 mm, no rumble strip; ships 4 per pack |
-| C8282 | R4 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of the R4 curve (C8235); inner edge 526 mm, no rumble strip; ships 4 per pack |
-| C8223 | Half-Straight Border | 175 mm rumble + apron border running alongside a **straight** edge; clips to either side of any straight run ≥ 175 mm, regardless of how the run is composed; ships 4 per pack |
-| C8233 | Lead-In / Lead-Out Borders | Mirrored pair (two palette items), standard-straight length (350 mm), tapering from the full border down to just the rumble strip; same straight-edge snap as C8223; ships 2 per pack |
+| C8240 | R1 Outer Border (45°) | Kerb & barrier on the outside of an R1 curve; from R 214 mm out to 278 mm (64 mm: rumble, sand, barrier); clips concentrically to a C8202 (one section) or a C8201 hairpin (two sections); ships 4 per pack |
+| C8228 | R2 Outer Border (45°) | Kerb & barrier on the outside of an R2 curve; from R 370 mm, 64 mm wide; clips to a C8206, the C8193 racing curve (two sections), or two C8234 half-curves spanned as one; ships 4 per pack |
+| C8239 | R2 Outer Border (22.5°) | The 22.5° half-section for R2 bends built from C8234 half-curves; same R2 outer edge (370 mm) and 64 mm cross-section as C8228; subdivides longer hosts into more slots; ships 4 per pack |
+| C8224 | R3 Outer Border (22.5°) | Kerb & barrier on the outside of the R3 curve (C8204); from R 526 mm, 64 mm wide; joined C8204s merge into one host arc; ships 4 per pack |
+| C8238 | R4 Outer Border (22.5°) | Kerb & barrier on the outside of the R4 curve (C8235); from R 682 mm, 64 mm wide; joined C8235s merge into one host arc; ships 4 per pack |
+| C8279 | R1 Inner Border (45°) | Sand filling the hub of an R1 bend (C8202 / C8278 / C8201), from its inner edge (58 mm) to 5 mm from the centre; no kerb or barrier; the real 180° half-disc is scored at 22.5°, modelled here as the practical 45° section; ships 2 per pack |
+| C8280 | R2 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of an R2 bend (C8206 / C8234 / C8193): rumble against the 214 mm inner edge, sand, barrier, 64 mm in all; same R2 host set as C8228/C8239; ships 4 per pack |
+| C8225 | R2 Inner Border (45°) | The 45° R2 inner section; same 64 mm kerb & barrier inside the 214 mm inner edge; same R2 host set as C8280; ships 4 per pack |
+| C8281 | R3 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of the R3 curve (C8204), inside its 370 mm inner edge, 64 mm wide; ships 4 per pack |
+| C8282 | R4 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of the R4 curve (C8235), inside its 526 mm inner edge, 64 mm wide; ships 4 per pack |
+| C8223 | Half-Straight Border | 175 mm of kerb & barrier (64 mm: rumble, sand, barrier) running alongside a **straight** edge; clips to either side of any straight run ≥ 175 mm, regardless of how the run is composed; ships 4 per pack |
+| C8233 | Lead-In / Lead-Out Borders | Mirrored pair (two palette items), standard-straight length (350 mm), tapering from the full 64 mm border down to rumble and barrier alone (27 mm); same straight-edge snap as C8223; ships 2 per pack |
 
 All curves are rendered through a shared `makeCurve()` factory in
 [`src/catalogue/curve.ts`](src/catalogue/curve.ts), so additional radii and
@@ -61,10 +61,12 @@ so a border can span several pieces — e.g. two C8234 half-curves — and a hos
 arc longer than the border offers several section-sized slots, so two borders
 wrap a 90° curve end to end. Double-click a border to peel it off.
 
-Inner borders (C8279, via the `makeInnerBorder` factory) snap with the same
-concentric logic but render on the *inside* of the bend — a sand band of the
-same width as the outer borders, hugging the inner track edge, with no rumble
-strip (no room on a tight inner radius) and 22.5° break-guide lines.
+Every border shares one measured cross-section, `BORDER_PROFILE`: 64 mm from
+the track edge, made of a 13 mm red/white rumble strip, sand, and a 10 mm
+barrier along the far edge. Inner borders (via the `makeInnerBorder` factory)
+snap with the same concentric logic but mirror that cross-section onto the
+*inside* of the bend. C8279 is the exception: sand filling the hub of a tight
+R1 bend almost to the centre, with 22.5° break-guide lines and no kerb.
 
 Straight borders (C8223, via the `makeStraightBorder` factory) are the linear
 counterpart: they run *alongside* the edge of a straight. The same grouping idea

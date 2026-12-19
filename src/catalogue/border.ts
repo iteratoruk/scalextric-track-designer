@@ -5,34 +5,85 @@ const NS = "http://www.w3.org/2000/svg";
 
 const W = TRACK_WIDTH;
 
-interface BorderOptions {
+/** Cross-section of every Sport kerb-and-barrier border, measured outward from
+ *  the track edge: a red/white rumble strip, sand, then a raised barrier at the
+ *  far edge. Measured from Scalextric's to-scale product diagrams and the
+ *  official Track Designer models, which agree to about a millimetre. */
+export const BORDER_PROFILE = { width: 64, rumble: 13, barrier: 10 };
+
+/** Lead-in / lead-out borders taper down to rumble and barrier alone. */
+export const LEAD_NARROW_WIDTH = 27;
+
+/** C8279 fills the R1 hub with sand to within this radius of the centre. */
+export const R1_HUB_RADIUS = 5;
+
+const STRIPE_DEG = 5; // approximate angular width of one rumble stripe
+const STRAIGHT_STRIPE_LEN = 15; // approximate length of one rumble stripe (mm)
+
+interface CurveBorderOptions {
   id: string;
   name: string;
-  /** Centre-line radius of the host curve in mm (e.g. 136 for R1). The border's
-   *  inner edge lands on the host's outer edge, centreRadius + W/2. */
+  /** Centre-line radius of the host curve in mm (e.g. 136 for R1). */
   centreRadius: number;
-  /** Arc angle in degrees — matches the host curve it borders. */
+  /** Arc angle in degrees: one section of the host bend. */
   angleDeg: number;
-  /** Radial width of the kerb band in mm (how far it extends past the track edge). */
-  width: number;
-  /** Def-ids of the curves this border clips onto (its outer edge). */
+  /** Def-ids of the curves this border clips onto. */
   borderFor: string[];
 }
 
-/** An outer-edge border (kerb) accessory. Built in the SAME local frame as the
- *  matching curve (centre of curvature at (0, centreRadius)), so a placed border
- *  that shares its host's pos/rotation sits perfectly concentric on the outside. */
-const RUMBLE_W = 10; // radial width of the red/white rumble strip (mm)
-const STRIPE_DEG = 5; // approximate angular width of one rumble stripe
+/** Paths for a border built in its host curve's own frame (centre of curvature
+ *  at (0, R)), so a placed border that shares its host's pos/rotation sits
+ *  perfectly concentric with it. */
+function arcPainter(R: number) {
+  // A point at radius r and arc parameter a (radians from the start).
+  const pt = (r: number, a: number) => `${r * Math.sin(a)} ${R - r * Math.cos(a)}`;
+  return {
+    /** An annular sector between radii r0 < r1 over angles [a0, a1]. */
+    sector(r0: number, r1: number, a0: number, a1: number, cls: string): SVGElement {
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute(
+        "d",
+        [
+          `M ${pt(r0, a0)}`,
+          `A ${r0} ${r0} 0 0 1 ${pt(r0, a1)}`,
+          `L ${pt(r1, a1)}`,
+          `A ${r1} ${r1} 0 0 0 ${pt(r1, a0)}`,
+          `Z`,
+        ].join(" "),
+      );
+      path.setAttribute("class", cls);
+      return path;
+    },
+    /** A radial line between radii r0 and r1 at angle a. */
+    radial(r0: number, r1: number, a: number, cls: string): SVGElement {
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", `M ${pt(r0, a)} L ${pt(r1, a)}`);
+      path.setAttribute("class", cls);
+      return path;
+    },
+  };
+}
 
-export function makeBorder(opts: BorderOptions): PieceDef {
-  const { id, name, centreRadius: R, angleDeg, width, borderFor } = opts;
+/** Red/white rumble stripes between radii r0 and r1. An even stripe count keeps
+ *  the alternation continuous where two sections meet. */
+function rumbleArc(paint: ReturnType<typeof arcPainter>, r0: number, r1: number, angleDeg: number) {
   const ANG = (angleDeg * Math.PI) / 180;
-  const Rin = R + W / 2; // host outer edge — track side of the border
-  const Rrumble = Rin + RUMBLE_W; // rumble/apron boundary
-  const Rout = Rin + width;
-  const sin = Math.sin(ANG);
-  const cos = Math.cos(ANG);
+  let n = Math.max(2, Math.round(angleDeg / STRIPE_DEG));
+  if (n % 2 === 1) n += 1;
+  const step = ANG / n;
+  return Array.from({ length: n }, (_, i) =>
+    paint.sector(r0, r1, i * step, (i + 1) * step, i % 2 === 0 ? "kerb-rumble-red" : "kerb-rumble-white"),
+  );
+}
+
+/** An outer border: kerb and barrier clipped concentrically onto the outside of
+ *  a curve. Rumble against the track, sand, barrier at the far edge. */
+export function makeBorder(opts: CurveBorderOptions): PieceDef {
+  const { id, name, centreRadius: R, angleDeg, borderFor } = opts;
+  const { width, rumble, barrier } = BORDER_PROFILE;
+  const ANG = (angleDeg * Math.PI) / 180;
+  const rTrack = R + W / 2; // host outer edge: track side of the border
+  const rOut = rTrack + width;
 
   return {
     id,
@@ -42,76 +93,27 @@ export function makeBorder(opts: BorderOptions): PieceDef {
     rotateStep: angleDeg,
     arc: { centreRadius: R, angleDeg },
     borderFor,
-    bbox: { x: 0, y: R - Rout, w: Rout * sin, h: Rout - Rin * cos },
+    bbox: { x: 0, y: R - rOut, w: rOut * Math.sin(ANG), h: rOut - rTrack * Math.cos(ANG) },
     render() {
-      // A point at radius r and arc parameter a (radians from the start).
-      const pt = (r: number, a: number) =>
-        `${r * Math.sin(a)} ${R - r * Math.cos(a)}`;
-      // An annular sector between radii [r0, r1] over angles [a0, a1].
-      const sector = (r0: number, r1: number, a0: number, a1: number, cls: string) => {
-        const path = document.createElementNS(NS, "path");
-        path.setAttribute(
-          "d",
-          [
-            `M ${pt(r0, a0)}`,
-            `A ${r0} ${r0} 0 0 1 ${pt(r0, a1)}`,
-            `L ${pt(r1, a1)}`,
-            `A ${r1} ${r1} 0 0 0 ${pt(r1, a0)}`,
-            `Z`,
-          ].join(" "),
-        );
-        path.setAttribute("class", cls);
-        return path;
-      };
-
-      // Sand run-off apron fills from the rumble strip out to the edge.
-      const apron = sector(Rrumble, Rout, 0, ANG, "kerb-apron");
-
-      // Red/white rumble strip hard against the track edge. An even stripe
-      // count keeps the alternation continuous where two sections meet
-      // (e.g. the two C8240s wrapping a 90° hairpin).
-      let n = Math.max(2, Math.round(angleDeg / STRIPE_DEG));
-      if (n % 2 === 1) n += 1;
-      const step = ANG / n;
-      const stripes = [];
-      for (let i = 0; i < n; i++) {
-        const cls = i % 2 === 0 ? "kerb-rumble-red" : "kerb-rumble-white";
-        stripes.push(sector(Rin, Rrumble, i * step, (i + 1) * step, cls));
-      }
-
-      return [apron, ...stripes];
+      const paint = arcPainter(R);
+      return [
+        paint.sector(rTrack + rumble, rOut - barrier, 0, ANG, "kerb-apron"),
+        paint.sector(rOut - barrier, rOut, 0, ANG, "kerb-barrier"),
+        ...rumbleArc(paint, rTrack, rTrack + rumble, angleDeg),
+      ];
     },
   };
 }
 
-interface InnerBorderOptions {
-  id: string;
-  name: string;
-  /** Centre-line radius of the host curve in mm. The border's outer edge lands
-   *  on the host's inner edge, centreRadius − W/2. */
-  centreRadius: number;
-  /** Arc angle in degrees. */
-  angleDeg: number;
-  /** Radial width of the band in mm (same as the outer borders). */
-  width: number;
-  /** Def-ids of the curves this border clips onto (their inner edge). */
-  borderFor: string[];
-}
-
-/** An inner-edge border. Built in the SAME local frame as the matching curve
- *  (centre of curvature at (0, centreRadius)), so it shares its host's
- *  pos/rotation and `findBorderSnap` places it concentrically — same as the
- *  outer borders, just rendered on the inside. It's the same radial width as
- *  the outer borders, hugging the inner track edge (it does NOT fill to the
- *  centre); the tight inner radius just leaves no room for a kerb, so it's a
- *  plain sand band — no rumble strip — scored at 22.5° break guides. */
-export function makeInnerBorder(opts: InnerBorderOptions): PieceDef {
-  const { id, name, centreRadius: R, angleDeg, width, borderFor } = opts;
+/** An inner border: the same kerb and barrier mirrored onto the inside of a
+ *  curve, hugging its inner edge. Rumble against the track, sand, barrier at
+ *  the far (inner) edge. */
+export function makeInnerBorder(opts: CurveBorderOptions): PieceDef {
+  const { id, name, centreRadius: R, angleDeg, borderFor } = opts;
+  const { width, rumble, barrier } = BORDER_PROFILE;
   const ANG = (angleDeg * Math.PI) / 180;
-  const Rout = R - W / 2; // host inner edge — track side of the band
-  const Rin = Rout - width; // inner edge of the band (toward the centre)
-  const sin = Math.sin(ANG);
-  const cos = Math.cos(ANG);
+  const rTrack = R - W / 2; // host inner edge: track side of the border
+  const rIn = rTrack - width;
 
   return {
     id,
@@ -120,38 +122,43 @@ export function makeInnerBorder(opts: InnerBorderOptions): PieceDef {
     rotateStep: angleDeg,
     arc: { centreRadius: R, angleDeg },
     borderFor,
-    bbox: { x: 0, y: R - Rout, w: Rout * sin, h: (R - Rin * cos) - (R - Rout) },
+    bbox: { x: 0, y: R - rTrack, w: rTrack * Math.sin(ANG), h: rTrack - rIn * Math.cos(ANG) },
     render() {
-      const pt = (r: number, a: number) =>
-        `${r * Math.sin(a)} ${R - r * Math.cos(a)}`;
+      const paint = arcPainter(R);
+      return [
+        paint.sector(rIn + barrier, rTrack - rumble, 0, ANG, "kerb-apron"),
+        paint.sector(rIn, rIn + barrier, 0, ANG, "kerb-barrier"),
+        ...rumbleArc(paint, rTrack - rumble, rTrack, angleDeg),
+      ];
+    },
+  };
+}
 
-      // Annular sand band hugging the inner track edge — same width as the
-      // outer borders, but no kerb (no room on a tight inner radius).
-      const band = document.createElementNS(NS, "path");
-      band.setAttribute(
-        "d",
-        [
-          `M ${pt(Rin, 0)}`,
-          `A ${Rin} ${Rin} 0 0 1 ${pt(Rin, ANG)}`,
-          `L ${pt(Rout, ANG)}`,
-          `A ${Rout} ${Rout} 0 0 0 ${pt(Rout, 0)}`,
-          `Z`,
-        ].join(" "),
-      );
-      band.setAttribute("class", "kerb-apron");
+/** The R1 hub filler: sand filling the inside of a tight R1 bend almost to the
+ *  centre, with no kerb or barrier. The real piece is a 180° half-disc scored at
+ *  22.5° so it snaps apart; it is modelled as a placeable section, with the
+ *  score lines drawn. */
+function makeHubBorder(opts: CurveBorderOptions): PieceDef {
+  const { id, name, centreRadius: R, angleDeg, borderFor } = opts;
+  const ANG = (angleDeg * Math.PI) / 180;
+  const rTrack = R - W / 2;
+  const rIn = R1_HUB_RADIUS;
 
-      // Score lines at 22.5° intervals — where the physical piece breaks apart.
+  return {
+    id,
+    name,
+    connectors: [],
+    rotateStep: angleDeg,
+    arc: { centreRadius: R, angleDeg },
+    borderFor,
+    bbox: { x: 0, y: R - rTrack, w: rTrack * Math.sin(ANG), h: rTrack - rIn * Math.cos(ANG) },
+    render() {
+      const paint = arcPainter(R);
       const guides = [];
-      const GUIDE_DEG = 22.5;
-      for (let a = GUIDE_DEG; a < angleDeg - 1e-6; a += GUIDE_DEG) {
-        const rad = (a * Math.PI) / 180;
-        const g = document.createElementNS(NS, "path");
-        g.setAttribute("d", `M ${pt(Rin, rad)} L ${pt(Rout, rad)}`);
-        g.setAttribute("class", "kerb-guide");
-        guides.push(g);
+      for (let a = 22.5; a < angleDeg - 1e-6; a += 22.5) {
+        guides.push(paint.radial(rIn, rTrack, (a * Math.PI) / 180, "kerb-guide"));
       }
-
-      return [band, ...guides];
+      return [paint.sector(rIn, rTrack, 0, ANG, "kerb-apron"), ...guides];
     },
   };
 }
@@ -161,28 +168,27 @@ interface StraightBorderOptions {
   name: string;
   /** Length along the straight, in mm. */
   length: number;
-  /** Radial width of the band in mm. */
-  width: number;
   /** Def-ids of the straights this border runs alongside. */
   borderFor: string[];
-  /** Apron taper: omit for a constant-width band; "in" is full at the start and
-   *  tapers to just the rumble strip at the far end; "out" is the reverse. The
-   *  two directions are the mirrored pair used for lead-in / lead-out borders. */
+  /** Taper: omit for the full cross-section all along; "in" is full at the
+   *  start and narrows to rumble and barrier alone at the far end; "out" is the
+   *  reverse. The two are the mirrored lead-in / lead-out pair. */
   taper?: "in" | "out";
 }
-
-const STRAIGHT_STRIPE_LEN = 15; // approximate length of one rumble stripe (mm)
 
 /** A straight-edge border. Built on the top edge in the host straight's local
  *  frame (track edge at y = −W/2, extending outward), so `findBorderSnap`'s
  *  straight path can lay it on either edge of a collinear straight run by
- *  sharing the host's pos/rotation (top) or rotating 180° (bottom). Rumble strip
- *  against the track, sand apron beyond — same look as the curve outer borders. */
+ *  sharing the host's pos/rotation (top) or rotating 180° (bottom). */
 export function makeStraightBorder(opts: StraightBorderOptions): PieceDef {
-  const { id, name, length: LEN, width, borderFor, taper } = opts;
+  const { id, name, length: LEN, borderFor, taper } = opts;
+  const { width, rumble, barrier } = BORDER_PROFILE;
   const yTrack = -W / 2; // track edge
-  const yRumble = yTrack - RUMBLE_W; // rumble/apron boundary (outward)
-  const yOut = yTrack - width; // outer edge
+  const yRumble = yTrack - rumble; // rumble/sand boundary (outward is −y)
+  const wStart = taper === "out" ? LEAD_NARROW_WIDTH : width;
+  const wEnd = taper === "in" ? LEAD_NARROW_WIDTH : width;
+  const yOutStart = yTrack - wStart;
+  const yOutEnd = yTrack - wEnd;
 
   return {
     id,
@@ -191,47 +197,34 @@ export function makeStraightBorder(opts: StraightBorderOptions): PieceDef {
     rotateStep: 90,
     straight: { length: LEN },
     borderFor,
-    bbox: { x: 0, y: yOut, w: LEN, h: width },
+    bbox: { x: 0, y: yTrack - width, w: LEN, h: width },
     render() {
-      const NSrect = (x: number, y: number, w: number, h: number, cls: string) => {
-        const r = document.createElementNS(NS, "rect");
-        r.setAttribute("x", String(x));
-        r.setAttribute("y", String(y));
-        r.setAttribute("width", String(w));
-        r.setAttribute("height", String(h));
-        r.setAttribute("class", cls);
-        return r;
+      const poly = (pts: [number, number][], cls: string) => {
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", `M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")} Z`);
+        path.setAttribute("class", cls);
+        return path;
       };
-
-      // Sand apron: a constant-width band, or a triangle tapering to the rumble.
-      let apron: SVGElement;
-      if (!taper) {
-        apron = NSrect(0, yOut, LEN, width - RUMBLE_W, "kerb-apron");
-      } else {
-        // Outer edge of the apron runs from the full outer edge at the wide end
-        // to the rumble boundary (zero apron) at the narrow end.
-        const outerStart = taper === "in" ? yOut : yRumble;
-        const outerEnd = taper === "in" ? yRumble : yOut;
-        apron = document.createElementNS(NS, "path");
-        apron.setAttribute(
-          "d",
-          `M 0 ${yRumble} L ${LEN} ${yRumble} L ${LEN} ${outerEnd} L 0 ${outerStart} Z`,
-        );
-        apron.setAttribute("class", "kerb-apron");
-      }
-
-      // Red/white rumble strip against the track edge, full length — even stripe
-      // count so abutting sections keep a continuous alternation.
+      // Sand from the rumble out to the barrier, which follows the outer edge
+      // (slanted on a lead-in / lead-out).
+      const sand = poly(
+        [[0, yRumble], [LEN, yRumble], [LEN, yOutEnd + barrier], [0, yOutStart + barrier]],
+        "kerb-apron",
+      );
+      const wall = poly(
+        [[0, yOutStart + barrier], [LEN, yOutEnd + barrier], [LEN, yOutEnd], [0, yOutStart]],
+        "kerb-barrier",
+      );
       let n = Math.max(2, Math.round(LEN / STRAIGHT_STRIPE_LEN));
       if (n % 2 === 1) n += 1;
       const step = LEN / n;
-      const stripes = [];
-      for (let i = 0; i < n; i++) {
-        const cls = i % 2 === 0 ? "kerb-rumble-red" : "kerb-rumble-white";
-        stripes.push(NSrect(i * step, yRumble, step, RUMBLE_W, cls));
-      }
-
-      return [apron, ...stripes];
+      const stripes = Array.from({ length: n }, (_, i) =>
+        poly(
+          [[i * step, yRumble], [(i + 1) * step, yRumble], [(i + 1) * step, yTrack], [i * step, yTrack]],
+          i % 2 === 0 ? "kerb-rumble-red" : "kerb-rumble-white",
+        ),
+      );
+      return [sand, wall, ...stripes];
     },
   };
 }
@@ -254,7 +247,6 @@ export const c8240: PieceDef = makeBorder({
   name: "C8240 R1 Outer Border (45°)",
   centreRadius: 136,
   angleDeg: 45,
-  width: 40,
   borderFor: ["c8202-r1-curve", "c8201-r1-hairpin"],
 });
 
@@ -267,7 +259,6 @@ export const c8228: PieceDef = makeBorder({
   name: "C8228 R2 Outer Border (45°)",
   centreRadius: 292,
   angleDeg: 45,
-  width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
 });
 
@@ -279,7 +270,6 @@ export const c8239: PieceDef = makeBorder({
   name: "C8239 R2 Outer Border (22.5°)",
   centreRadius: 292,
   angleDeg: 22.5,
-  width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
 });
 
@@ -291,7 +281,6 @@ export const c8224: PieceDef = makeBorder({
   name: "C8224 R3 Outer Border (22.5°)",
   centreRadius: 448,
   angleDeg: 22.5,
-  width: 40,
   borderFor: ["c8204-r3-curve"],
 });
 
@@ -303,33 +292,29 @@ export const c8238: PieceDef = makeBorder({
   name: "C8238 R4 Outer Border (22.5°)",
   centreRadius: 604,
   angleDeg: 22.5,
-  width: 40,
   borderFor: ["c8235-r4-curve"],
 });
 
-// C8279 R1 Inner Border, Kerb & Barrier — sits inside an R1 bend. The real
-// piece is a 180° hairpin filler, scored at 22.5° so it snaps apart into up to
-// 8 sections; modelled here as the practical 45° section (no 22.5° standard R1
-// corner), mirroring the C8240 outer section. Same 40 mm width as the other
-// borders, hugging the inner edge — just no kerb (no room on a tight radius).
-export const c8279: PieceDef = makeInnerBorder({
+// C8279 R1 Inner Border — sand filling the hub of an R1 bend, from the track's
+// inner edge (58 mm) almost to the centre; no kerb or barrier. The real piece is
+// a 180° half-disc scored at 22.5° so it snaps apart into up to 8 sections;
+// modelled here as the practical 45° section, mirroring the C8240 outer section.
+export const c8279: PieceDef = makeHubBorder({
   id: "c8279-r1-inner-border",
   name: "C8279 R1 Inner Border (45°)",
   centreRadius: 136,
   angleDeg: 45,
-  width: 40,
   borderFor: ["c8202-r1-curve", "c8278-r1-half-curve", "c8201-r1-hairpin"],
 });
 
-// C8280 R2 Inner Border, Kerb & Barrier — 22.5° sand band on the inside of an
-// R2 bend (inner edge 214 mm). R2 has more room than R1, so it's a slim band,
-// not a wedge. Same R2 host set as the R2 outer borders (C8228 / C8239).
+// C8280 R2 Inner Border, Kerb & Barrier — 22.5° of kerb and barrier on the
+// inside of an R2 bend (inner edge 214 mm). Same R2 host set as the R2 outer
+// borders (C8228 / C8239).
 export const c8280: PieceDef = makeInnerBorder({
   id: "c8280-r2-inner-border",
   name: "C8280 R2 Inner Border (22.5°)",
   centreRadius: 292,
   angleDeg: 22.5,
-  width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
 });
 
@@ -340,52 +325,47 @@ export const c8225: PieceDef = makeInnerBorder({
   name: "C8225 R2 Inner Border (45°)",
   centreRadius: 292,
   angleDeg: 45,
-  width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
 });
 
-// C8281 R3 Inner Border, Kerb & Barrier — 22.5° band on the inside of the R3
+// C8281 R3 Inner Border, Kerb & Barrier — 22.5° on the inside of the R3
 // curve (inner edge 370 mm). R3 only ships as the 22.5° C8204.
 export const c8281: PieceDef = makeInnerBorder({
   id: "c8281-r3-inner-border",
   name: "C8281 R3 Inner Border (22.5°)",
   centreRadius: 448,
   angleDeg: 22.5,
-  width: 40,
   borderFor: ["c8204-r3-curve"],
 });
 
-// C8282 R4 Inner Border, Kerb & Barrier — 22.5° band on the inside of the R4
+// C8282 R4 Inner Border, Kerb & Barrier — 22.5° on the inside of the R4
 // curve (inner edge 526 mm). R4 only ships as the 22.5° C8235.
 export const c8282: PieceDef = makeInnerBorder({
   id: "c8282-r4-inner-border",
   name: "C8282 R4 Inner Border (22.5°)",
   centreRadius: 604,
   angleDeg: 22.5,
-  width: 40,
   borderFor: ["c8235-r4-curve"],
 });
 
 // C8223 Half-Straight Border, Kerb & Barrier — 175 mm (half a standard
-// straight), 40 mm wide. Runs alongside the edge of any straight run long
+// straight), the full 64 mm cross-section. Runs alongside the edge of any straight run long
 // enough to hold it, on either side, regardless of how the run is composed.
 export const c8223: PieceDef = makeStraightBorder({
   id: "c8223-half-straight-border",
   name: "C8223 Half-Straight Border",
   length: 175,
-  width: 40,
   borderFor: STRAIGHTS,
 });
 
 // C8233 Lead-In / Lead-Out Sports Borders — a mirrored pair, standard-straight
-// length (350 mm), tapering from the full border down to just the rumble strip.
+// length (350 mm), tapering from the full 64 mm down to rumble and barrier alone.
 // The two taper directions let you ease the border in or out, and (with the
 // edge flip) dress either side of the track symmetrically.
 export const c8233LeadIn: PieceDef = makeStraightBorder({
   id: "c8233-lead-in-border",
   name: "C8233 Lead-In Border",
   length: 350,
-  width: 40,
   borderFor: STRAIGHTS,
   taper: "in",
 });
@@ -394,7 +374,6 @@ export const c8233LeadOut: PieceDef = makeStraightBorder({
   id: "c8233-lead-out-border",
   name: "C8233 Lead-Out Border",
   length: 350,
-  width: 40,
   borderFor: STRAIGHTS,
   taper: "out",
 });
