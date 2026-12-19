@@ -9,6 +9,7 @@ import {
   updatePiece,
   applyUpdates,
   setHeight,
+  toggleBank,
   setMate,
   connectedComponent,
   newUid,
@@ -19,6 +20,7 @@ import {
   redo,
 } from "../state/store";
 import { renderRoom } from "./room";
+import { canBank } from "../layout/banking";
 import { CAR_CLEARANCE, crossings, type Crossing } from "../layout/crossings";
 import { heightsOf, type Joint } from "../layout/heights";
 import { askHeight } from "../ui/dialog";
@@ -733,6 +735,8 @@ function attachEvents() {
     } else if (ev.key === "Delete" || ev.key === "Backspace") {
       ev.preventDefault();
       gesture(() => removePiece(selectedUid));
+    } else if (ev.key === "b" || ev.key === "B") {
+      gesture(() => toggleBank(selectedUid));
     } else if (ev.key === "r" || ev.key === "R") {
       ev.preventDefault();
       rotateSelected(ev.shiftKey ? -1 : +1);
@@ -866,6 +870,7 @@ function renderRotationHandles(piece: Placed): SVGGElement[] {
   return [
     makeHandle(above, -1, () => rotateSelected(-1)),
     makeHandle(above, 1, () => rotateSelected(+1)),
+    ...(canBank(piece.defId) ? [makeBankHandle(above, piece)] : []),
   ];
 }
 
@@ -873,18 +878,35 @@ function renderRotationHandles(piece: Placed): SVGGElement[] {
 // which looks different in every system font.
 const TURN_ARROW = "M 6 0 A 6 6 0 1 1 3.9 -4.6 M 3.1 -9 L 3.9 -4.6 L -0.6 -4.6";
 
+// Track tilted on a support, seen from the end.
+const BANK_ICON = "M -8 5 L 7 -4 M 7 -4 V 6 M -8 5 H 7";
+
+/** A handle to bank a curve or lay it flat, to the right of the rotation ones. */
+function makeBankHandle(above: Vec, { uid, banked }: Placed): SVGGElement {
+  const title = document.createElementNS(NS, "title");
+  title.textContent = banked ? "Lay flat (B)" : "Bank (B)";
+  const icon = document.createElementNS(NS, "path");
+  icon.setAttribute("d", BANK_ICON);
+  const g = makeHandleAt(above, 60, icon, () => gesture(() => toggleBank(uid)));
+  g.append(title);
+  return g;
+}
+
 /** A rotation handle 26 px above a point, to its right (clockwise) or left. */
 function makeHandle(above: Vec, direction: 1 | -1, onClick: () => void): SVGGElement {
-  const g = screenGroup(above);
-  g.classList.add("rotation-handle");
-  const button = document.createElementNS(NS, "g");
-  button.setAttribute("transform", `translate(${20 * direction} -26)`);
-  button.appendChild(makeCircle(15));
-
   const arrow = document.createElementNS(NS, "path");
   arrow.setAttribute("d", TURN_ARROW);
   arrow.setAttribute("transform", `scale(${direction} 1)`); // mirrored to turn back
-  button.appendChild(arrow);
+  return makeHandleAt(above, 20 * direction, arrow, onClick);
+}
+
+/** A round button above a piece, so many px to the right of its middle. */
+function makeHandleAt(above: Vec, right: number, icon: SVGElement, onClick: () => void): SVGGElement {
+  const g = screenGroup(above);
+  g.classList.add("rotation-handle");
+  const button = document.createElementNS(NS, "g");
+  button.setAttribute("transform", `translate(${right} -26)`);
+  button.append(makeCircle(15), icon);
   g.appendChild(button);
 
   g.addEventListener("pointerdown", (ev) => {

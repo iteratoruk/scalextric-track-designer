@@ -1,5 +1,6 @@
 import type { Rect } from "../layout/bounds";
 import { getDef } from "../catalogue";
+import { canBank } from "../layout/banking";
 import { componentOf } from "../layout/component";
 import { baseOf, withMate, type End } from "../layout/ends";
 import { heightsOf, withHeldAt } from "../layout/heights";
@@ -165,6 +166,15 @@ export function createStore() {
     });
   }
 
+  /** Put a curve on banking supports, or take it off them. */
+  function toggleBank(uid: string) {
+    const piece = state.track.pieces.find((p) => p.uid === uid);
+    if (!piece || !canBank(piece.defId)) return;
+    if (piece.banked) delete piece.banked;
+    else piece.banked = true;
+    emit();
+  }
+
   /** Hold a joint at a height, or leave it to find its own level. A bridge's ends
    *  can't be changed. */
   function setHeight(end: End, height: number | null) {
@@ -304,6 +314,7 @@ export function createStore() {
     detach,
     setMate,
     setHeight,
+    toggleBank,
     beginGesture,
     commitGesture,
     gesture,
@@ -335,6 +346,7 @@ export const {
   detach,
   setMate,
   setHeight,
+  toggleBank,
   beginGesture,
   commitGesture,
   gesture,

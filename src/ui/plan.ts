@@ -3,7 +3,7 @@ import { centroid } from "../catalogue/shape";
 import type { Rect } from "../layout/bounds";
 import { pictureBounds } from "../layout/fit";
 import { wallLengths } from "../layout/room";
-import { describePiece, usedCounts } from "../palette/pieces";
+import { describePiece } from "../palette/pieces";
 import type { PieceDef, Placed, Track, Vec } from "../types";
 
 // What goes on a printed plan, and how it fits the paper.
@@ -11,17 +11,27 @@ import type { PieceDef, Placed, Track, Vec } from "../types";
 /** One kind of piece in the list. Its key is also printed on each such piece on
  *  the plan: part numbers would be too small to read there, and two pieces that
  *  come as a pair can share one. */
-export type ListEntry = { key: string; def: PieceDef; code: string; title: string; size: string; count: number };
+export type ListEntry = { key: string; kind: string; def: PieceDef; code: string; title: string; size: string; count: number };
+
+/** What a piece is listed as. Banked curves are apart from flat ones, as they need
+ *  supports. */
+export const kindOf = ({ defId, banked }: Placed): string => (banked ? `${defId} banked` : defId);
 
 /** The pieces a layout uses, in palette order: track numbered, borders lettered. */
 export function pieceList(pieces: Placed[]): { track: ListEntry[]; borders: ListEntry[] } {
-  const used = usedCounts(pieces);
-  const defs = catalogue.filter((def) => used.has(def.id));
-  const entries = (some: PieceDef[], key: (i: number) => string) =>
-    some.map((def, i) => ({ key: key(i), def, ...describePiece(def), count: used.get(def.id)! }));
+  const used = new Map<string, number>();
+  for (const p of pieces) used.set(kindOf(p), (used.get(kindOf(p)) ?? 0) + 1);
+  const entries = (defs: PieceDef[], key: (i: number) => string) =>
+    defs
+      .flatMap((def) => [{ def, kind: def.id, how: "" }, { def, kind: `${def.id} banked`, how: ", banked" }])
+      .filter(({ kind }) => used.has(kind))
+      .map(({ def, kind, how }, i) => {
+        const { code, title, size } = describePiece(def);
+        return { key: key(i), kind, def, code, title: title + how, size, count: used.get(kind)! };
+      });
   return {
-    track: entries(defs.filter((d) => !d.borderFor), (i) => String(i + 1)),
-    borders: entries(defs.filter((d) => d.borderFor), (i) => String.fromCharCode(65 + i)),
+    track: entries(catalogue.filter((d) => !d.borderFor), (i) => String(i + 1)),
+    borders: entries(catalogue.filter((d) => d.borderFor), (i) => String.fromCharCode(65 + i)),
   };
 }
 

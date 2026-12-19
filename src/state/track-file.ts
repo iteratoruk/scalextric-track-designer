@@ -2,6 +2,7 @@ import { catalogue, getDef } from "../catalogue";
 import { rectangularRoom, roomOutline } from "../layout/room";
 import { worldConnector } from "../canvas/snap";
 import { canJoin, freeEnds, hasEnd, withMate } from "../layout/ends";
+import { canBank } from "../layout/banking";
 import { MAX_HEIGHT } from "../layout/heights";
 import type { Placed, Track } from "../types";
 
@@ -82,6 +83,7 @@ function arePieces(pieces: unknown[]): pieces is Placed[] {
     if (!Array.isArray(mates) || mates.length < connectorCounts.get(defId as string)!) return false;
     if (!mates.every((m, idx) => m === null || hasEnd(defId as string, idx))) return false;
     if (p.heldAt !== undefined && !areHeights(p.heldAt, connectorCounts.get(defId as string)!)) return false;
+    if (p.banked !== undefined && !(p.banked === true && canBank(defId as string))) return false;
     byUid.set(p.uid, p as unknown as Placed);
   }
   // Both ends of a join record it, so each must name the other.

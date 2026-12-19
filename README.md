@@ -118,6 +118,9 @@ fits any mix of lengths, and can hang past the end of a short one.
   with less than the 62 mm a bridge gives, and track laid through other track are
   marked and counted in the status bar; again, nothing stops you. Printed plans show
   the height of each raised joint
+- Any ordinary R2 or R3 curve can be banked at 10°, as the C8296 and C8297 packs do with
+  supports. It is marked along its raised edge, which counts towards the space under
+  any track above, and listed apart from flat curves on the printed plan
 - Click to select; visible ↺ / ↻ rotation handles on the selected piece
   (R / Shift+R also rotate) in 22.5° steps; joined pieces turn together as one layout
 - Double-click to detach a piece from its neighbours
@@ -175,6 +178,7 @@ test, make it pass, open a PR.
 | Pan                    | Drag empty canvas, or hold `Space` and drag anywhere |
 | Zoom                   | Mouse wheel, or the + and − buttons    |
 | Shape the room         | The Add to room or Cut out of room tool, then drag out rectangles, with `Shift` for 10 mm steps; `Esc` to finish |
+| Bank a curve, or lay it flat | `B`, or the handle beside the rotation ones (R2 and R3 curves) |
 | Set heights            | `H` or the Set heights tool, then click a joint; `Esc` to finish |
 | Zoom to fit            | `F`, or the toolbar button             |
 

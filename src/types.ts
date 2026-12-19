@@ -36,6 +36,8 @@ export type PieceDef = {
   borderFor?: string[];
   /** Works only with a Digital powerbase, so the palette lists it apart. */
   digital?: true;
+  /** Can be put on banking supports. */
+  bankable?: true;
   /** No longer sold new. */
   discontinued?: true;
 };
@@ -59,6 +61,9 @@ export type Placed = {
    *  one they leave to find its own level. Left out if they hold none. Both sides
    *  of a joint record it; layout/heights.ts works out the rest. */
   heldAt?: (number | null)[];
+  /** On supports that lift the outer edge: see layout/banking.ts. Its ends' heights
+   *  are then those of its inner edge. */
+  banked?: true;
 };
 
 /** A rectangle added to the room, or cut out of it. The room is the shape left by

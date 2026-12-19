@@ -2,6 +2,7 @@ import { rotate } from "../canvas/snap";
 import { getDef } from "../catalogue";
 import { TRACK_WIDTH } from "../catalogue/track";
 import type { PieceDef, Placed, Track, Vec } from "../types";
+import { bankLift } from "./banking";
 import { worldBounds } from "./bounds";
 import { heightsOf, type Heights } from "./heights";
 
@@ -120,7 +121,8 @@ function heightOn({ piece, ends }: Laid, part: number, p: Vec): number {
   const along = arc
     ? Math.atan2(p.x, arc.centreRadius - p.y) / ((arc.angleDeg * Math.PI) / 180)
     : ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2);
-  return ends[i]! + (ends[j]! - ends[i]!) * Math.max(0, Math.min(1, along));
+  const lift = arc ? bankLift(piece, Math.hypot(p.x, arc.centreRadius - p.y)) : 0;
+  return ends[i]! + (ends[j]! - ends[i]!) * Math.max(0, Math.min(1, along)) + lift;
 }
 
 /** The pieces in the order to draw them, so that track covers what it passes over.

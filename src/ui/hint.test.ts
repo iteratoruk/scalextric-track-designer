@@ -22,6 +22,12 @@ describe("the hint", () => {
     expect(hint).not.toContain("frees"); // it isn't joined to anything
   });
 
+  test("with a curve that can be banked, how to bank it and lay it flat", () => {
+    expect(hintFor({ tool: null, selected: piece("c8206-r2-curve") })).toContain("B banks it.");
+    expect(hintFor({ tool: null, selected: piece("c8206-r2-curve", { banked: true }) })).toContain("banked, selected. R turns it. B lays it flat.");
+    expect(hintFor({ tool: null, selected: piece("c8205-straight") })).not.toContain("bank");
+  });
+
   test("a joined piece turns with the rest, and can be freed", () => {
     const hint = hintFor({ tool: null, selected: piece("c8205-straight", { mates: [{ uid: "b", connectorIdx: 0 }, null] }) });
     expect(hint).toContain("everything joined to it");

@@ -17,6 +17,8 @@ interface CurveOptions {
   slots?: number[];
   /** Only the inner half of the bend, with its one lane. */
   innerLaneOnly?: true;
+  /** Can be put on banking supports, which are made for R2 and R3. */
+  bankable?: true;
 }
 
 export function makeCurve(opts: CurveOptions): PieceDef {
@@ -42,6 +44,7 @@ export function makeCurve(opts: CurveOptions): PieceDef {
     name,
     connectors: [conn0, conn1],
     arc: { centreRadius: R, angleDeg },
+    ...(opts.bankable ? { bankable: true } : {}),
     bbox: { x: 0, y: -outward, w: Ro * sin, h: outward + R - Ri * cos },
     outline: [bend(R, Ro, Ri, angleDeg)],
     render() {
@@ -89,6 +92,7 @@ export const c8206: PieceDef = makeCurve({
   name: "C8206 R2 Curve (45°)",
   centreRadius: 292,
   angleDeg: 45,
+  bankable: true,
 });
 
 // R2 half-angle: 8 pieces make a 180° hairpin.
@@ -97,6 +101,7 @@ export const c8234: PieceDef = makeCurve({
   name: "C8234 R2 Half Curve (22.5°)",
   centreRadius: 292,
   angleDeg: 22.5,
+  bankable: true,
 });
 
 // R3 outer 526, inner 370, centre-line 448 mm. Only ships as a 22.5° half-curve.
@@ -105,6 +110,7 @@ export const c8204: PieceDef = makeCurve({
   name: "C8204 R3 Curve (22.5°)",
   centreRadius: 448,
   angleDeg: 22.5,
+  bankable: true,
 });
 
 // R4 outer 682, inner 526, centre-line 604 mm. Only ships as a 22.5° half-curve.

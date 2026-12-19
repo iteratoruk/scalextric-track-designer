@@ -1,4 +1,5 @@
 import { getDef } from "../catalogue";
+import { canBank } from "../layout/banking";
 import { CAR_CLEARANCE, crossings } from "../layout/crossings";
 import { heightsOf } from "../layout/heights";
 import { FINE_ROOM_GRID_MM, ROOM_GRID_MM } from "../layout/room";
@@ -19,8 +20,9 @@ export function hintFor({ tool, selected }: { tool: RoomRect["op"] | "heights" |
   if (selected.host) return `${title} selected. Delete removes it. Drag it to put it somewhere else.`;
   const joined = selected.mates.some((m) => m !== null);
   return [
-    `${title} selected.`,
+    `${title}${selected.banked ? ", banked," : ""} selected.`,
     joined ? "R turns it and everything joined to it." : "R turns it.",
+    ...(canBank(selected.defId) ? [selected.banked ? "B lays it flat." : "B banks it."] : []),
     "Delete removes it.",
     ...(joined ? ["Double-click frees it."] : []),
   ].join(" ");

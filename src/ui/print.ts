@@ -9,7 +9,7 @@ import { availability } from "../palette/pieces";
 import { makeThumb } from "../palette/thumb";
 import { getState } from "../state/store";
 import type { Placed, Track } from "../types";
-import { keyPoint, pieceList, planSheet, type ListEntry, type PlanSheet } from "./plan";
+import { keyPoint, kindOf, pieceList, planSheet, type ListEntry, type PlanSheet } from "./plan";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -59,12 +59,12 @@ function planPage(track: Track, { scale, area, view }: PlanSheet): HTMLElement {
   svg.style.width = `${area.w}mm`;
   svg.style.height = `${area.h}mm`;
   const { track: pieces, borders } = pieceList(track.pieces);
-  const keys = new Map([...pieces, ...borders].map((e) => [e.def.id, e.key]));
+  const keys = new Map([...pieces, ...borders].map((e) => [e.kind, e.key]));
   const raised = heightsOf(track).joints.filter((j) => Math.round(j.height) > 0);
   svg.append(
     ...renderRoom(track.room, "plan-room-shape"),
     ...renderTrack(track),
-    ...track.pieces.map((p) => renderKey(p, keys.get(p.defId)!, scale)),
+    ...track.pieces.map((p) => renderKey(p, keys.get(kindOf(p))!, scale)),
     ...raised.map((j) => renderHeight(j, scale)),
     ...renderDimensions(track.room, PX_PER_MM / scale),
   );

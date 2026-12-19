@@ -22,6 +22,7 @@
 .overhead-shadow { fill: none; stroke: #000000; stroke-opacity: 0.4; stroke-width: 28; stroke-linejoin: round; pointer-events: none; }
 .piece .shadow { fill: #000000; fill-opacity: 0.4; }
 .piece .parapet { fill: none; stroke: #8795a1; stroke-width: 7; }
+.piece .banking { fill: none; stroke: #b9d0ff; stroke-width: 6; }
 .piece .post { fill: #8795a1; stroke: #3e474f; stroke-width: 5; }
 
 .piece .kerb-apron { fill: #e0c78f; }

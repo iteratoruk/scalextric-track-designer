@@ -252,8 +252,23 @@ Heights are set with their own tool (H), which shows every joint: solid if held,
 if a bridge fixes it, hollow if it finds its own level. The printed plan gives the
 height of every raised joint.
 
-Supports and banked curves (C8226, C8296, C8297) aren't in the catalogue yet, as we
-have no measurements for them.
+### Banking
+
+The C8296 and C8297 banked curves are ordinary curves on supports, as the owner
+confirmed from the real thing, so they aren't in the catalogue. Banking is something
+done to a placed R2 or R3 curve (`Placed.banked`, `src/layout/banking.ts`). It tilts
+the curve by 10°, which lifts its outer edge 27 mm above its inner one. The heights of
+its ends are those of the inner edge. Tilted track covers about 2 mm less floor, which
+is ignored, as on a ramp.
+
+Only the 45° and 22.5° curves can be banked: supports hold up each end of those, and a
+rigid 90° piece couldn't follow the bank round. Nothing is said about the twist between
+a banked curve and flat track, as we don't know how much a joint can take.
+
+On the plan, banking has a line along the raised edge with strokes pointing down from
+it, as maps show a slope. The printed list counts banked curves separately, so that it
+shows how many need supports. The supports themselves (C8226, C8298) aren't listed, as
+we don't know how many a given height or bank needs.
 
 ### Closing loops within joint tolerance
 
