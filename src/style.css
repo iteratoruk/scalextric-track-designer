@@ -148,13 +148,13 @@ body.pan-ready.pan-active, body.pan-ready.pan-active * { cursor: grabbing !impor
 
 .snap-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.55; vector-effect: non-scaling-stroke; pointer-events: none; }
 .snap-ring.target { fill: rgba(74, 168, 255, 0.18); stroke-width: 2.5; stroke-opacity: 1; }
-.open-loop-ring { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: all; }
-.open-loop-label { fill: var(--warn); font: 700 52px system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: var(--room); stroke-width: 12px; stroke-linejoin: round; pointer-events: none; }
+.open-loop-ring { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+.open-loop-label { fill: var(--warn); font: 700 14px system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: var(--room); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 
-.rotation-handle circle { fill: var(--panel); stroke: var(--accent); stroke-width: 3; cursor: pointer; vector-effect: non-scaling-stroke; }
+.rotation-handle circle { fill: var(--panel); stroke: var(--accent); stroke-width: 2; cursor: pointer; vector-effect: non-scaling-stroke; }
 .rotation-handle:hover circle { fill: var(--accent); }
-.rotation-handle text { fill: var(--accent); pointer-events: none; font-weight: 700; user-select: none; }
-.rotation-handle:hover text { fill: #fff; }
+.rotation-handle path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.rotation-handle:hover path { stroke: #fff; }
 
 #statusbar {
   grid-area: status;

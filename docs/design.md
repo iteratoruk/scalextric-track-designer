@@ -236,6 +236,14 @@ counts open loops.
 - **Ctrl/Cmd+Z** → undo; **Ctrl/Cmd+Shift+Z** or **Ctrl+Y** → redo.
 - **Wheel** → zoom; **space-drag** → pan.
 
+### Controls drawn over the track
+
+Rotation handles, free-end dots and open-loop rings are sized in **screen
+pixels**, so they stay visible with the whole room in view and don't cover the
+track when zoomed in. Each is drawn in a group whose `onScreen()` transform
+cancels the zoom, and the overlay is redrawn when the zoom or window changes.
+Snap rings are the exception: their size shows the real snap radius.
+
 ### Undo and redo
 
 History is kept per **gesture**, not per change: one drop can add a piece, snap

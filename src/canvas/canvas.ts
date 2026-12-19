@@ -31,6 +31,7 @@ import {
 } from "./snap";
 import { isDrag } from "./drag";
 import { historyShortcut } from "./keys";
+import { onScreen } from "./overlay";
 import { getDef } from "../catalogue";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
@@ -77,6 +78,8 @@ export function mountCanvas(el: HTMLElement) {
   attachEvents();
   render();
   subscribe(render);
+  // Overlay controls are sized in screen pixels, which a resize rescales.
+  new ResizeObserver(renderOverlay).observe(svg);
 }
 
 export function getSvg(): SVGSVGElement {
@@ -100,17 +103,24 @@ function render() {
     pieceLayer.appendChild(renderPiece(piece, piece.uid === selectedUid));
   }
 
+  renderOverlay();
+}
+
+/** Everything drawn over the track. Its controls are sized on screen, not in
+ *  millimetres, so redraw it whenever the zoom changes too. */
+function renderOverlay() {
+  const { track, selectedUid } = getState();
   overlayLayer.replaceChildren();
   for (const piece of track.pieces) {
     for (let idx = 0; idx < piece.mates.length; idx++) {
       if (piece.mates[idx]) continue;
       const c = worldConnector(piece, idx);
-      overlayLayer.appendChild(makeFreeDot(c.pos.x, c.pos.y));
+      overlayLayer.appendChild(makeFreeDot(c.pos));
     }
   }
   for (const ring of renderSnapRings()) overlayLayer.appendChild(ring);
   for (const loop of openLoops(track)) {
-    for (const el of renderOpenLoop(loop)) overlayLayer.appendChild(el);
+    overlayLayer.appendChild(renderOpenLoop(loop));
   }
   if (selectedUid) {
     const selected = track.pieces.find((p) => p.uid === selectedUid);
@@ -157,34 +167,41 @@ function pxPerMm(): number {
   return Math.min(rect.width / view.w, rect.height / view.h);
 }
 
+/** A group anchored to a point on the track and drawn in screen pixels. */
+function screenGroup(at: Vec): SVGGElement {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("transform", onScreen(at, pxPerMm()));
+  return g;
+}
+
+function makeCircle(r: number, cls?: string): SVGCircleElement {
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("r", String(r));
+  if (cls) c.setAttribute("class", cls);
+  return c;
+}
+
 /** A loop left open by a near miss: a dashed ring round the gap, labelled with
  *  how far it is from closing. */
-function renderOpenLoop(loop: OpenLoop): SVGElement[] {
-  const ring = document.createElementNS(NS, "circle");
-  ring.setAttribute("cx", String(loop.at.x));
-  ring.setAttribute("cy", String(loop.at.y));
-  ring.setAttribute("r", "55");
-  ring.setAttribute("class", "open-loop-ring");
-
-  const label = document.createElementNS(NS, "text");
-  label.setAttribute("x", String(loop.at.x));
-  label.setAttribute("y", String(loop.at.y - 72));
-  label.setAttribute("class", "open-loop-label");
-  label.textContent = describeGap(loop);
-
+function renderOpenLoop(loop: OpenLoop): SVGGElement {
+  const g = screenGroup(loop.at);
+  const ring = makeCircle(15, "open-loop-ring");
   const title = document.createElementNS(NS, "title");
   title.textContent = loop.mm < 0.05 ? "Open loop: ends touching but not joined" : `Open loop: ${describeGap(loop)} from closing`;
   ring.appendChild(title);
-  return [ring, label];
+
+  const label = document.createElementNS(NS, "text");
+  label.setAttribute("y", "-20");
+  label.setAttribute("class", "open-loop-label");
+  label.textContent = describeGap(loop);
+  g.append(ring, label);
+  return g;
 }
 
-function makeFreeDot(cx: number, cy: number): SVGCircleElement {
-  const c = document.createElementNS(NS, "circle");
-  c.setAttribute("cx", String(cx));
-  c.setAttribute("cy", String(cy));
-  c.setAttribute("r", "7");
-  c.setAttribute("class", "free-connector");
-  return c;
+function makeFreeDot(at: Vec): SVGGElement {
+  const g = screenGroup(at);
+  g.appendChild(makeCircle(4, "free-connector"));
+  return g;
 }
 
 function pointerToWorld(ev: { clientX: number; clientY: number }): Vec {
@@ -325,6 +342,7 @@ function attachEvents() {
       view.w *= factor;
       view.h *= factor;
       setViewBox();
+      renderOverlay();
     },
     { passive: false },
   );
@@ -557,32 +575,30 @@ function worldBbox(piece: Placed) {
 
 function renderRotationHandles(piece: Placed): SVGGElement[] {
   const bb = worldBbox(piece);
-  const cx = bb.x + bb.w / 2;
-  const top = bb.y - 60;
+  const above = { x: bb.x + bb.w / 2, y: bb.y };
   return [
-    makeHandle(cx - 70, top, "↺", () => rotateSelected(-1)),
-    makeHandle(cx + 70, top, "↻", () => rotateSelected(+1)),
+    makeHandle(above, -1, () => rotateSelected(-1)),
+    makeHandle(above, 1, () => rotateSelected(+1)),
   ];
 }
 
-function makeHandle(cx: number, cy: number, icon: string, onClick: () => void): SVGGElement {
-  const g = document.createElementNS(NS, "g");
-  g.setAttribute("class", "rotation-handle");
+// A circular arrow, drawn clockwise about the origin. A path rather than ↻,
+// which looks different in every system font.
+const TURN_ARROW = "M 6 0 A 6 6 0 1 1 3.9 -4.6 M 3.1 -9 L 3.9 -4.6 L -0.6 -4.6";
 
-  const circle = document.createElementNS(NS, "circle");
-  circle.setAttribute("cx", String(cx));
-  circle.setAttribute("cy", String(cy));
-  circle.setAttribute("r", "40");
-  g.appendChild(circle);
+/** A rotation handle 26 px above a point, to its right (clockwise) or left. */
+function makeHandle(above: Vec, direction: 1 | -1, onClick: () => void): SVGGElement {
+  const g = screenGroup(above);
+  g.classList.add("rotation-handle");
+  const button = document.createElementNS(NS, "g");
+  button.setAttribute("transform", `translate(${20 * direction} -26)`);
+  button.appendChild(makeCircle(15));
 
-  const text = document.createElementNS(NS, "text");
-  text.setAttribute("x", String(cx));
-  text.setAttribute("y", String(cy));
-  text.setAttribute("text-anchor", "middle");
-  text.setAttribute("dominant-baseline", "central");
-  text.setAttribute("font-size", "56");
-  text.textContent = icon;
-  g.appendChild(text);
+  const arrow = document.createElementNS(NS, "path");
+  arrow.setAttribute("d", TURN_ARROW);
+  arrow.setAttribute("transform", `scale(${direction} 1)`); // mirrored to turn back
+  button.appendChild(arrow);
+  g.appendChild(button);
 
   g.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
