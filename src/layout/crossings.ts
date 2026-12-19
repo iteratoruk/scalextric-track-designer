@@ -3,7 +3,7 @@ import { getDef } from "../catalogue";
 import { TRACK_WIDTH } from "../catalogue/track";
 import type { PieceDef, Placed, Track, Vec } from "../types";
 import { bankLift } from "./banking";
-import { worldBounds } from "./bounds";
+import { worldBounds, type Rect } from "./bounds";
 import { heightsOf, type Heights } from "./heights";
 
 /** The clear height under a C8295's deck, in mm: the one gap we know cars fit
@@ -30,18 +30,22 @@ const SLACK = 5;
 export function crossings(track: Track, heights: Heights = heightsOf(track)): Crossing[] {
   const pieces = track.pieces
     .filter((p) => getDef(p.defId).connectors.length > 0)
-    .map((piece) => ({ piece, box: worldBounds(piece), ends: heights.of(piece) }));
-  return pieces.flatMap((a, n) =>
-    pieces.slice(n + 1).flatMap((b) => {
+    .map((piece) => ({ piece, box: worldBounds(piece), ends: heights.of(piece), middle: heights.middleOf(piece) }));
+  const found: Crossing[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    for (let j = i + 1; j < pieces.length; j++) {
+      const [a, b] = [pieces[i]!, pieces[j]!];
       const apart =
         a.box.x > b.box.x + b.box.w || b.box.x > a.box.x + a.box.w || a.box.y > b.box.y + b.box.h || b.box.y > a.box.y + a.box.h;
-      if (apart || a.piece.mates.some((m) => m?.uid === b.piece.uid)) return [];
-      return crossing(a, b) ?? [];
-    }),
-  );
+      if (apart || a.piece.mates.some((m) => m?.uid === b.piece.uid)) continue;
+      const crossed = crossing(a, b);
+      if (crossed) found.push(crossed);
+    }
+  }
+  return found;
 }
 
-type Laid = { piece: Placed; ends: number[] };
+type Laid = { piece: Placed; box: Rect; ends: number[]; middle: number | null };
 
 function crossing(a: Laid, b: Laid): Crossing | null {
   let closest: { gap: number; at: Vec } | null = null;
@@ -51,6 +55,8 @@ function crossing(a: Laid, b: Laid): Crossing | null {
   for (const { part, p } of samples(getDef(a.piece.defId))) {
     const turned = rotate(p, a.piece.rotation);
     const at = { x: a.piece.pos.x + turned.x, y: a.piece.pos.y + turned.y };
+    const { x: left, y: top, w, h } = b.box;
+    if (at.x < left || at.x > left + w || at.y < top || at.y > top + h) continue;
     const q = rotate({ x: at.x - b.piece.pos.x, y: at.y - b.piece.pos.y }, -b.piece.rotation);
     under.outline.forEach((shape, i) => {
       if (!isInside(shape, q)) return;
@@ -112,12 +118,18 @@ function isInside(shape: Vec[], p: Vec): boolean {
 }
 
 /** How high a piece is at a point on one part of it. */
-function heightOn({ piece, ends }: Laid, part: number, p: Vec): number {
+function heightOn({ piece, ends, middle }: Laid, part: number, p: Vec): number {
   const { connectors, arc } = getDef(piece.defId);
   // A crossing's outline is its two roads, and then a bridge's posts.
   if (connectors.length === 4 && part > 1) return 0;
   const [i, j] = connectors.length === 4 && part === 1 ? [2, 3] : [0, 1];
   const [a, b] = [connectors[i]!.pos, connectors[j]!.pos];
+  if (middle !== null) {
+    // Each arm slopes on its own, from where the roads cross, at the origin.
+    const out = part === 1 ? p.y : p.x;
+    const [arm, end] = out < 0 ? [a, ends[i]!] : [b, ends[j]!];
+    return middle + (end - middle) * Math.min(1, Math.abs(out) / Math.hypot(arm.x, arm.y));
+  }
   const along = arc
     ? Math.atan2(p.x, arc.centreRadius - p.y) / ((arc.angleDeg * Math.PI) / 180)
     : ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2);

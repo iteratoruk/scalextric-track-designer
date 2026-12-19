@@ -48,6 +48,8 @@ export function readTrack(data: unknown): Track {
 
   if (typeof data.name !== "string" || !isRoom(data) || !arePieces(data.pieces) || !fitSingleLanes(data.pieces))
     throw new LayoutError("This layout is damaged: part of it is missing or doesn't make sense.");
+  partBrokenJoints(data.pieces);
+  freeLooseBorders(data.pieces);
   return upgrade(data as unknown as Track | TrackV1);
 }
 
@@ -80,6 +82,7 @@ function arePieces(pieces: unknown[]): pieces is Placed[] {
     if (!isObject(p) || typeof p.uid !== "string" || byUid.has(p.uid)) return false;
     if (!isObject(p.pos) || !areNumbers(p.pos.x, p.pos.y, p.rotation)) return false;
     const { defId, mates } = p;
+    if (typeof defId !== "string" || !connectorCounts.has(defId)) return false;
     if (!Array.isArray(mates) || mates.length < connectorCounts.get(defId as string)!) return false;
     if (!mates.every((m, idx) => m === null || hasEnd(defId as string, idx))) return false;
     if (p.heldAt !== undefined && !areHeights(p.heldAt, connectorCounts.get(defId as string)!)) return false;
@@ -127,6 +130,33 @@ function fitSingleLanes(pieces: Placed[]): boolean {
           canJoin({ defId: p.defId, idx }, { defId: byUid.get(m.uid)!.defId, idx: m.connectorIdx })),
     ),
   );
+}
+
+/** Turning track while dragging it used to pull joined pieces apart without freeing
+ *  them. Free any such ends, so that they show, and leave the pieces where they are. */
+function partBrokenJoints(pieces: Placed[]) {
+  const byUid = new Map(pieces.map((p) => [p.uid, p]));
+  for (const p of pieces) {
+    for (const [idx, mate] of [...p.mates.entries()]) {
+      const q = mate && byUid.get(mate.uid)!;
+      if (!q || apart(p, idx, q, mate.connectorIdx) < BROKEN_MM) continue;
+      p.mates = withMate(p, idx, null);
+      q.mates = withMate(q, mate.connectorIdx, null);
+    }
+  }
+}
+
+/** Further apart than joined ends are in any sound layout. Some saved before the
+ *  crossovers' sizes were corrected are up to 20 mm out; the shortest track turned in
+ *  hand by one step is 30 mm out. */
+const BROKEN_MM = 25;
+
+/** Only a border can be clipped on, and only to track it fits. */
+function freeLooseBorders(pieces: Placed[]) {
+  const byUid = new Map(pieces.map((p) => [p.uid, p]));
+  for (const p of pieces) {
+    if (p.host !== undefined && !getDef(p.defId).borderFor?.includes(byUid.get(p.host)!.defId)) delete p.host;
+  }
 }
 
 /** More than any joint flexes, and far less than the distance between lanes. */

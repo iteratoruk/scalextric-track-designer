@@ -130,6 +130,7 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Save layouts in the browser; Open lists them with a picture and when each was
   saved, and can rename or delete them. The header shows when there are unsaved
   changes, and New, Open, importing and closing the page ask before losing them
+- Unsaved work comes back if the browser closes unexpectedly.
 - Import a layout exported as JSON, from the Open list or by dropping the file on
   the app. A file that isn't a usable layout is refused with the reason
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON

@@ -136,3 +136,27 @@ describe("a file that isn't a layout this app can open", () => {
     expect(trackFromJson(trackToJson(circuit01()))).toEqual(circuit01());
   });
 });
+
+describe("Open a damaged layout", () => {
+  test("a piece that doesn't say what it is, is refused", () => {
+    const track = layout();
+    delete (track.pieces[0] as Partial<Track["pieces"][number]>).defId;
+    expect(() => readTrack(track)).toThrow(/damaged/);
+    expect(() => readTrack({ ...layout(), pieces: [{ uid: "a", pos: { x: 0, y: 0 }, rotation: 0, mates: [] }] })).toThrow(/damaged/);
+  });
+
+  test.each(["b1", "p1"])("a border clipped to something it doesn't fit (%s) is left where it is, unclipped", (host) => {
+    const track = layout();
+    track.pieces[2]!.host = host;
+    const { host: _, ...border } = track.pieces[2]!;
+    expect(readTrack(structuredClone(track)).pieces[2]).toEqual(border);
+  });
+
+  test("joined ends that are far apart are freed, and nothing moves", () => {
+    const track = layout();
+    for (const p of track.pieces.slice(0, 2)) p.rotation = 22.5; // each on its own spot
+    const read = readTrack(structuredClone(track));
+    expect(read.pieces.map((p) => p.mates)).toEqual([[null, null], [null, null], []]);
+    expect(read.pieces.map((p) => [p.pos, p.rotation])).toEqual(track.pieces.map((p) => [p.pos, p.rotation]));
+  });
+});

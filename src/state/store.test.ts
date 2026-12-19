@@ -293,3 +293,26 @@ describe("which saved layout is being edited", () => {
     expect(store.hasUnsavedChanges()).toBe(false);
   });
 });
+
+test("undoing past opening a layout again still knows which it is", () => {
+  const store = createStore();
+  const attic = (w: number) => ({ ...structuredClone(store.getState().track), name: "attic", room: [{ op: "add" as const, x: 0, y: 0, w, h: 3000 }] });
+  store.gesture(() => store.setTrack(attic(4000), "attic"));
+  store.gesture(() => store.changeRoom("add", { x: 0, y: 0, w: 5000, h: 3000 }));
+  store.markSaved("attic");
+  store.gesture(() => store.setTrack(structuredClone(store.getState().track), "attic"));
+  store.gesture(() => store.changeRoom("add", { x: 0, y: 0, w: 6000, h: 3000 }));
+  store.markSaved("attic");
+  store.undo();
+  store.undo();
+  expect(store.savedAs()).toBe("attic");
+  expect(store.hasUnsavedChanges()).toBe(true); // what is saved is the wider one
+});
+
+test("recovered work still has unsaved changes, and can't be undone away", () => {
+  const store = createStore();
+  store.recoverTrack({ ...structuredClone(store.getState().track), name: "attic" }, "attic");
+  expect([store.savedAs(), store.hasUnsavedChanges(), store.canUndo()]).toEqual(["attic", true, false]);
+  store.markSaved("attic");
+  expect(store.hasUnsavedChanges()).toBe(false);
+});

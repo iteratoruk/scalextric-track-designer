@@ -16,16 +16,51 @@ export type Library = ReturnType<typeof createLibrary>;
 
 /** The layouts saved in this browser, by name. */
 export function createLibrary(storage: () => Pick<Storage, "getItem" | "setItem">) {
-  // A Map, so that a layout can have any name, even "__proto__".
-  function read(): Map<string, Entry> {
+  // A Map, so that a layout can have any name, even "__proto__". Null if what is
+  // stored can't be read.
+  function readStored(): Map<string, Entry> | null {
+    const text = storage().getItem(KEY);
+    if (text === null) return new Map();
     try {
-      return new Map(Object.entries(JSON.parse(storage().getItem(KEY) ?? "{}") as Record<string, Entry>));
+      const stored: unknown = JSON.parse(text);
+      if (typeof stored !== "object" || stored === null || Array.isArray(stored)) return null;
+      return new Map(Object.entries(stored as Record<string, Entry>));
     } catch {
-      return new Map();
+      return null;
     }
   }
-  const write = (entries: Map<string, Entry>) =>
+  const read = () => {
+    try {
+      return readStored() ?? new Map<string, Entry>();
+    } catch {
+      return new Map<string, Entry>(); // storage is turned off
+    }
+  };
+
+  function write(entries: Map<string, Entry>) {
+    // Writing over layouts that can't be read would lose any hope of saving them.
+    if (readStored() === null) storage().setItem(`${KEY}:damaged-${Date.now()}`, storage().getItem(KEY)!);
     storage().setItem(KEY, JSON.stringify(Object.fromEntries(entries)));
+  }
+
+  /** Whether there are saved layouts, but too damaged to read. */
+  function isDamaged(): boolean {
+    try {
+      return readStored() === null;
+    } catch {
+      return false;
+    }
+  }
+
+  /** When each layout opened or saved here was last saved, as far as we know. */
+  const seen = new Map<string, number | null>();
+  const savedAtOf = (name: string) => read().get(name)?.savedAt ?? null;
+  const lastSeen = (name: string) => seen.get(name) ?? null;
+  const opened = (name: string, savedAt: number | null) => void seen.set(name, savedAt);
+
+  /** Whether a layout has been saved since it was last opened or saved here, as it
+   *  can be from another tab. */
+  const changedElsewhere = (name: string) => read().has(name) && seen.has(name) && savedAtOf(name) !== seen.get(name);
 
   function trackOf({ savedAt: _, ...track }: Entry): Track {
     return readTrack(track);
@@ -41,7 +76,7 @@ export function createLibrary(storage: () => Pick<Storage, "getItem" | "setItem"
   function list(): SavedLayout[] {
     return [...read()]
       .map(([name, entry]): SavedLayout => {
-        const savedAt = entry.savedAt ?? null;
+        const savedAt = entry?.savedAt ?? null;
         try {
           return { name, savedAt, track: trackOf(entry) };
         } catch (err) {
@@ -56,6 +91,7 @@ export function createLibrary(storage: () => Pick<Storage, "getItem" | "setItem"
   /** Save a layout under its own name, replacing any already there. */
   function save(track: Track, now = Date.now()) {
     write(read().set(track.name, { ...track, savedAt: now }));
+    seen.set(track.name, now);
   }
 
   function rename(from: string, to: string) {
@@ -64,6 +100,8 @@ export function createLibrary(storage: () => Pick<Storage, "getItem" | "setItem"
     if (!entry || entries.has(to)) throw new Error(`Can't rename "${from}" to "${to}"`);
     entries.delete(from);
     write(entries.set(to, { ...entry, name: to }));
+    if (seen.has(from)) seen.set(to, seen.get(from)!);
+    seen.delete(from);
   }
 
   function remove(name: string) {
@@ -72,7 +110,7 @@ export function createLibrary(storage: () => Pick<Storage, "getItem" | "setItem"
     write(entries);
   }
 
-  return { list, load, has, save, rename, remove };
+  return { list, load, has, save, rename, remove, opened, lastSeen, changedElsewhere, isDamaged };
 }
 
 /** The app's one library; `createLibrary` exists so tests needn't have a browser. */

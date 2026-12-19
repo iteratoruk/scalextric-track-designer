@@ -3,7 +3,8 @@ import { renderTrack } from "../canvas/layers";
 import { renderRoom } from "../canvas/room";
 import { rotate } from "../canvas/snap";
 import { getDef } from "../catalogue";
-import { heightsOf, type Joint } from "../layout/heights";
+import { checksOf } from "../layout/checks";
+import type { Joint } from "../layout/heights";
 import { roomBounds } from "../layout/room";
 import { availability } from "../palette/pieces";
 import { makeThumb } from "../palette/thumb";
@@ -60,7 +61,7 @@ function planPage(track: Track, { scale, area, view }: PlanSheet): HTMLElement {
   svg.style.height = `${area.h}mm`;
   const { track: pieces, borders } = pieceList(track.pieces);
   const keys = new Map([...pieces, ...borders].map((e) => [e.kind, e.key]));
-  const raised = heightsOf(track).joints.filter((j) => Math.round(j.height) > 0);
+  const raised = checksOf(track).heights.joints.filter((j) => Math.round(j.height) > 0);
   svg.append(
     ...renderRoom(track.room, "plan-room-shape"),
     ...renderTrack(track),

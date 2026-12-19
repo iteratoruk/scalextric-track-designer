@@ -234,8 +234,10 @@ where real track is held up; the slope of each piece follows from its ends
   comes down to the floor at the joint furthest from it.
 
 These heights are worked out afresh each time, never saved. Where track branches, as at
-a crossroads, "evenly" means that each joint is at the average of its neighbours,
-weighted towards the nearest.
+a crossroads, "evenly" means that no piece is steeper than it has to be. Of all the ways
+from one known height to another, the steepest is sloped evenly first; its joints are
+then known, and the next steepest is taken, and so on. Averaging each joint's neighbours
+instead would put too much of the climb before a branch, and call a sound ramp too steep.
 
 A sound ramp climbs 70 mm in 875 mm of track (8%), which is how the official Track
 Designer's own layouts reach a C8295. On such a slope a 350 mm straight covers about
@@ -246,7 +248,7 @@ The space between them should be at least the 62 mm under a C8295, the one gap c
 known to fit through. Anything less is ringed, as too low or as an overlap. Overlaps of
 less than about 10 mm are let go, since real joints flex. Like fit, all this only
 advises. Track is drawn lowest first, with a shadow beside any that passes over other
-track.
+track. Each arm of a crossroads slopes from its end to the height where the roads meet.
 
 Heights are set with their own tool (H), which shows every joint: solid if held, dark
 if a bridge fixes it, hollow if it finds its own level. The printed plan gives the
@@ -286,7 +288,9 @@ finds the least total flex (sum of squares, each joint's flex measured in units
 of its slack) that closes every loop exactly. The joint is accepted only if no
 joint then flexes beyond `JOINT_SLACK`; otherwise the layout is left exactly as
 it was. The settled layout is rigidly re-aligned onto where it already sat, and
-hosted borders keep their exact placement on their host.
+hosted borders keep their exact placement on their host. Each joint's effect on a loop
+is worked out directly rather than by trying it, so a loop of 300 pieces closes in a few
+milliseconds.
 
 Least squares, rather than minimising the worst joint, mirrors how strained
 plastic actually settles: a slightly strained joint behaves like a stiff spring,
@@ -318,6 +322,13 @@ C8210) are reported separately. The canvas rings each gap in a dashed warning
 colour labelled with its size ("touching" when the ends meet but aren't joined,
 and the angle from 0.5°), and the status bar
 counts open loops.
+
+### One set of checks
+
+The canvas, the status bar and the printed plan all need a layout's heights, crossings,
+misfits and open loops. They get them from `checksOf` (`src/layout/checks.ts`), which
+works each out once for as long as the layout stays the same. Track is edited in place,
+so it compares what the layout contains, not the object.
 
 ### Reporting track that doesn't fit
 
@@ -388,6 +399,9 @@ are drawn outside the floor too, so they take up none of it.
   detached piece still sits against its old neighbours and would be turned
   straight back; the next drag snaps it. A border on a host doesn't turn.
 - **Ctrl/Cmd+Z** → undo; **Ctrl/Cmd+Shift+Z** or **Ctrl+Y** → redo.
+- **Keys during a drag**: R turns and B banks what is in hand. A turn also moves where
+  the drag counts as having started, or the next move would put each piece back in its
+  old place, but turned. All other keys wait until the track is down.
 - **Escape** → deselect.
 - **Wheel** → zoom.
 - **Drag empty canvas** → pan, leaving the selection alone; a plain click there
@@ -454,10 +468,24 @@ renaming aren't gestures, so undo doesn't reverse them.
 **Unsaved changes** means the track differs from what was last saved, opened or
 started, so undoing back to that point clears it. New, Open and Import ask first, and the browser asks before the page closes.
 
+**Two tabs** can have the same layout open. The library remembers when each layout
+opened or saved here was last saved, and Save asks before replacing a newer one.
+
+**Damaged storage** is never written over. If the saved layouts can't be read, the next
+save first copies what was there to `scalextric:tracks:damaged-<time>`.
+
+**Unsaved work** is copied to `scalextric:unsaved:<tab>` after every gesture
+(`src/state/recovery.ts`), and dropped once there is nothing to lose. When the app opens
+it takes over the latest copy left by a tab that is no longer open, and shows it as
+having unsaved changes. Each tab has its own copy and holds a Web Lock while it is open,
+which the browser lets go however the tab closes; that is how the copies of open tabs
+are told from those left behind.
+
 **Reading a layout**, from a file or from storage, goes through `readTrack`
 (`src/state/track-file.ts`), which upgrades old versions and checks that the
 layout holds together: known pieces, the right number of ends, joins recorded by
-both pieces. The rest of the app relies on that, so nothing should put a layout in
+both pieces. Two faults are mended rather than refused: joined ends more than 25 mm
+apart are freed, and a border is unclipped from track it doesn't fit. Nothing moves. The rest of the app relies on that, so nothing should put a layout in
 the store without it. Anything wrong is a `LayoutError`, worded for the person
 opening it, and the layout on the canvas is left alone.
 

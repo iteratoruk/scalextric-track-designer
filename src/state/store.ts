@@ -63,6 +63,13 @@ export function createStore() {
     emit();
   }
 
+  /** Carry on with a layout whose changes were never saved. */
+  function recoverTrack(track: Track, savedAs: string | null) {
+    setTrack(track, savedAs);
+    doc.clean = null;
+    emit();
+  }
+
   function clearTrack() {
     setTrack(blankTrack());
   }
@@ -244,6 +251,8 @@ export function createStore() {
     return step(future, past);
   }
 
+  /** Whether a gesture is under way, such as a drag. */
+  const gestureOpen = () => openGestures > 0;
   const canUndo = () => openGestures === 0 && past.length > 0;
   const canRedo = () => openGestures === 0 && future.length > 0;
 
@@ -269,10 +278,12 @@ export function createStore() {
 
   /** The layout has been saved under this name, over any that had it before. */
   function markSaved(name: string) {
-    for (const other of docsSavedAs(name)) if (other !== doc) forget(other);
+    const taken = doc.savedAs !== name; // over a different layout
     state.track.name = name;
+    for (const other of docsSavedAs(name)) if (taken && other !== doc) forget(other);
     doc.savedAs = name;
-    doc.clean = JSON.stringify(state.track);
+    // Undo can go back to when this same layout was opened before.
+    for (const same of docsSavedAs(name)) same.clean = JSON.stringify(state.track);
     emit();
   }
 
@@ -303,6 +314,7 @@ export function createStore() {
     getState,
     subscribe,
     setTrack,
+    recoverTrack,
     clearTrack,
     changeRoom,
     addPiece,
@@ -318,6 +330,7 @@ export function createStore() {
     beginGesture,
     commitGesture,
     gesture,
+    gestureOpen,
     undo,
     redo,
     canUndo,
@@ -335,6 +348,7 @@ export const {
   getState,
   subscribe,
   setTrack,
+  recoverTrack,
   clearTrack,
   changeRoom,
   addPiece,
@@ -350,6 +364,7 @@ export const {
   beginGesture,
   commitGesture,
   gesture,
+  gestureOpen,
   undo,
   redo,
   canUndo,

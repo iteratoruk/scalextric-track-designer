@@ -21,8 +21,9 @@ import {
 } from "../state/store";
 import { renderRoom } from "./room";
 import { canBank } from "../layout/banking";
-import { CAR_CLEARANCE, crossings, type Crossing } from "../layout/crossings";
-import { heightsOf, type Joint } from "../layout/heights";
+import { checksOf } from "../layout/checks";
+import { CAR_CLEARANCE, type Crossing } from "../layout/crossings";
+import type { Joint } from "../layout/heights";
 import { askHeight } from "../ui/dialog";
 import { keyPoint } from "../ui/plan";
 import { renderTrack } from "./layers";
@@ -38,7 +39,7 @@ import {
   type ChainSnap,
   type BorderSnap,
 } from "./snap";
-import { isDrag } from "./drag";
+import { isDrag, turnedInHand } from "./drag";
 import { historyShortcut } from "./keys";
 import { onScreen } from "./overlay";
 import { renderDimensions } from "./dimensions";
@@ -46,10 +47,10 @@ import { mountRulers, type Rulers } from "./ruler";
 import { panned } from "./view";
 import { getDef } from "../catalogue";
 import { fitView, worldBounds, type Rect } from "../layout/bounds";
-import { misfits, type Misfit } from "../layout/fit";
+import type { Misfit } from "../layout/fit";
 import { rectBetween, roomBounds, snapCorner } from "../layout/room";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
-import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
+import { closeLoops, describeGap, type OpenLoop } from "../layout/closure";
 import { canJoin, freeEnds, openEnds } from "../layout/ends";
 import type { Placed, RoomRect, Vec } from "../types";
 
@@ -182,7 +183,7 @@ function dropNewPiece(defId: string, at: Vec) {
     addPiece(piece);
     trySnap([piece.uid]);
     tryCloseLoops([piece.uid]);
-    select(piece.uid);
+    if (!tool) select(piece.uid); // its handles would be in a tool's way
   });
 }
 
@@ -255,8 +256,9 @@ function setHovered(uid: string | null) {
  *  millimetres, so redraw it whenever the zoom changes too. */
 function renderOverlay() {
   const { track, selectedUid } = getState();
-  overlayLayer.replaceChildren(...misfits(track).flatMap(renderMisfit), ...renderDimensions(track.room, pxPerMm()));
-  const heights = heightsOf(track);
+  const checks = checksOf(track);
+  overlayLayer.replaceChildren(...checks.misfits.flatMap(renderMisfit), ...renderDimensions(track.room, pxPerMm()));
+  const { heights } = checks;
   if (tool !== "heights") for (const piece of track.pieces) {
     for (const idx of openEnds(piece)) {
       const c = worldConnector(piece, idx);
@@ -264,12 +266,12 @@ function renderOverlay() {
     }
   }
   overlayLayer.append(...renderDropPreview(), ...renderDrawing());
-  for (const loop of openLoops(track)) {
+  for (const loop of checks.openLoops) {
     overlayLayer.appendChild(renderOpenLoop(loop));
   }
   if (!dragState?.moved) {
     // Not while dragging: what is in hand passes over everything on its way.
-    overlayLayer.append(...crossings(track, heights).filter((c) => c.clear < CAR_CLEARANCE - 0.5).map(renderLowCrossing));
+    overlayLayer.append(...checks.crossings.filter((c) => c.clear < CAR_CLEARANCE - 0.5).map(renderLowCrossing));
     overlayLayer.append(...heights.steep.map((s) => renderSteep(track.pieces.find((p) => p.uid === s.uid)!, s.gradient)));
   }
   if (tool === "heights") overlayLayer.append(...heights.joints.map(renderJoint)); // over any warning
@@ -707,6 +709,9 @@ function attachEvents() {
     }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return; // the browser's: Ctrl+R reloads
 
+    // Track in hand can be turned or banked, but the rest must wait until it is down.
+    if (dragState && !/^[rb]$/i.test(ev.key)) return;
+
     if (ev.key === "f" || ev.key === "F") {
       ev.preventDefault();
       zoomToFit();
@@ -861,7 +866,9 @@ function rotateSelected(direction: 1 | -1) {
   turned.pieces.forEach((after, n) => {
     if (after !== track.pieces[n]) updates.set(after.uid, { pos: after.pos, rotation: after.rotation });
   });
-  if (updates.size > 0) gesture(() => applyUpdates(updates));
+  if (updates.size === 0) return;
+  if (dragState) dragState.startPositions = turnedInHand(dragState.startPositions, track.pieces, turned.pieces);
+  gesture(() => applyUpdates(updates));
 }
 
 function renderRotationHandles(piece: Placed): SVGGElement[] {

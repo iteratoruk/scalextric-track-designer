@@ -1,7 +1,7 @@
 import { getDef } from "../catalogue";
 import { canBank } from "../layout/banking";
-import { CAR_CLEARANCE, crossings } from "../layout/crossings";
-import { heightsOf } from "../layout/heights";
+import { checksOf } from "../layout/checks";
+import { CAR_CLEARANCE } from "../layout/crossings";
 import { FINE_ROOM_GRID_MM, ROOM_GRID_MM } from "../layout/room";
 import { describePiece } from "../palette/pieces";
 import type { Placed, RoomRect, Track } from "../types";
@@ -30,8 +30,8 @@ export function hintFor({ tool, selected }: { tool: RoomRect["op"] | "heights" |
 
 /** What is wrong with the heights, if anything, for the status bar. */
 export function heightWarnings(track: Track): string {
-  const heights = heightsOf(track);
-  const low = crossings(track, heights).filter((c) => c.clear < CAR_CLEARANCE - 0.5);
+  const { heights, crossings } = checksOf(track);
+  const low = crossings.filter((c) => c.clear < CAR_CLEARANCE - 0.5);
   const overlaps = low.filter((c) => c.clear <= 0).length;
   const tight = low.length - overlaps;
   const steep = heights.steep.length;

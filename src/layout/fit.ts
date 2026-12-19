@@ -2,7 +2,7 @@ import { rotate } from "../canvas/snap";
 import { getDef } from "../catalogue";
 import { area, cut } from "../catalogue/shape";
 import type { Placed, Track, Vec } from "../types";
-import type { Rect } from "./bounds";
+import { worldBounds, type Rect } from "./bounds";
 import { outsideRoom, roomBounds, type Region } from "./room";
 
 /** A piece that doesn't fit in the room, and the parts of it that are outside. */
@@ -17,6 +17,9 @@ const SLACK_MM = 3;
 export function misfits(track: Track): Misfit[] {
   const regions = outsideRoom(track.room);
   return track.pieces.flatMap((piece) => {
+    const { x, y, w, h } = worldBounds(piece);
+    const near = regions.some((r) => x + w > r.left && x < r.right && y + h > r.top && y < r.bottom);
+    if (!near) return []; // most pieces, and quick to tell
     const outline = worldOutline(piece);
     if (within(outline, regions, SLACK_MM).length === 0) return [];
     return [{ uid: piece.uid, outline, outside: within(outline, regions, 0) }];

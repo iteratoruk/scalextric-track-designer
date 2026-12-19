@@ -207,3 +207,39 @@ describe("saved layouts", () => {
 });
 
 test("a sound ramp climbs 8%", () => expect(RAMP_GRADIENT).toBeCloseTo(0.08));
+
+describe("where track branches", () => {
+  test("a ramp into a crossroads is as sound as one along plain track", () => {
+    // 700 mm down to the crossroads, and at least 467 more beyond it.
+    let track = layout(at("x", "c8210-straight-crossover", { x: 2000, y: 1500 }));
+    for (const idx of [0, 1, 2, 3]) track = extend(track, "x", idx, [`${idx}a`, S350], [`${idx}b`, S350]);
+    const top = track.pieces.find((p) => p.uid === "0b")!;
+    track = hold(track, "0b", top.mates.indexOf(null), 70);
+    expect(heightsOf(track).steep).toEqual([]);
+    expect(Math.max(...ends(track, "0b"))).toBe(70);
+  });
+
+  test("no piece is steeper than the steepest way down makes it", () => {
+    let track = extend(layout(at("x", "c8210-straight-crossover", { x: 1000, y: 1000 })), "x", 0, ["a", S350]);
+    track = extend(extend(track, "x", 1, ["b", S350], ["c", S350]), "x", 2, ["d", S350], ["e", S350], ["f", S350]);
+    track = hold(track, "a", track.pieces.find((p) => p.uid === "a")!.mates[0] ? 1 : 0, 60);
+    const lengths = { a: 350, west: 117, south: 292 }; // to the nearest loose end, at the far side of the crossing
+    const steepest = 60 / (lengths.a + lengths.west + lengths.south);
+    for (const { gradient } of heightsOf(track).steep) expect(gradient).toBeLessThanOrEqual(steepest + 1e-9);
+    const all = heightsOf(track).joints.map((j) => j.height);
+    expect(Math.min(...all)).toBe(0);
+    expect(Math.max(...all)).toBe(60);
+  });
+
+  test("the space over the middle of a tilted crossroads is measured from there", () => {
+    const x = [0, 1, 2, 3].reduce(
+      (t, idx) => hold(t, "x", idx, idx < 2 ? 70 : 0),
+      layout(at("x", "c8210-straight-crossover", { x: 1000, y: 1000 })),
+    );
+    const middle = heightsOf(x).middleOf(x.pieces[0]!)!;
+    expect(middle).toBeCloseTo(35);
+    const over = at("o", "c8236-short-straight", { x: 961, y: 1000 }, 0);
+    const track = layout(x.pieces[0]!, { ...over, heldAt: [110, 110] });
+    expect(crossings(track)[0]!.clear).toBeGreaterThan(110 - 70 * 0.75 - 7.6);
+  });
+});

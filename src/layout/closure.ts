@@ -255,32 +255,75 @@ function settleWithJoint(track: Track, a: End, b: End): Track | null {
     }
     return poses;
   };
+  const misfitOf = (u: number[], poses: Map<string, Pose>, k: number) => {
+    const want = compose(compose(endPose(poses, js[k]!.a), flexPose(u, k)), TURN);
+    const got = endPose(poses, js[k]!.b);
+    return { want, got, e: compose(invert(want), got) };
+  };
   const residual = (u: number[]) => {
     const poses = place(u);
-    const r: number[] = [];
-    for (const k of closing) {
-      const j = js[k]!;
-      const want = compose(compose(endPose(poses, j.a), flexPose(u, k)), TURN);
-      const got = endPose(poses, j.b);
-      const e = compose(invert(want), got);
-      r.push(e.x, e.y, wrapDeg(e.t));
-    }
-    return r;
+    return closing.flatMap((k) => {
+      const { e } = misfitOf(u, poses, k);
+      return [e.x, e.y, wrapDeg(e.t)];
+    });
   };
 
+  // Which joints of the tree lead to each piece: flexing one moves all beyond it.
+  const reachedBy = new Map(order.map((o) => [o.to.uid, o]));
+  const leadingTo = (uid: string) => {
+    const path = new Set<(typeof order)[number]>();
+    for (let o = reachedBy.get(uid); o; o = reachedBy.get(o.from.uid)) path.add(o);
+    return path;
+  };
+  const loops = closing.map((k) => {
+    const [toA, toB] = [leadingTo(js[k]!.a.uid), leadingTo(js[k]!.b.uid)];
+    // A joint that leads to both sides moves them together, so changes nothing.
+    return {
+      k,
+      a: [...toA].filter((o) => !toB.has(o)),
+      b: [...toB].filter((o) => !toA.has(o)),
+    };
+  });
+
   // The least total flex (sum of squares, in units of slack) that closes every
-  // loop exactly: Gauss–Newton with a finite-difference Jacobian.
+  // loop exactly, by Gauss–Newton.
   const n = 3 * js.length;
   let u = new Array<number>(n).fill(0);
   for (let iter = 0; iter < 8; iter++) {
-    const r = residual(u);
-    const h = 1e-6;
-    const J = r.map(() => new Array<number>(n).fill(0));
-    for (let c = 0; c < n; c++) {
-      const up = u.slice();
-      up[c]! += h;
-      const r2 = residual(up);
-      for (let row = 0; row < r.length; row++) J[row]![c] = (r2[row]! - r[row]!) / h;
+    const poses = place(u);
+    const r: number[] = [];
+    const J: number[][] = [];
+    for (const { k, a: beforeA, b: beforeB } of loops) {
+      const { want, got, e } = misfitOf(u, poses, k);
+      r.push(e.x, e.y, wrapDeg(e.t));
+      const rows = [0, 1, 2].map(() => new Array<number>(n).fill(0));
+      const [c, s] = [Math.cos(want.t * RAD), Math.sin(want.t * RAD)];
+      /** Flexing joint `m` slides one side along the axes of `frame`, and turns it
+       *  about `pivot`. Record what that does to the misfit, as seen from `want`. */
+      const flexing = (m: number, sign: number, frame: Pose, pivot: Pose) => {
+        const [fc, fs] = [Math.cos(frame.t * RAD), Math.sin(frame.t * RAD)];
+        const turn = unit(2) * RAD;
+        const moves = [
+          { x: fc * unit(0), y: fs * unit(0), t: 0 },
+          { x: -fs * unit(1), y: fc * unit(1), t: 0 },
+          { x: -(got.y - pivot.y) * turn, y: (got.x - pivot.x) * turn, t: unit(2) },
+        ];
+        moves.forEach(({ x, y, t }, axis) => {
+          rows[0]![3 * m + axis]! += sign * (c * x + s * y);
+          rows[1]![3 * m + axis]! += sign * (-s * x + c * y);
+          rows[2]![3 * m + axis]! += sign * t;
+        });
+      };
+      const along = ({ joint, from, to }: (typeof order)[number], sign: number) => {
+        const near = endPose(poses, from);
+        const far = endPose(poses, to);
+        if (from === js[joint]!.a) flexing(joint, sign, near, far);
+        else flexing(joint, -sign, far, near); // walked backwards, so it flexes the other way
+      };
+      beforeB.forEach((o) => along(o, 1));
+      beforeA.forEach((o) => along(o, -1));
+      flexing(k, -1, endPose(poses, js[k]!.a), want);
+      J.push(...rows);
     }
     // Next flex = the smallest that satisfies the linearised loop constraints
     // J·next = J·u − r, so the iteration converges on the least total flex,
@@ -290,7 +333,10 @@ function settleWithJoint(track: Track, a: End, b: End): Track | null {
       r.map((v, i) => dot(J[i]!, u) - v),
     );
     if (!y) return null;
-    u = u.map((_, c) => J.reduce((s, row, i) => s + row[c]! * y[i]!, 0));
+    const next = u.map((_, c) => J.reduce((sum, row, i) => sum + row[c]! * y[i]!, 0));
+    const change = Math.max(0, ...next.map((v, c) => Math.abs(v - u[c]!)));
+    u = next;
+    if (change < 1e-10) break;
   }
   if (Math.max(0, ...residual(u).map(Math.abs)) > 1e-6) return null;
   for (let k = 0; k < js.length; k++) {

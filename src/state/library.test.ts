@@ -83,3 +83,49 @@ describe("saved layouts", () => {
     expect(second!.track).toEqual(layout("good"));
   });
 });
+
+describe("saved layouts that can't be read", () => {
+  test.each(['{"attic": {"versi', "[1, 2]", "null"])("such as %s are kept when another is saved", (damaged) => {
+    stored.set(KEY, damaged);
+    expect(library.isDamaged()).toBe(true);
+    expect(names()).toEqual([]);
+    library.save(layout("new"));
+    expect(names()).toEqual(["new"]);
+    expect(library.isDamaged()).toBe(false);
+    expect([...stored].filter(([k]) => k !== KEY).map(([, v]) => v)).toEqual([damaged]);
+  });
+
+  test("one that isn't a layout is listed with the problem, and the rest are fine", () => {
+    library.save(layout("attic"));
+    stored.set(KEY, JSON.stringify({ ...JSON.parse(stored.get(KEY)!), bad: null }));
+    expect(library.isDamaged()).toBe(false);
+    expect(library.list().map((l) => [l.name, l.track !== null])).toEqual([["attic", true], ["bad", false]]);
+  });
+});
+
+describe("a layout open in two tabs", () => {
+  const otherTab = () =>
+    createLibrary(() => ({ getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => void stored.set(k, v) }));
+
+  test("is noticed when the other has saved it since", () => {
+    library.save(layout("attic"), 1000);
+    const other = otherTab();
+    other.opened("attic", 1000);
+    expect(library.changedElsewhere("attic")).toBe(false);
+    other.save(layout("attic", 5000), 2000);
+    expect(library.changedElsewhere("attic")).toBe(true);
+    expect(other.changedElsewhere("attic")).toBe(false);
+    library.opened("attic", 2000);
+    expect(library.changedElsewhere("attic")).toBe(false);
+  });
+
+  test("other layouts, deleted ones and renamed ones don't count", () => {
+    library.save(layout("attic"), 1000);
+    otherTab().save(layout("loft"), 2000);
+    library.rename("attic", "garage");
+    expect(library.changedElsewhere("garage")).toBe(false);
+    expect(library.changedElsewhere("loft")).toBe(false);
+    otherTab().remove("garage");
+    expect(library.changedElsewhere("garage")).toBe(false);
+  });
+});

@@ -3,14 +3,18 @@ import { library, type SavedLayout } from "../state/library";
 import {
   clearTrack,
   gesture,
+  gestureOpen,
   getState,
   hasUnsavedChanges,
   markSaved,
+  recoverTrack,
   savedAs,
   savedLayoutGone,
   savedLayoutRenamed,
   setTrack,
+  subscribe,
 } from "../state/store";
+import { createRecovery } from "../state/recovery";
 import { trackFromJson } from "../state/track-file";
 import type { Track } from "../types";
 import { makeButton } from "./button";
@@ -48,6 +52,13 @@ export async function saveAs(): Promise<boolean> {
 }
 
 async function store(name: string): Promise<boolean> {
+  if (name === savedAs() && library.changedElsewhere(name)) {
+    const replace = await ask("Replace the newer one?", `"${name}" has been saved again since you opened it here, perhaps in another tab. Saving now will replace that. To keep both, cancel and use Save as.`, [
+      { label: "Replace", value: true, kind: "danger" },
+      { label: "Cancel", value: false },
+    ]);
+    if (!replace) return false;
+  }
   try {
     library.save({ ...getState().track, name });
   } catch {
@@ -154,7 +165,9 @@ export function openLayouts() {
     if (layouts.length === 0) {
       const none = document.createElement("li");
       none.className = "none";
-      none.textContent = "Nothing saved in this browser yet. Save a layout to see it here, or import a file.";
+      none.textContent = library.isDamaged()
+        ? "The layouts saved in this browser are damaged and can't be read. If you save another, a copy of them is kept in the browser's storage."
+        : "Nothing saved in this browser yet. Save a layout to see it here, or import a file.";
       list.append(none);
     }
   };
@@ -172,7 +185,9 @@ export function openLayouts() {
       : [savedAt === null ? "Saved some time ago" : `Saved ${when.format(savedAt)}`, ...(name === savedAs() ? ["open now"] : [])].join(", ");
 
     const choose = makeButton("", async () => {
-      if (track && (await open(track, name))) close();
+      if (!track || !(await open(track, name))) return;
+      library.opened(name, savedAt);
+      close();
     });
     choose.className = "choose";
     choose.disabled = !track;
@@ -242,4 +257,39 @@ export function warnBeforeLeaving() {
   window.addEventListener("beforeunload", (ev) => {
     if (hasUnsavedChanges()) ev.preventDefault();
   });
+}
+
+/** Keep a copy of unsaved work as it is done, and carry on with any that a closed
+ *  tab left behind, as after a crash. */
+export async function recoverUnsavedWork() {
+  const id = crypto.randomUUID();
+  const recovery = createRecovery(() => localStorage, id);
+  const lockOf = "scalextric:tab:";
+  // A tab holds a lock for as long as it is open, however it comes to close.
+  void navigator.locks?.request(lockOf + id, () => new Promise(() => {}));
+  const { held = [] } = (await navigator.locks?.query()) ?? {};
+  const openTabs = new Set(held.flatMap(({ name }) => (name?.startsWith(lockOf) ? [name.slice(lockOf.length)] : [])));
+
+  const work = hasUnsavedChanges() ? null : recovery.takeOver(openTabs);
+  if (work) {
+    const { track, savedAs: name, savedAt } = work;
+    const stillSaved = name !== null && library.has(name);
+    if (stillSaved) library.opened(name, savedAt);
+    recoverTrack(track, stillSaved ? name : null);
+    zoomToFit();
+  }
+
+  let kept = "";
+  const keep = () => {
+    if (gestureOpen()) return;
+    const { track } = getState();
+    const name = savedAs();
+    const unsaved = hasUnsavedChanges();
+    const now = unsaved ? JSON.stringify([track, name]) : "";
+    if (now === kept) return; // only something like the selection changed
+    kept = now;
+    recovery.keep(unsaved ? { track, savedAs: name, savedAt: name === null ? null : library.lastSeen(name) } : null);
+  };
+  keep();
+  subscribe(keep);
 }
