@@ -142,6 +142,8 @@ body.pan-ready.pan-active, body.pan-ready.pan-active * { cursor: grabbing !impor
 .piece .kerb-rumble-red { fill: #cf3a2c; stroke: none; }
 .piece .kerb-rumble-white { fill: #f2ede0; stroke: none; }
 .piece .kerb-guide { stroke: #6b5a2e; stroke-width: 1; fill: none; opacity: 0.5; vector-effect: non-scaling-stroke; }
+.piece.together .body { fill: #41506a; stroke: #7e91b3; }
+.piece.together .kerb-apron { fill: #e3cd94; }
 .piece.selected .body, .piece.selected .kerb-apron, .piece.selected .kerb-barrier { stroke: var(--select); stroke-width: 3; vector-effect: non-scaling-stroke; }
 
 .free-connector { fill: rgba(255, 255, 255, 0.9); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }

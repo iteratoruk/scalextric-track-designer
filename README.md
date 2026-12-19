@@ -83,7 +83,8 @@ puts it on the far side). So a half-straight border clips to either side of a
 - Automatic end-to-end snapping between free connectors, reaching 16 px on
   screen at any zoom (at most 60 mm); catch rings show which end a
   dragged piece will join, and a ghost shows the slot a border will take
-- Connected pieces drag as a rigid chain; the chain re-snaps on drop
+- Connected pieces drag as a rigid chain; the chain re-snaps on drop. Hovering
+  over a piece tints everything that would move with it
 - Closing a circuit shares any small misfit across its joints (up to 0.5 mm /
   0.5° each), so a layout that slots together for real closes on screen,
   whichever joint is closed last; a misfit too large for the joints stays open,

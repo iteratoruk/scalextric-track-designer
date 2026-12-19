@@ -225,6 +225,11 @@ counts open loops.
 - **Click** a piece → select (highlight via stroke).
 - **Double-click** a piece → detach: clears its `mates` and marks it free to
   drag without re-snapping until released.
+- **Hover** over or press on a piece → tints everything a drag would move: the
+  whole chain it is joined into, with its borders. A border moves alone, so only
+  it is tinted. The tint is separate from the orange selection outline, which
+  marks the one piece Delete acts on. Hovering over a rotation handle shows what
+  it will turn.
 - **Drag** a piece → moves it; snapping runs on drop. A press becomes a drag only
   after 4 px of travel on screen; until then nothing moves and a hosted border
   stays clipped on, so a slightly unsteady click is still just a click.

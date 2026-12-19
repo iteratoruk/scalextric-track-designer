@@ -56,6 +56,8 @@ type DragState = {
 
 let dragState: DragState | null = null;
 let pressDragged = false; // whether the latest press turned into a drag
+// The piece under the pointer, or being held: what a drag would act on.
+let hoveredUid: string | null = null;
 // The piece being dragged in from the palette, and where it is over the canvas.
 let paletteDrag: { defId: string; at: Vec | null } | null = null;
 let panState: { startScreen: Vec; startView: { x: number; y: number } } | null = null;
@@ -123,7 +125,23 @@ function render() {
     pieceLayer.appendChild(renderPiece(piece, piece.uid === selectedUid));
   }
 
+  highlightTogether();
   renderOverlay();
+}
+
+/** Tint every piece that would move with the one under the pointer. Only toggles
+ *  a class, so hovering doesn't redraw the canvas. */
+function highlightTogether() {
+  const together = new Set(hoveredUid ? connectedComponent(hoveredUid) : []);
+  for (const el of pieceLayer.children) {
+    el.classList.toggle("together", together.has(el.getAttribute("data-uid")!));
+  }
+}
+
+function setHovered(uid: string | null) {
+  if (uid === hoveredUid) return;
+  hoveredUid = uid;
+  highlightTogether();
 }
 
 /** Everything drawn over the track. Its controls are sized on screen, not in
@@ -278,6 +296,20 @@ function pointerToWorld(ev: { clientX: number; clientY: number }): Vec {
 }
 
 function attachEvents() {
+  svg.addEventListener("pointerover", (ev) => {
+    if (dragState || panState) return; // a held piece stays highlighted
+    const target = ev.target as Element;
+    // A rotation handle turns the same pieces a drag of the selection moves.
+    setHovered(
+      target.closest(".rotation-handle")
+        ? getState().selectedUid
+        : target.closest(".piece")?.getAttribute("data-uid") ?? null,
+    );
+  });
+  svg.addEventListener("pointerleave", () => {
+    if (!dragState) setHovered(null);
+  });
+
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0) return;
     finishDrag(); // a second pointer takes over: drop what the first was holding
@@ -294,6 +326,7 @@ function attachEvents() {
     const target = (ev.target as Element).closest(".piece") as SVGGElement | null;
     if (target) {
       const uid = target.getAttribute("data-uid")!;
+      hoveredUid = uid; // a touch presses without hovering first
       select(uid);
       const componentUids = connectedComponent(uid);
       const startPositions = new Map<string, Vec>();
