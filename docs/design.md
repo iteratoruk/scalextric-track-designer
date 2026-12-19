@@ -129,6 +129,41 @@ length-sized slots along it on either track edge — the far edge via a 180° fl
 Hosts (straights) expose their length through `bbox.w`, so no extra metadata is
 needed; the `host` ride-along is shared with the curve borders.
 
+### Closing loops within joint tolerance
+
+Pieces are rigid ideals, but real joints flex a little, so a circuit that slots
+together on the floor can miss by several millimetres in ideal geometry
+(circuit-01, built physically, misses by about 13 mm around a 25-joint loop).
+Where that gap shows up is only an artefact of which joint was closed last, so
+closure must not depend on placement order.
+
+`closeLoops` in `src/layout/closure.ts` handles it. After a drop has snapped, it
+looks for pairs of free ends on the dropped pieces that would close a loop in
+the same connected layout and lie within `SNAP_DISTANCE`, closest first. For
+each, it re-derives every placement in that layout from the ideal geometry and
+finds the least total flex (sum of squares, each joint's flex measured in units
+of its slack) that closes every loop exactly. The joint is accepted only if no
+joint then flexes beyond `JOINT_SLACK`; otherwise the layout is left exactly as
+it was. The settled layout is rigidly re-aligned onto where it already sat, and
+hosted borders keep their exact placement on their host.
+
+Least squares, rather than minimising the worst joint, mirrors how strained
+plastic actually settles: a slightly strained joint behaves like a stiff spring,
+and the layout comes to rest at the least stored strain. The per-joint check
+then makes sure the designer never claims a closure that would force real track.
+The cost is that a loop right at the limit may be refused even though some other
+distribution of flex would just fit; at that point real track would feel forced
+too.
+
+`JOINT_SLACK` starts at **0.5 mm and 0.5° per joint**, from a spike against
+circuit-01 (#42): its four loops close with the worst joint at 0.06 mm and
+0.38°, 75 % of budget, identically whichever joint is closed last. The
+correction comes out almost entirely as rotation, since a fraction of a degree
+at one joint swings everything downstream. Tighter loops forgive less: a 9 mm
+misfit settles at 55 % of budget around eight R2 curves and 98 % around eight R1
+curves, and is refused across four R1 hairpins. The values (and the equal
+weighting of millimetres against degrees) are working assumptions to refine.
+
 ## Interaction
 
 - **Drag from palette** → drop on canvas creates a new piece at cursor; runs
@@ -178,6 +213,8 @@ src/
     room.ts           # room boundary
     piece.ts          # render placed piece, selection highlight
     snap.ts           # snapping math
+  layout/
+    closure.ts        # closing loops within joint tolerance
   palette/
     palette.ts        # sidebar + drag source
   ui/

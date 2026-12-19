@@ -80,13 +80,16 @@ puts it on the far side). So a half-straight border clips to either side of a
 - Drag and drop pieces from the palette onto the canvas
 - Automatic end-to-end snapping between free connectors
 - Connected pieces drag as a rigid chain; the chain re-snaps on drop
+- Closing a circuit shares any small misfit across its joints (up to 0.5 mm /
+  0.5° each), so a layout that slots together for real closes on screen,
+  whichever joint is closed last; a misfit too large for the joints stays open
 - Click to select; visible ↺ / ↻ rotation handles on the selected piece
   (R / Shift+R also rotate)
 - Double-click to detach a piece from its neighbours
 - Delete / Backspace to remove the selected piece
 - Open-ring indicators on every unmated connector to help spot phantom gaps
 - New / Save / Load to browser `localStorage` (keyed by track name)
-- Export the current layout as PNG (white background, 2 px / mm)
+- Export the current layout as PNG (white background, 2 px / mm) or as JSON
 
 Not yet implemented: PDF export, rectilinear room polygon editor, additional
 pieces, undo / redo, GitHub Pages deploy workflow.
@@ -135,6 +138,7 @@ docs/
 src/
   catalogue/                      # piece definitions (straight, curve)
   canvas/                         # SVG canvas controller and snap math
+  layout/                         # loop closure within joint tolerance
   palette/                        # piece palette / drag source
   state/                          # in-memory store and persistence
   ui/                             # toolbar and PNG export

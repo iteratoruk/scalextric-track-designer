@@ -22,6 +22,7 @@ import {
   type BorderSnap,
 } from "./snap";
 import { getDef } from "../catalogue";
+import { closeLoops } from "../layout/closure";
 import type { Placed, Vec } from "../types";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -209,7 +210,10 @@ function attachEvents() {
       svg.releasePointerCapture(ev.pointerId);
       return;
     }
-    if (dragState && dragState.moved) tryChainSnap(dragState.uids);
+    if (dragState && dragState.moved) {
+      tryChainSnap(dragState.uids);
+      tryCloseLoops(dragState.uids);
+    }
     dragState = null;
     svg.releasePointerCapture(ev.pointerId);
   });
@@ -256,6 +260,7 @@ function attachEvents() {
     };
     addPiece(piece);
     tryChainSnap([piece.uid]);
+    tryCloseLoops([piece.uid]);
     select(piece.uid);
   });
 
@@ -328,6 +333,27 @@ function tryChainSnap(componentUids: string[]) {
       break;
     }
   }
+}
+
+/** After a drop has snapped, close any loop the dropped pieces now complete,
+ *  if it fits within joint tolerance. The layout settles as a whole, so every
+ *  piece that moved (and every new joint) is written back. */
+function tryCloseLoops(droppedUids: string[]) {
+  const { track } = getState();
+  const closed = closeLoops(track, droppedUids);
+  const updates = new Map<string, Partial<Placed>>();
+  closed.pieces.forEach((after, n) => {
+    const before = track.pieces[n]!;
+    if (
+      after.pos.x !== before.pos.x ||
+      after.pos.y !== before.pos.y ||
+      after.rotation !== before.rotation ||
+      after.mates.some((m, i) => m?.uid !== before.mates[i]?.uid || m?.connectorIdx !== before.mates[i]?.connectorIdx)
+    ) {
+      updates.set(after.uid, { pos: after.pos, rotation: after.rotation, mates: after.mates });
+    }
+  });
+  if (updates.size > 0) applyUpdates(updates);
 }
 
 function applyBorderSnap(snap: BorderSnap) {

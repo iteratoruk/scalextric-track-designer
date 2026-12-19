@@ -1,0 +1,1302 @@
+{
+  "version": 1,
+  "name": "circuit-01",
+  "room": {
+    "w": 4000,
+    "h": 3000
+  },
+  "pieces": [
+    {
+      "uid": "4gy5vjpe",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 968.5687746921019,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "nrj5zlgg",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "l3owctk3",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "l3owctk3",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1318.568774692102,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "4gy5vjpe",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "j2fitnpi",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "nrj5zlgg",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 618.5687746921019,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "p1ct41h9",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "4gy5vjpe",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "j2fitnpi",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1668.568774692102,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "l3owctk3",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "rqwn9r9s",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "rqwn9r9s",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2018.5687746921017,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "j2fitnpi",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "indpa1p4",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "indpa1p4",
+      "defId": "c8222-half-straight",
+      "pos": {
+        "x": 2368.5687746921017,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "rqwn9r9s",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "03jsekpx",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "03jsekpx",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2543.5687746921017,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "indpa1p4",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "ymwa2yvt",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "ymwa2yvt",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2621.5687746921017,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "03jsekpx",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "y5etbum5",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "y5etbum5",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2699.5687746921017,
+        "y": 2311.1367674655357
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "ymwa2yvt",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "y9odtxme",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "p1ct41h9",
+      "defId": "c8193-racing-curve",
+      "pos": {
+        "x": 618.5687746921019,
+        "y": 2311.1367674655357
+      },
+      "rotation": 180,
+      "mates": [
+        {
+          "uid": "nrj5zlgg",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "aymktkph",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "aymktkph",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 326.56877469210184,
+        "y": 2019.1367674655357
+      },
+      "rotation": 270,
+      "mates": [
+        {
+          "uid": "p1ct41h9",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "hd86koad",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "hd86koad",
+      "defId": "c8210-straight-crossover",
+      "pos": {
+        "x": 618.5687746921017,
+        "y": 1606.1864072525918
+      },
+      "rotation": 135,
+      "mates": [
+        {
+          "uid": "wm5nn5fg",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "aymktkph",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "8zgomhlz",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "a1azm4jm",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "a1azm4jm",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 412.0935945856298,
+        "y": 1399.71122714612
+      },
+      "rotation": 225,
+      "mates": [
+        {
+          "uid": "hd86koad",
+          "connectorIdx": 3
+        },
+        {
+          "uid": "d0cmyp02",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "d0cmyp02",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 326.5687746921016,
+        "y": 1193.236047039648
+      },
+      "rotation": 270,
+      "mates": [
+        {
+          "uid": "a1azm4jm",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "mf4tkrdd",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "mf4tkrdd",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 412.09359458562966,
+        "y": 986.7608669331761
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "d0cmyp02",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "p9l7zygi",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "p9l7zygi",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 618.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "mf4tkrdd",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "eouub7oz",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "eouub7oz",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 696.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "p9l7zygi",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "tfxocj5b",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "tfxocj5b",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 774.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "eouub7oz",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "sy8qhhgb",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "sy8qhhgb",
+      "defId": "c8222-half-straight",
+      "pos": {
+        "x": 852.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "tfxocj5b",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "2hx4lpiq",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "2hx4lpiq",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1027.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "sy8qhhgb",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "c7cjpm7o",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "c7cjpm7o",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1377.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "2hx4lpiq",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "2nirwlh9",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "2nirwlh9",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1727.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "c7cjpm7o",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "9khxe8gm",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "9khxe8gm",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2077.5687746921017,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "2nirwlh9",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "tvitr0py",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "tvitr0py",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2427.5687746921017,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "9khxe8gm",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "9tz2ekmo",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "wm5nn5fg",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 701.3002680909277,
+        "y": 1523.454913853766
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "hd86koad",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "2gs3c6sp",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "8zgomhlz",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 701.3002680909277,
+        "y": 1688.9179006514178
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "hd86koad",
+          "connectorIdx": 2
+        },
+        {
+          "uid": "4hh8snhu",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "4hh8snhu",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 756.4545970234784,
+        "y": 1744.0722295839687
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "8zgomhlz",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "trz4qhls",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "trz4qhls",
+      "defId": "c8246-sideswipe-narrowing",
+      "pos": {
+        "x": 811.6089259560291,
+        "y": 1799.2265585165192
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "4hh8snhu",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "zhb1fuke",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "zhb1fuke",
+      "defId": "c8201-r1-hairpin",
+      "pos": {
+        "x": 1251.4293438540617,
+        "y": 2046.7139319318107
+      },
+      "rotation": 135,
+      "mates": [
+        {
+          "uid": "5wva1uzf",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "trz4qhls",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "5wva1uzf",
+      "defId": "c8246-sideswipe-narrowing",
+      "pos": {
+        "x": 1498.9167172693533,
+        "y": 1799.2265585165192
+      },
+      "rotation": 135,
+      "mates": [
+        {
+          "uid": "08s2wgxi",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "zhb1fuke",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "08s2wgxi",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1498.9167172693533,
+        "y": 1799.2265585165192
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "5wva1uzf",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "denj8jnv",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "denj8jnv",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1554.071046201904,
+        "y": 1744.0722295839687
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "08s2wgxi",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "qkjlz44b",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "2gs3c6sp",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 948.7876415062193,
+        "y": 1275.9675404384739
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "wm5nn5fg",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "b5067uws",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "b5067uws",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 1155.2628216126911,
+        "y": 1190.4427205449456
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "2gs3c6sp",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "1r0eaxza",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "1r0eaxza",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1361.738001719163,
+        "y": 1275.9675404384739
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "b5067uws",
+          "connectorIdx": 1
+        },
+        null
+      ]
+    },
+    {
+      "uid": "y9odtxme",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2984.0439547985734,
+        "y": 2225.611947572008
+      },
+      "rotation": 135,
+      "mates": [
+        {
+          "uid": "w3sjqrlw",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "y5etbum5",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "w3sjqrlw",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 3069.568774692101,
+        "y": 2019.1367674655362
+      },
+      "rotation": 90,
+      "mates": [
+        {
+          "uid": "kxvzuio2",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "y9odtxme",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "kxvzuio2",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2984.043954798573,
+        "y": 1812.6615873590645
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "8wy16pvg",
+          "connectorIdx": 3
+        },
+        {
+          "uid": "w3sjqrlw",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "8wy16pvg",
+      "defId": "c8210-straight-crossover",
+      "pos": {
+        "x": 2777.568774692101,
+        "y": 1606.1864072525923
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "6kidzu8e",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "btxs5qvf",
+          "connectorIdx": 1
+        },
+        null,
+        {
+          "uid": "kxvzuio2",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "btxs5qvf",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 3069.5687746921008,
+        "y": 1193.2360470396488
+      },
+      "rotation": 90,
+      "mates": [
+        null,
+        {
+          "uid": "8wy16pvg",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "9tz2ekmo",
+      "defId": "c8193-racing-curve",
+      "pos": {
+        "x": 2777.5687746921017,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [
+        {
+          "uid": "tvitr0py",
+          "connectorIdx": 1
+        },
+        null
+      ]
+    },
+    {
+      "uid": "qkjlz44b",
+      "defId": "c8295-elevated-crossover",
+      "pos": {
+        "x": 1691.6033151426875,
+        "y": 1606.5399606431852
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "denj8jnv",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "varrskrw",
+          "connectorIdx": 0
+        },
+        null,
+        {
+          "uid": "icbwoyf2",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "icbwoyf2",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1773.9812551509203,
+        "y": 1688.9179006514178
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "qkjlz44b",
+          "connectorIdx": 3
+        },
+        {
+          "uid": "x1cmxpuf",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "x1cmxpuf",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2227.9438086726836,
+        "y": 2021.9300939602376
+      },
+      "rotation": 180,
+      "mates": [
+        {
+          "uid": "8r5ji5np",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "icbwoyf2",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "8r5ji5np",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2434.4189887791554,
+        "y": 1936.4052740667094
+      },
+      "rotation": 135,
+      "mates": [
+        null,
+        {
+          "uid": "x1cmxpuf",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "6kidzu8e",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2447.3499078779837,
+        "y": 1936.4052740667103
+      },
+      "rotation": 315,
+      "mates": [
+        null,
+        {
+          "uid": "8wy16pvg",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "varrskrw",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1773.9812551509203,
+        "y": 1524.1620206349521
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "qkjlz44b",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "iz043mqx",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "iz043mqx",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1829.135584083471,
+        "y": 1469.0076917024016
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "varrskrw",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "uvs9aw4b",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "uvs9aw4b",
+      "defId": "c8246-sideswipe-narrowing",
+      "pos": {
+        "x": 1884.2899130160217,
+        "y": 1413.8533627698507
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "iz043mqx",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "0awe8kni",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "0awe8kni",
+      "defId": "c8201-r1-hairpin",
+      "pos": {
+        "x": 2131.7772864313133,
+        "y": 1166.3659893545591
+      },
+      "rotation": 315,
+      "mates": [
+        {
+          "uid": "uvs9aw4b",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "9x9ouefz",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "9x9ouefz",
+      "defId": "c8246-sideswipe-expanding",
+      "pos": {
+        "x": 2324.110330914054,
+        "y": 1166.3659893545591
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "0awe8kni",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "tgqg4qqq",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "tgqg4qqq",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2571.5977043293456,
+        "y": 1413.8533627698507
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "9x9ouefz",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "lf6971cs",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "lf6971cs",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2626.7520332618965,
+        "y": 1469.0076917024016
+      },
+      "rotation": 45,
+      "mates": [
+        {
+          "uid": "tgqg4qqq",
+          "connectorIdx": 1
+        },
+        null
+      ]
+    },
+    {
+      "uid": "bumbcclb",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2777.5687746921008,
+        "y": 901.2360470396487
+      },
+      "rotation": 0,
+      "mates": [],
+      "host": "9tz2ekmo"
+    },
+    {
+      "uid": "1kaztztl",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2984.0439547985725,
+        "y": 986.7608669331768
+      },
+      "rotation": 45,
+      "mates": [],
+      "host": "9tz2ekmo"
+    },
+    {
+      "uid": "wreoku95",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 3069.5687746921008,
+        "y": 1193.2360470396488
+      },
+      "rotation": 90,
+      "mates": [],
+      "host": "btxs5qvf"
+    },
+    {
+      "uid": "9dqd3bsr",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 412.0935945856297,
+        "y": 986.7608669331762
+      },
+      "rotation": 315,
+      "mates": [],
+      "host": "mf4tkrdd"
+    },
+    {
+      "uid": "csd6we5s",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 326.56877469210167,
+        "y": 1193.236047039648
+      },
+      "rotation": 270,
+      "mates": [],
+      "host": "d0cmyp02"
+    },
+    {
+      "uid": "xlodj3h0",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 412.09359458562983,
+        "y": 1399.71122714612
+      },
+      "rotation": 225,
+      "mates": [],
+      "host": "a1azm4jm"
+    },
+    {
+      "uid": "zofzjhwx",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2984.0439547985734,
+        "y": 1812.661587359064
+      },
+      "rotation": 45,
+      "mates": [],
+      "host": "kxvzuio2"
+    },
+    {
+      "uid": "jhrfoytv",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 3069.5687746921017,
+        "y": 2019.1367674655362
+      },
+      "rotation": 90,
+      "mates": [],
+      "host": "w3sjqrlw"
+    },
+    {
+      "uid": "bp4h05pt",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2984.0439547985734,
+        "y": 2225.611947572008
+      },
+      "rotation": 135,
+      "mates": [],
+      "host": "y9odtxme"
+    },
+    {
+      "uid": "mrpdirxp",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 326.5687746921019,
+        "y": 2019.1367674655357
+      },
+      "rotation": 270,
+      "mates": [],
+      "host": "aymktkph"
+    },
+    {
+      "uid": "63v4xkj9",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 412.09359458563006,
+        "y": 2225.6119475720075
+      },
+      "rotation": 225,
+      "mates": [],
+      "host": "p1ct41h9"
+    },
+    {
+      "uid": "u0dghq3b",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 618.5687746921019,
+        "y": 2311.1367674655357
+      },
+      "rotation": 180,
+      "mates": [],
+      "host": "p1ct41h9"
+    },
+    {
+      "uid": "grbuygxy",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 2227.9438086726836,
+        "y": 1126.5325115959295
+      },
+      "rotation": 0,
+      "mates": [],
+      "host": "0awe8kni"
+    },
+    {
+      "uid": "iumg6fs1",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 2131.7772864313133,
+        "y": 1166.3659893545591
+      },
+      "rotation": 315,
+      "mates": [],
+      "host": "0awe8kni"
+    },
+    {
+      "uid": "u4mp0ueb",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 1155.2628216126911,
+        "y": 2086.54740969044
+      },
+      "rotation": 180,
+      "mates": [],
+      "host": "zhb1fuke"
+    },
+    {
+      "uid": "ek67w925",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 1251.4293438540617,
+        "y": 2046.7139319318107
+      },
+      "rotation": 135,
+      "mates": [],
+      "host": "zhb1fuke"
+    },
+    {
+      "uid": "e4qge0mi",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 2227.9438086726836,
+        "y": 1126.5325115959295
+      },
+      "rotation": 0,
+      "mates": [],
+      "host": "0awe8kni"
+    },
+    {
+      "uid": "i0yv2br1",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 2131.7772864313133,
+        "y": 1166.3659893545591
+      },
+      "rotation": 315,
+      "mates": [],
+      "host": "0awe8kni"
+    },
+    {
+      "uid": "beqj0d19",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 1251.4293438540617,
+        "y": 2046.7139319318107
+      },
+      "rotation": 135,
+      "mates": [],
+      "host": "zhb1fuke"
+    },
+    {
+      "uid": "2acaw4hh",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 1155.2628216126911,
+        "y": 2086.54740969044
+      },
+      "rotation": 180,
+      "mates": [],
+      "host": "zhb1fuke"
+    },
+    {
+      "uid": "ms4p3xeq",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 618.5687746921014,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [],
+      "host": "p9l7zygi"
+    },
+    {
+      "uid": "qatqw2il",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 2427.568774692101,
+        "y": 901.2360470396479
+      },
+      "rotation": 0,
+      "mates": [],
+      "host": "tvitr0py"
+    },
+    {
+      "uid": "nkb2vcxd",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 1059.0962993713208,
+        "y": 2046.7139319318107
+      },
+      "rotation": 225,
+      "mates": [],
+      "host": "trz4qhls"
+    },
+    {
+      "uid": "q1bfsqc6",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2324.110330914054,
+        "y": 1166.3659893545591
+      },
+      "rotation": 45,
+      "mates": [],
+      "host": "9x9ouefz"
+    },
+    {
+      "uid": "dg7iop3w",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2775.214121867717,
+        "y": 2311.1367674655357
+      },
+      "rotation": 180,
+      "mates": []
+    },
+    {
+      "uid": "g038pviq",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 968.5687746921019,
+        "y": 2311.1367674655357
+      },
+      "rotation": 180,
+      "mates": [],
+      "host": "nrj5zlgg"
+    }
+  ]
+}
