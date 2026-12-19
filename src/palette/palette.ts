@@ -4,8 +4,7 @@ import { getState, subscribe } from "../state/store";
 import type { PieceDef } from "../types";
 import { icon } from "../ui/icons";
 import { describePiece, matches, pieceGroups, usedCounts } from "./pieces";
-
-const NS = "http://www.w3.org/2000/svg";
+import { makeThumb } from "./thumb";
 
 /** Every picture is at this scale, so they show the pieces' relative sizes. The
  *  longest piece, at 584 mm, sets it. */
@@ -75,7 +74,7 @@ function makeItem(def: PieceDef): { row: HTMLElement; count: HTMLElement } {
   row.setAttribute("role", "button");
 
   const thumb = span("", "thumb");
-  thumb.appendChild(makeThumb(def));
+  thumb.appendChild(makeThumb(def, THUMB_PX_PER_MM));
   const label = span("", "label");
   label.append(span(title), span(code, "code"));
   const count = span("", "count");
@@ -94,21 +93,6 @@ function makeItem(def: PieceDef): { row: HTMLElement; count: HTMLElement } {
   });
 
   return { row, count };
-}
-
-function makeThumb(def: PieceDef): SVGSVGElement {
-  const svg = document.createElementNS(NS, "svg");
-  const pad = 4;
-  const { x, y, w, h } = def.bbox;
-  svg.setAttribute("width", String((w + 2 * pad) * THUMB_PX_PER_MM));
-  svg.setAttribute("height", String((h + 2 * pad) * THUMB_PX_PER_MM));
-  svg.setAttribute("viewBox", `${x - pad} ${y - pad} ${w + 2 * pad} ${h + 2 * pad}`);
-
-  const g = document.createElementNS(NS, "g");
-  g.setAttribute("class", "piece");
-  for (const el of def.render()) g.appendChild(el);
-  svg.appendChild(g);
-  return svg;
 }
 
 function span(text: string, cls?: string): HTMLSpanElement {

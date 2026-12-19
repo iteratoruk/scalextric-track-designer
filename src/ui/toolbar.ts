@@ -32,6 +32,7 @@ export function mountToolbar(el: HTMLElement) {
     makeButton("Save", save),
     makeButton("Save as", saveAs),
     makeMenu("Export", [
+      ["Plan and piece list (print or PDF)", () => window.print()],
       ["Picture (PNG)", () => exportPng(`${getState().track.name || "track"}.png`)],
       ["Layout file (JSON)", exportJson],
     ]),

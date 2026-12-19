@@ -19,7 +19,7 @@ for the full plan):
 | ----- | --------------------- | ------------------------------------------------ |
 | C8505 | Extra Long Straight   | 584 × 156 mm (= 1 × C8205 + 3 × C8236)               |
 | C8205 | Standard Straight     | 350 × 156 mm                                         |
-| C8222 | Half Straight         | 175 × 156 mm                                         |
+| C8207 | Half Straight         | 175 × 156 mm                                         |
 | C8200 | Quarter Straight      | 87 × 156 mm                                          |
 | C8236 | Short Straight        | 78 × 156 mm                                          |
 | C8246 | Sideswipe (narrowing) | 350 × 156 mm; a chicane: the outer slot runs straight and the other closes up to it, leading into a right-hand C8201 |
@@ -106,12 +106,14 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Open-ring indicators on every unmated connector to help spot phantom gaps
 - Save layouts in the browser; Open lists them with a picture and when each was
   saved, and can rename or delete them. The header shows when there are unsaved
-  changes, and New, Open and importing ask before losing them
+  changes, and New, Open, importing and closing the page ask before losing them
 - Import a layout exported as JSON, from the Open list or by dropping the file on
   the app. A file that isn't a usable layout is refused with the reason
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
-
-Not yet implemented: PDF export.
+- Print a plan on A4, or save it as a PDF from the browser's print window: the
+  room and circuit to a whole-number scale, then a list of the pieces it needs,
+  with borders apart from track. A number or letter on each piece matches it to
+  the list
 
 ## Stack
 

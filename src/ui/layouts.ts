@@ -235,3 +235,11 @@ export function openLayouts() {
   refresh();
   dialog.showModal();
 }
+
+/** Have the browser ask before the page is closed or reloaded, if that would lose
+ *  changes. It words the question itself. */
+export function warnBeforeLeaving() {
+  window.addEventListener("beforeunload", (ev) => {
+    if (hasUnsavedChanges()) ev.preventDefault();
+  });
+}

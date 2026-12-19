@@ -6,8 +6,8 @@ const MINOR = 100;
 const MAJOR = 500;
 
 /** The room as one shape, with a grid measured from its corner and clipped to
- *  it. */
-export function renderRoom(room: RoomRect[]): SVGElement[] {
+ *  it. Each drawing on a page needs its own `clipId`. */
+export function renderRoom(room: RoomRect[], clipId = "room-shape"): SVGElement[] {
   const d = roomOutline(room)
     .map((loop) => `M ${loop.map((p) => `${p.x} ${p.y}`).join(" L ")} Z`)
     .join(" ");
@@ -21,14 +21,14 @@ export function renderRoom(room: RoomRect[]): SVGElement[] {
   body.setAttribute("fill-rule", "evenodd");
 
   const clip = document.createElementNS(NS, "clipPath");
-  clip.setAttribute("id", "room-shape");
+  clip.setAttribute("id", clipId);
   const clipShape = shape();
   clipShape.setAttribute("clip-rule", "evenodd");
   clip.appendChild(clipShape);
 
   const grid = document.createElementNS(NS, "g");
   grid.setAttribute("class", "grid");
-  grid.setAttribute("clip-path", "url(#room-shape)");
+  grid.setAttribute("clip-path", `url(#${clipId})`);
   const { x, y, w, h } = roomBounds(room);
   const line = (x1: number, y1: number, x2: number, y2: number, major: boolean) => {
     const l = document.createElementNS(NS, "line");

@@ -9,7 +9,7 @@ deployed to GitHub Pages.
 - A palette of track pieces, drag-and-drop onto the canvas.
 - Snapping: pieces clip together end-to-end automatically.
 - Select / rotate / delete pieces.
-- New / Save / Open (browser storage) / Export (PNG; PDF later).
+- New / Save / Open (browser storage) / Export (PNG, JSON, printed plan).
 
 Out of scope for v1: digital track features (lane changers, pit lanes, power),
 elevation, multi-circuit overlays, diagonal walls.
@@ -372,7 +372,7 @@ well as its track, and Save can't write one layout over another. Saving and
 renaming aren't gestures, so undo doesn't reverse them.
 
 **Unsaved changes** means the track differs from what was last saved, opened or
-started, so undoing back to that point clears it. New, Open and Import ask first.
+started, so undoing back to that point clears it. New, Open and Import ask first, and the browser asks before the page closes.
 
 **Reading a layout**, from a file or from storage, goes through `readTrack`
 (`src/state/track-file.ts`), which upgrades old versions and checks that the
@@ -391,7 +391,15 @@ waiting on it could be lost.
   download.
 - **JSON**: the `Track` itself, indented, as `<name>.json`
   (`src/state/track-file.ts`). It reads back to an identical layout.
-- **PDF**: not built yet.
+- **Plan and piece list**: a print stylesheet (`src/print.css`) and the browser's
+  own Save as PDF, which keeps the drawing as vectors and needs no library.
+  `src/ui/print.ts` builds the pages on `beforeprint`, so Ctrl+P gives the same
+  result as the menu, and removes them afterwards. What goes on them is worked
+  out in `src/ui/plan.ts`: A4, turned whichever way shows the layout larger, at
+  the largest whole-number scale that fits. Each kind of piece has a key, printed
+  on the piece and in the list: numbers for track and letters for borders. Part
+  numbers would be too small to read on a short straight, and the two C8246
+  chicanes share one.
 
 ## Deployment
 

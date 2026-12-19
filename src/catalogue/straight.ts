@@ -71,10 +71,11 @@ export const c8505: PieceDef = makeStraight({
   length: 584,
 });
 
-// C8222 Half Straight — 175 mm (= 1/2 of C8205).
-export const c8222: PieceDef = makeStraight({
+// C8207 Half Straight — 175 mm (= 1/2 of C8205). Its id says C8222, the same-sized
+// converter to Classic track, which it was once mistaken for; saved layouts use it.
+export const c8207: PieceDef = makeStraight({
   id: "c8222-half-straight",
-  name: "C8222 Half Straight",
+  name: "C8207 Half Straight",
   length: 175,
 });
 

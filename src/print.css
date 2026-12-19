@@ -1,0 +1,38 @@
+/* The printed plan and piece list, built by ui/print.ts only while printing.
+ * Sizes are in mm of paper. The space left for the drawing is AREAS in
+ * ui/plan.ts. */
+
+#plan { display: none; }
+
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  body > :not(#plan) { display: none !important; }
+  #plan { display: block; font-size: 4mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+  /* Just short of the paper, as rounding up would add a blank page. */
+  #plan .page { padding: 10mm; break-after: page; }
+  #plan .page:first-of-type { height: 209.5mm; overflow: hidden; }
+  #plan.portrait .page:first-of-type { height: 296.5mm; }
+  #plan .page:last-child { break-after: auto; }
+
+  #plan header { height: 18mm; display: flex; align-items: baseline; gap: 8mm; white-space: nowrap; }
+  #plan h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: 9mm; font-weight: 600; line-height: 1.2; }
+  #plan .page > svg { display: block; }
+
+  #plan text.key { fill: #ffffff; stroke: #3a4047; stroke-width: 0.2em; stroke-linejoin: round; paint-order: stroke; font-family: var(--font); font-weight: 600; text-anchor: middle; }
+  #plan text.key.border { fill: var(--ink); stroke: #f3e4bd; }
+
+  #plan .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }
+  #plan h2 { margin: 0 0 2mm; font-size: 5.5mm; font-weight: 600; }
+  #plan table { width: 100%; border-collapse: collapse; border-top: 0.3mm solid var(--ink); }
+  #plan tr { break-inside: avoid; border-bottom: 0.2mm solid var(--line); }
+  #plan td { height: 7.6mm; padding: 0.4mm 1mm; }
+  #plan td .key { display: block; width: 6mm; line-height: 6mm; text-align: center; background: #3a4047; color: #ffffff; font-weight: 600; }
+  #plan td .key.border { background: #e0c78f; color: var(--ink); }
+  #plan .thumb { width: 22mm; }
+  #plan .thumb svg { display: block; margin: auto; }
+  #plan .code { font-weight: 600; }
+  #plan .name { width: 100%; }
+  #plan .size { white-space: nowrap; text-align: right; color: var(--muted); }
+  #plan .count { min-width: 8mm; text-align: right; font-size: 5mm; font-weight: 600; }
+}
