@@ -174,7 +174,8 @@ catalogue: a smaller gap is one no piece could fill, so only the joints could
 close it; anything bigger is track not yet laid, and isn't flagged. Each free
 end belongs to at most one report, its closest, so loops sharing a piece (a
 C8210) are reported separately. The canvas rings each gap in a dashed warning
-colour labelled with its size (and angle, from 0.5°), and the status bar
+colour labelled with its size ("touching" when the ends meet but aren't joined,
+and the angle from 0.5°), and the status bar
 counts open loops.
 
 ## Interaction

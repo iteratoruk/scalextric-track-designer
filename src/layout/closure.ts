@@ -111,6 +111,13 @@ export function openLoops(track: Track): OpenLoop[] {
     });
 }
 
+/** How a gap reads to a layout builder: its size, "touching" when the ends
+ *  meet but aren't joined, and its angle once that's noticeable. */
+export function describeGap({ mm, deg }: { mm: number; deg: number }): string {
+  const size = mm < 0.05 ? "touching" : mm < 10 ? `${mm.toFixed(1)} mm` : `${Math.round(mm)} mm`;
+  return deg >= 0.5 ? `${size} · ${deg.toFixed(1)}°` : size;
+}
+
 // ---------------------------------------------------------------------------
 // Joints and candidates
 

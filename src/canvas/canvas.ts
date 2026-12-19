@@ -22,7 +22,7 @@ import {
   type BorderSnap,
 } from "./snap";
 import { getDef } from "../catalogue";
-import { closeLoops, openLoops, type OpenLoop } from "../layout/closure";
+import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
 import type { Placed, Vec } from "../types";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -121,14 +121,9 @@ function renderOpenLoop(loop: OpenLoop): SVGElement[] {
   label.textContent = describeGap(loop);
 
   const title = document.createElementNS(NS, "title");
-  title.textContent = `Open loop: ${describeGap(loop)} from closing`;
+  title.textContent = loop.mm < 0.05 ? "Open loop: ends touching but not joined" : `Open loop: ${describeGap(loop)} from closing`;
   ring.appendChild(title);
   return [ring, label];
-}
-
-function describeGap(loop: OpenLoop): string {
-  const mm = loop.mm < 10 ? loop.mm.toFixed(1) : String(Math.round(loop.mm));
-  return loop.deg >= 0.5 ? `${mm} mm · ${loop.deg.toFixed(1)}°` : `${mm} mm`;
 }
 
 function makeFreeDot(cx: number, cy: number): SVGCircleElement {

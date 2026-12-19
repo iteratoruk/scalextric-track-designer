@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { worldConnector } from "../canvas/snap";
 import type { Placed, Track } from "../types";
-import { closeLoops, NEAR_MISS, openLoops, type End } from "./closure";
+import { closeLoops, describeGap, NEAR_MISS, openLoops, type End } from "./closure";
 import { allJoints, circuit01, layOutRigidly } from "./fixtures/rebuild";
 
 function layEndToEnd(defIds: string[]): Track {
@@ -82,5 +82,18 @@ describe("Open loops report their misfit", () => {
     ["track still being laid", [STRAIGHT, R2, R2, STRAIGHT]],
   ])("unbuilt track is not an open loop: %s", (_, defIds) => {
     expect(openLoops(layEndToEnd(defIds))).toEqual([]);
+  });
+
+  test.each([
+    [0, 0, "touching"],
+    [0.04, 0, "touching"],
+    [0.05, 0, "0.1 mm"],
+    [0.7, 0, "0.7 mm"],
+    [9, 0.4, "9.0 mm"],
+    [12.96, 0, "13 mm"],
+    [0, 1.25, "touching · 1.3°"],
+    [19, 2, "19 mm · 2.0°"],
+  ])("a %f mm, %f° gap is described as %s", (mm, deg, text) => {
+    expect(describeGap({ mm, deg })).toBe(text);
   });
 });
