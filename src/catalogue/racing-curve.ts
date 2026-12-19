@@ -1,8 +1,9 @@
 import type { PieceDef, Connector } from "../types";
+import { TRACK_WIDTH } from "./track";
 
 const NS = "http://www.w3.org/2000/svg";
 
-const W = 155;            // track width (mm) — matches every other piece
+const W = TRACK_WIDTH;
 const BORDER = 0;
 const SLOT_Y = 35;        // slot offset from centre line (mm)
 const RAIL_OFFSET = 2;
@@ -128,6 +129,6 @@ export function makeRacingCurve(opts: RacingCurveOptions): PieceDef {
 export const c8193: PieceDef = makeRacingCurve({
   id: "c8193-racing-curve",
   name: "C8193 Racing Curve",
-  centreRadius: 292.5,
+  centreRadius: 292,
   angleDeg: 90,
 });

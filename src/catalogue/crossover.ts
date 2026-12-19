@@ -1,8 +1,9 @@
 import type { PieceDef, Connector } from "../types";
+import { TRACK_WIDTH } from "./track";
 
 const NS = "http://www.w3.org/2000/svg";
 
-const W = 155;
+const W = TRACK_WIDTH;
 const BORDER = 0;
 const SLOT_Y = 35;
 const RAIL_OFFSET = 2;
@@ -216,6 +217,9 @@ export const c8295: PieceDef = makeCrossover({
 //   A east / B south = 272.5 mm (long side)
 // Visually the X has two long arms (east, south) and two short arms (west,
 // north), all four ends carrying a connector lug.
+// Held at these figures pending a crossover cross-check: at the 156 mm track
+// width the 59 mm rule would give 137 / 272, and the official Track Designer
+// model suggests 117 / 292.
 export const c8210: PieceDef = makeCrossover({
   id: "c8210-straight-crossover",
   name: "C8210 Straight Crossover",

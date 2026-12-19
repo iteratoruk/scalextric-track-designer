@@ -1,13 +1,14 @@
 import type { PieceDef } from "../types";
+import { TRACK_WIDTH } from "./track";
 
 const NS = "http://www.w3.org/2000/svg";
 
-const W = 155; // host track width (mm) — outer edge sits at centreRadius + W/2
+const W = TRACK_WIDTH;
 
 interface BorderOptions {
   id: string;
   name: string;
-  /** Centre-line radius of the host curve in mm (e.g. 136.5 for R1). The border's
+  /** Centre-line radius of the host curve in mm (e.g. 136 for R1). The border's
    *  inner edge lands on the host's outer edge, centreRadius + W/2. */
   centreRadius: number;
   /** Arc angle in degrees — matches the host curve it borders. */
@@ -251,7 +252,7 @@ const STRAIGHTS = [
 export const c8240: PieceDef = makeBorder({
   id: "c8240-r1-outer-border",
   name: "C8240 R1 Outer Border (45°)",
-  centreRadius: 136.5,
+  centreRadius: 136,
   angleDeg: 45,
   width: 40,
   borderFor: ["c8202-r1-curve", "c8201-r1-hairpin"],
@@ -264,7 +265,7 @@ export const c8240: PieceDef = makeBorder({
 export const c8228: PieceDef = makeBorder({
   id: "c8228-r2-outer-border",
   name: "C8228 R2 Outer Border (45°)",
-  centreRadius: 292.5,
+  centreRadius: 292,
   angleDeg: 45,
   width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
@@ -276,7 +277,7 @@ export const c8228: PieceDef = makeBorder({
 export const c8239: PieceDef = makeBorder({
   id: "c8239-r2-outer-border-half",
   name: "C8239 R2 Outer Border (22.5°)",
-  centreRadius: 292.5,
+  centreRadius: 292,
   angleDeg: 22.5,
   width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
@@ -288,7 +289,7 @@ export const c8239: PieceDef = makeBorder({
 export const c8224: PieceDef = makeBorder({
   id: "c8224-r3-outer-border",
   name: "C8224 R3 Outer Border (22.5°)",
-  centreRadius: 448.5,
+  centreRadius: 448,
   angleDeg: 22.5,
   width: 40,
   borderFor: ["c8204-r3-curve"],
@@ -300,7 +301,7 @@ export const c8224: PieceDef = makeBorder({
 export const c8238: PieceDef = makeBorder({
   id: "c8238-r4-outer-border",
   name: "C8238 R4 Outer Border (22.5°)",
-  centreRadius: 604.5,
+  centreRadius: 604,
   angleDeg: 22.5,
   width: 40,
   borderFor: ["c8235-r4-curve"],
@@ -314,52 +315,52 @@ export const c8238: PieceDef = makeBorder({
 export const c8279: PieceDef = makeInnerBorder({
   id: "c8279-r1-inner-border",
   name: "C8279 R1 Inner Border (45°)",
-  centreRadius: 136.5,
+  centreRadius: 136,
   angleDeg: 45,
   width: 40,
   borderFor: ["c8202-r1-curve", "c8278-r1-half-curve", "c8201-r1-hairpin"],
 });
 
 // C8280 R2 Inner Border, Kerb & Barrier — 22.5° sand band on the inside of an
-// R2 bend (inner edge 215 mm). R2 has more room than R1, so it's a slim band,
+// R2 bend (inner edge 214 mm). R2 has more room than R1, so it's a slim band,
 // not a wedge. Same R2 host set as the R2 outer borders (C8228 / C8239).
 export const c8280: PieceDef = makeInnerBorder({
   id: "c8280-r2-inner-border",
   name: "C8280 R2 Inner Border (22.5°)",
-  centreRadius: 292.5,
+  centreRadius: 292,
   angleDeg: 22.5,
   width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
 });
 
 // C8225 R2 Inner Border, Kerb & Barrier — the 45° R2 inner section (inner edge
-// 215 mm). Same R2 host set as C8280, one section per 45° bend.
+// 214 mm). Same R2 host set as C8280, one section per 45° bend.
 export const c8225: PieceDef = makeInnerBorder({
   id: "c8225-r2-inner-border",
   name: "C8225 R2 Inner Border (45°)",
-  centreRadius: 292.5,
+  centreRadius: 292,
   angleDeg: 45,
   width: 40,
   borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
 });
 
 // C8281 R3 Inner Border, Kerb & Barrier — 22.5° band on the inside of the R3
-// curve (inner edge 371 mm). R3 only ships as the 22.5° C8204.
+// curve (inner edge 370 mm). R3 only ships as the 22.5° C8204.
 export const c8281: PieceDef = makeInnerBorder({
   id: "c8281-r3-inner-border",
   name: "C8281 R3 Inner Border (22.5°)",
-  centreRadius: 448.5,
+  centreRadius: 448,
   angleDeg: 22.5,
   width: 40,
   borderFor: ["c8204-r3-curve"],
 });
 
 // C8282 R4 Inner Border, Kerb & Barrier — 22.5° band on the inside of the R4
-// curve (inner edge 527 mm). R4 only ships as the 22.5° C8235.
+// curve (inner edge 526 mm). R4 only ships as the 22.5° C8235.
 export const c8282: PieceDef = makeInnerBorder({
   id: "c8282-r4-inner-border",
   name: "C8282 R4 Inner Border (22.5°)",
-  centreRadius: 604.5,
+  centreRadius: 604,
   angleDeg: 22.5,
   width: 40,
   borderFor: ["c8235-r4-curve"],

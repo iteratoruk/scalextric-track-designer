@@ -17,22 +17,22 @@ for the full plan):
 
 | Code  | Piece                 | Notes                                            |
 | ----- | --------------------- | ------------------------------------------------ |
-| C8505 | Extra Long Straight   | 584 × 155 mm (= 1 × C8205 + 3 × C8236)               |
-| C8205 | Standard Straight     | 350 × 155 mm                                         |
-| C8222 | Half Straight         | 175 × 155 mm                                         |
-| C8200 | Quarter Straight      | 87 × 155 mm                                          |
-| C8236 | Short Straight        | 78 × 155 mm                                          |
-| C8246 | Sideswipe (narrowing) | 350 × 155 mm; slots taper standard → narrow          |
-| C8246 | Sideswipe (expanding) | 350 × 155 mm; slots taper narrow → standard          |
-| C8202 | R1 Curve (45°)        | Outer R 214 mm, inner R 59 mm, centre-line 136.5 mm  |
+| C8505 | Extra Long Straight   | 584 × 156 mm (= 1 × C8205 + 3 × C8236)               |
+| C8205 | Standard Straight     | 350 × 156 mm                                         |
+| C8222 | Half Straight         | 175 × 156 mm                                         |
+| C8200 | Quarter Straight      | 87 × 156 mm                                          |
+| C8236 | Short Straight        | 78 × 156 mm                                          |
+| C8246 | Sideswipe (narrowing) | 350 × 156 mm; slots taper standard → narrow          |
+| C8246 | Sideswipe (expanding) | 350 × 156 mm; slots taper narrow → standard          |
+| C8202 | R1 Curve (45°)        | Outer R 214 mm, inner R 58 mm, centre-line 136 mm    |
 | C8278 | R1 Half Curve (22.5°) | Same radii as C8202; 8 pieces make a 180° hairpin    |
 | C8201 | R1 Hairpin (90°)      | R1 radius, narrow slot spacing; 2 pieces = 180°; enter/exit via C8246 sideswipes |
 | C8210 | Straight Crossover    | Two 409 mm straights at 90°, asymmetric `+`; crossing 136.5 mm from one end of each, 272.5 mm from the other; 4 connectors |
 | C8295 | Elevated Crossover    | Two 262 mm straights at 90°, one elevated; 4 connectors |
-| C8206 | R2 Curve (45°)        | Outer R 370 mm, inner R 215 mm, centre-line 292.5 mm |
+| C8206 | R2 Curve (45°)        | Outer R 370 mm, inner R 214 mm, centre-line 292 mm   |
 | C8234 | R2 Half Curve (22.5°) | Same radii as C8206; 8 pieces make a 180° hairpin    |
-| C8204 | R3 Curve (22.5°)      | Outer R 526 mm, inner R 371 mm, centre-line 448.5 mm |
-| C8235 | R4 Curve (22.5°)      | Outer R 682 mm, inner R 527 mm, centre-line 604.5 mm |
+| C8204 | R3 Curve (22.5°)      | Outer R 526 mm, inner R 370 mm, centre-line 448 mm   |
+| C8235 | R4 Curve (22.5°)      | Outer R 682 mm, inner R 526 mm, centre-line 604 mm   |
 | C8193 | Racing Curve          | R2 radius, 90° (= 2 × C8206); slots cross over so inside lane becomes outside |
 | C8240 | R1 Outer Border (45°) | Kerb on the outside of an R1 curve; inner R 214 mm, 40 mm wide; clips concentrically to a C8202 (one section) or a C8201 hairpin (two sections); ships 4 per pack |
 | C8228 | R2 Outer Border (45°) | Kerb on the outside of an R2 curve; inner R 370 mm, 40 mm wide; clips to a C8206, the C8193 racing curve (two sections), or two C8234 half-curves spanned as one; ships 4 per pack |
@@ -40,10 +40,10 @@ for the full plan):
 | C8224 | R3 Outer Border (22.5°) | Kerb on the outside of the R3 curve (C8204); inner R 526 mm, 40 mm wide; joined C8204s merge into one host arc; ships 4 per pack |
 | C8238 | R4 Outer Border (22.5°) | Kerb on the outside of the R4 curve (C8235); inner R 682 mm, 40 mm wide; joined C8235s merge into one host arc; ships 4 per pack |
 | C8279 | R1 Inner Border (45°) | 40 mm sand band hugging the **inside** edge of an R1 bend (C8202 / C8278 / C8201); no rumble strip; the real 180° piece is scored at 22.5°, modelled here as the practical 45° section; ships 2 per pack |
-| C8280 | R2 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of an R2 bend (C8206 / C8234 / C8193); inner edge 215 mm, no rumble strip; same R2 host set as C8228/C8239; ships 4 per pack |
-| C8225 | R2 Inner Border (45°) | The 45° R2 inner section; inner edge 215 mm, 40 mm band, no rumble strip; same R2 host set as C8280; ships 4 per pack |
-| C8281 | R3 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of the R3 curve (C8204); inner edge 371 mm, no rumble strip; ships 4 per pack |
-| C8282 | R4 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of the R4 curve (C8235); inner edge 527 mm, no rumble strip; ships 4 per pack |
+| C8280 | R2 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of an R2 bend (C8206 / C8234 / C8193); inner edge 214 mm, no rumble strip; same R2 host set as C8228/C8239; ships 4 per pack |
+| C8225 | R2 Inner Border (45°) | The 45° R2 inner section; inner edge 214 mm, 40 mm band, no rumble strip; same R2 host set as C8280; ships 4 per pack |
+| C8281 | R3 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of the R3 curve (C8204); inner edge 370 mm, no rumble strip; ships 4 per pack |
+| C8282 | R4 Inner Border (22.5°) | 40 mm sand band on the **inside** edge of the R4 curve (C8235); inner edge 526 mm, no rumble strip; ships 4 per pack |
 | C8223 | Half-Straight Border | 175 mm rumble + apron border running alongside a **straight** edge; clips to either side of any straight run ≥ 175 mm, regardless of how the run is composed; ships 4 per pack |
 | C8233 | Lead-In / Lead-Out Borders | Mirrored pair (two palette items), standard-straight length (350 mm), tapering from the full border down to just the rumble strip; same straight-edge snap as C8223; ships 2 per pack |
 

@@ -1,8 +1,9 @@
 import type { PieceDef, Connector } from "../types";
+import { TRACK_WIDTH } from "./track";
 
 const NS = "http://www.w3.org/2000/svg";
 
-const W = 155;            // track width (mm) — matches C8205 standard straight
+const W = TRACK_WIDTH;
 const BORDER = 0;         // border strip width (mm); kerbs ship as separate accessories
 const SLOT_Y = 35;        // standard slot offset from centre line (mm)
 const SLOT_Y_NARROW = 15; // narrow slot offset — used by C8201 hairpin (matches C8246 sideswipe end)
@@ -94,11 +95,11 @@ export function makeCurve(opts: CurveOptions): PieceDef {
   };
 }
 
-// R1 outer 214, inner 59, centre-line 136.5 mm.
+// R1 outer 214, inner 58, centre-line 136 mm.
 export const c8202: PieceDef = makeCurve({
   id: "c8202-r1-curve",
   name: "C8202 R1 Curve (45°)",
-  centreRadius: 136.5,
+  centreRadius: 136,
   angleDeg: 45,
 });
 
@@ -106,15 +107,15 @@ export const c8202: PieceDef = makeCurve({
 export const c8278: PieceDef = makeCurve({
   id: "c8278-r1-half-curve",
   name: "C8278 R1 Half Curve (22.5°)",
-  centreRadius: 136.5,
+  centreRadius: 136,
   angleDeg: 22.5,
 });
 
-// R2 outer 370, inner 215, centre-line 292.5 mm.
+// R2 outer 370, inner 214, centre-line 292 mm.
 export const c8206: PieceDef = makeCurve({
   id: "c8206-r2-curve",
   name: "C8206 R2 Curve (45°)",
-  centreRadius: 292.5,
+  centreRadius: 292,
   angleDeg: 45,
 });
 
@@ -122,23 +123,23 @@ export const c8206: PieceDef = makeCurve({
 export const c8234: PieceDef = makeCurve({
   id: "c8234-r2-half-curve",
   name: "C8234 R2 Half Curve (22.5°)",
-  centreRadius: 292.5,
+  centreRadius: 292,
   angleDeg: 22.5,
 });
 
-// R3 outer 526, inner 371, centre-line 448.5 mm. Only ships as a 22.5° half-curve.
+// R3 outer 526, inner 370, centre-line 448 mm. Only ships as a 22.5° half-curve.
 export const c8204: PieceDef = makeCurve({
   id: "c8204-r3-curve",
   name: "C8204 R3 Curve (22.5°)",
-  centreRadius: 448.5,
+  centreRadius: 448,
   angleDeg: 22.5,
 });
 
-// R4 outer 682, inner 527, centre-line 604.5 mm. Only ships as a 22.5° half-curve.
+// R4 outer 682, inner 526, centre-line 604 mm. Only ships as a 22.5° half-curve.
 export const c8235: PieceDef = makeCurve({
   id: "c8235-r4-curve",
   name: "C8235 R4 Curve (22.5°)",
-  centreRadius: 604.5,
+  centreRadius: 604,
   angleDeg: 22.5,
 });
 
@@ -148,7 +149,7 @@ export const c8235: PieceDef = makeCurve({
 export const c8201: PieceDef = makeCurve({
   id: "c8201-r1-hairpin",
   name: "C8201 R1 Hairpin (90°)",
-  centreRadius: 136.5,
+  centreRadius: 136,
   angleDeg: 90,
   slotY: SLOT_Y_NARROW,
 });

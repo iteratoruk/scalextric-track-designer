@@ -58,9 +58,9 @@ describe("worldConnector — C8205 standard straight", () => {
 describe("worldConnector — C8206 R2 curve (45°)", () => {
   test("four R2 curves snapped in a chain close to (0, 2R)", () => {
     // Mathematical sanity check: four R2 curves of 45° at centre-line radius
-    // 292.5 mm should bring conn 1 of the fourth piece to (0, 585) with world
+    // 292 mm should bring conn 1 of the fourth piece to (0, 584) with world
     // angle 180°. Validated analytically in the design notes.
-    const R = 292.5;
+    const R = 292;
     const sin = Math.sin(Math.PI / 4);
     const cos = Math.cos(Math.PI / 4);
 
@@ -92,11 +92,11 @@ describe("C8240 R1 outer border def", () => {
     expect(def.rotateStep).toBe(45);
   });
 
-  test("inner edge lands on the C8202 outer edge (y = -77.5 at the start)", () => {
-    // Built in the host's local frame: inner radius = 136.5 + 155/2 = 214, so
-    // the band's top-left corner matches the curve's outer corner at (0, -77.5).
+  test("inner edge lands on the C8202 outer edge (y = -78 at the start)", () => {
+    // Built in the host's local frame: inner radius = 136 + 156/2 = 214, so
+    // the band's top-left corner matches the curve's outer corner at (0, -78).
     const def = getDef("c8240-r1-outer-border");
-    expect(def.bbox.y).toBeCloseTo(136.5 - 254); // outer radius 254 → top of band
+    expect(def.bbox.y).toBeCloseTo(136 - 254); // outer radius 254 → top of band
   });
 });
 
@@ -146,7 +146,7 @@ describe("findBorderSnap", () => {
   });
 
   describe("on a 90° C8201 hairpin: two side-by-side 45° slots", () => {
-    // Hairpin at (1000, 500), rotation 0. Centre of curvature at (1000, 636.5).
+    // Hairpin at (1000, 500), rotation 0. Centre of curvature at (1000, 636).
     // Slot 0 covers 0–45° (rotation 0, origin = host origin); slot 1 covers
     // 45–90° (rotation 45, origin offset around the shared centre).
     const hairpin = (): Placed => ({
@@ -157,7 +157,7 @@ describe("findBorderSnap", () => {
       mates: [null, null],
     });
     const SIN45 = Math.sin(Math.PI / 4);
-    const slot1 = { x: 1000 + 136.5 * SIN45, y: 636.5 - 136.5 * SIN45 };
+    const slot1 = { x: 1000 + 136 * SIN45, y: 636 - 136 * SIN45 };
 
     test("dropped near the first section → rotation 0 at the host origin", () => {
       const snap = findBorderSnap(border({ pos: { x: 1005, y: 500 } }), [hairpin()]);
@@ -185,7 +185,7 @@ describe("findBorderSnap", () => {
 });
 
 describe("C8228 R2 outer border", () => {
-  const R = 292.5;
+  const R = 292;
   const SIN45 = Math.sin(Math.PI / 4);
   const SIN225 = Math.sin(Math.PI / 8);
   const COS225 = Math.cos(Math.PI / 8);
@@ -202,7 +202,7 @@ describe("C8228 R2 outer border", () => {
   test("def: no connectors, R2 arc, three host types", () => {
     const def = getDef("c8228-r2-outer-border");
     expect(def.connectors).toEqual([]);
-    expect(def.arc).toEqual({ centreRadius: 292.5, angleDeg: 45 });
+    expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 45 });
     expect(def.borderFor).toEqual([
       "c8206-r2-curve",
       "c8193-racing-curve",
@@ -240,7 +240,7 @@ describe("C8228 R2 outer border", () => {
 
   describe("two joined C8234 half-curves form one 45° host", () => {
     // Half-curve A at origin, B mated to A's far end and rotated 22.5° — a
-    // smooth R2 bend. They share a centre of curvature at (0, 292.5).
+    // smooth R2 bend. They share a centre of curvature at (0, 292).
     const halfA: Placed = {
       uid: "a", defId: "c8234-r2-half-curve", pos: { x: 0, y: 0 }, rotation: 0, mates: [null, { uid: "b", connectorIdx: 0 }],
     };
@@ -268,7 +268,7 @@ describe("C8228 R2 outer border", () => {
 });
 
 describe("C8239 R2 outer border (22.5° half-section)", () => {
-  const R = 292.5;
+  const R = 292;
   const SIN225 = Math.sin(Math.PI / 8);
   const COS225 = Math.cos(Math.PI / 8);
 
@@ -284,7 +284,7 @@ describe("C8239 R2 outer border (22.5° half-section)", () => {
   test("def: no connectors, 22.5° R2 arc, same R2 hosts as C8228", () => {
     const def = getDef("c8239-r2-outer-border-half");
     expect(def.connectors).toEqual([]);
-    expect(def.arc).toEqual({ centreRadius: 292.5, angleDeg: 22.5 });
+    expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 22.5 });
     expect(def.borderFor).toEqual([
       "c8206-r2-curve",
       "c8193-racing-curve",
@@ -335,7 +335,7 @@ describe("C8224 R3 outer border (22.5°)", () => {
   test("def: no connectors, R3 arc, fits the C8204 R3 curve", () => {
     const def = getDef("c8224-r3-outer-border");
     expect(def.connectors).toEqual([]);
-    expect(def.arc).toEqual({ centreRadius: 448.5, angleDeg: 22.5 });
+    expect(def.arc).toEqual({ centreRadius: 448, angleDeg: 22.5 });
     expect(def.borderFor).toEqual(["c8204-r3-curve"]);
   });
 
@@ -372,7 +372,7 @@ describe("C8238 R4 outer border (22.5°)", () => {
   test("def: no connectors, R4 arc, fits the C8235 R4 curve", () => {
     const def = getDef("c8238-r4-outer-border");
     expect(def.connectors).toEqual([]);
-    expect(def.arc).toEqual({ centreRadius: 604.5, angleDeg: 22.5 });
+    expect(def.arc).toEqual({ centreRadius: 604, angleDeg: 22.5 });
     expect(def.borderFor).toEqual(["c8235-r4-curve"]);
   });
 
@@ -402,7 +402,7 @@ describe("C8279 R1 inner border (45° section)", () => {
   test("def: no connectors, R1 arc, fits R1 curve/half/hairpin", () => {
     const def = getDef("c8279-r1-inner-border");
     expect(def.connectors).toEqual([]);
-    expect(def.arc).toEqual({ centreRadius: 136.5, angleDeg: 45 });
+    expect(def.arc).toEqual({ centreRadius: 136, angleDeg: 45 });
     expect(def.borderFor).toEqual([
       "c8202-r1-curve",
       "c8278-r1-half-curve",
@@ -430,7 +430,7 @@ describe("C8279 R1 inner border (45° section)", () => {
     const s0 = findBorderSnap(border({ pos: { x: 2, y: 1 } }), [hp])!;
     expect(s0.rotation).toBe(0);
     const SIN45 = Math.sin(Math.PI / 4);
-    const slot1 = { x: 136.5 * SIN45, y: 136.5 - 136.5 * SIN45 };
+    const slot1 = { x: 136 * SIN45, y: 136 - 136 * SIN45 };
     const s1 = findBorderSnap(border({ pos: slot1, rotation: 45 }), [hp])!;
     expect(s1.rotation).toBe(45);
     expect(s1.pos.x).toBeCloseTo(slot1.x);
@@ -451,7 +451,7 @@ describe("C8280 R2 inner border (22.5°)", () => {
   test("def: no connectors, 22.5° R2 arc, same R2 hosts as C8228/C8239", () => {
     const def = getDef("c8280-r2-inner-border");
     expect(def.connectors).toEqual([]);
-    expect(def.arc).toEqual({ centreRadius: 292.5, angleDeg: 22.5 });
+    expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 22.5 });
     expect(def.borderFor).toEqual([
       "c8206-r2-curve",
       "c8193-racing-curve",
@@ -479,7 +479,7 @@ describe("C8280 R2 inner border (22.5°)", () => {
     expect(s0.rotation).toBe(0);
     const SIN225 = Math.sin(Math.PI / 8);
     const COS225 = Math.cos(Math.PI / 8);
-    const slot1 = { x: 292.5 * SIN225, y: 292.5 * (1 - COS225) };
+    const slot1 = { x: 292 * SIN225, y: 292 * (1 - COS225) };
     const s1 = findBorderSnap(border({ pos: slot1, rotation: 22.5 }), [host])!;
     expect(s1.rotation).toBeCloseTo(22.5);
     expect(s1.pos.x).toBeCloseTo(slot1.x);
@@ -496,7 +496,7 @@ describe("inner borders across radii (C8225 / C8281 / C8282)", () => {
 
   test("C8225 R2 (45°): def + concentric snap onto a C8206", () => {
     const def = getDef("c8225-r2-inner-border");
-    expect(def.arc).toEqual({ centreRadius: 292.5, angleDeg: 45 });
+    expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 45 });
     expect(def.borderFor).toEqual([
       "c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve",
     ]);
@@ -512,7 +512,7 @@ describe("inner borders across radii (C8225 / C8281 / C8282)", () => {
 
   test("C8281 R3 (22.5°): def + concentric snap onto a C8204", () => {
     const def = getDef("c8281-r3-inner-border");
-    expect(def.arc).toEqual({ centreRadius: 448.5, angleDeg: 22.5 });
+    expect(def.arc).toEqual({ centreRadius: 448, angleDeg: 22.5 });
     expect(def.borderFor).toEqual(["c8204-r3-curve"]);
     const host: Placed = {
       uid: "c", defId: "c8204-r3-curve", pos: { x: 10, y: 20 }, rotation: 45, mates: [null, null],
@@ -526,7 +526,7 @@ describe("inner borders across radii (C8225 / C8281 / C8282)", () => {
 
   test("C8282 R4 (22.5°): def + concentric snap onto a C8235", () => {
     const def = getDef("c8282-r4-inner-border");
-    expect(def.arc).toEqual({ centreRadius: 604.5, angleDeg: 22.5 });
+    expect(def.arc).toEqual({ centreRadius: 604, angleDeg: 22.5 });
     expect(def.borderFor).toEqual(["c8235-r4-curve"]);
     const host: Placed = {
       uid: "c", defId: "c8235-r4-curve", pos: { x: -30, y: 5 }, rotation: 90, mates: [null, null],
