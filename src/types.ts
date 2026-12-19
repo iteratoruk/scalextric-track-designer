@@ -31,6 +31,8 @@ export type PieceDef = {
    *  piece whose defId is listed here — concentrically if it has `arc`, or along
    *  the edge if it has `straight`. */
   borderFor?: string[];
+  /** Works only with a Digital powerbase, so the palette lists it apart. */
+  digital?: true;
 };
 
 export type Mate = { uid: string; connectorIdx: number };

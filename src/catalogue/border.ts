@@ -232,6 +232,10 @@ const STRAIGHTS = [
   "c8246-sideswipe-narrowing",
   "c8246-sideswipe-expanding",
   "c8210-straight-crossover",
+  "c7018-start-grid",
+  "c8545-powerbase",
+  "c8211-leap-ramp",
+  "c7036-straight-lane-change",
 ];
 
 // C8240 R1 Outer Borders — 45° kerb on the outside of any R1 curve (outer edge
@@ -248,7 +252,7 @@ export const c8240: PieceDef = makeBorder({
 
 // C8228 R2 Outer Border, Kerb & Barrier — 45° kerb on the outside of any R2
 // curve (outer edge 370 mm). Ships 4 per pack; here as one placeable 45°
-// section. Fits the C8206 45° curve, the C8193 racing curve (R2 90°, two
+// section. Fits the C8206 45° curve, the C8203 racing curve (R2 90°, two
 // sections), and a run of two C8234 half-curves that together make a 45° bend.
 export const c8228: PieceDef = makeBorder({
   id: "c8228-r2-outer-border",

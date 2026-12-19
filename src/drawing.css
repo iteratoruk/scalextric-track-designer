@@ -15,6 +15,9 @@
 .piece .hatch-ground { fill: #17191b; }
 .piece .hatch { fill: #ffc20e; }
 .piece .crossing { fill: #16191c; }
+.piece .mark { fill: #f2f5f7; }
+.piece .sensor { fill: #16191c; stroke: #9aa4ad; stroke-width: 3; }
+.piece .housing { fill: #24292e; stroke: #8795a1; stroke-width: 4; }
 
 .piece .shadow { fill: #000000; fill-opacity: 0.4; }
 .piece .parapet { fill: none; stroke: #8795a1; stroke-width: 7; }

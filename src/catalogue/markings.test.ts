@@ -79,9 +79,9 @@ describe("C8246 chicanes", () => {
   });
 });
 
-test("only the chicanes and the crossroads are hatched", () => {
+test("only the chicanes, the crossroads and the leap ramp are hatched", () => {
   const hatched = catalogue.filter((d) => drawn(d, "hatch").length > 0).map((d) => d.id);
-  expect(hatched.sort()).toEqual(["c8210-straight-crossover", "c8246-sideswipe-expanding", "c8246-sideswipe-narrowing"]);
+  expect(hatched.sort()).toEqual(["c8210-straight-crossover", "c8211-leap-ramp", "c8246-sideswipe-expanding", "c8246-sideswipe-narrowing"]);
 });
 
 test("the C8210's hatching fills the square where its tracks cross, and no more", () => {

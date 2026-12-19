@@ -22,7 +22,7 @@ export function renderPiece(piece: Placed, selected: boolean): SVGGElement {
  *  hide none of its markings. */
 function halo(parts: SVGElement[], cls: string): SVGElement[] {
   return parts
-    .filter((el) => /^(body|kerb-(?!guide))/.test(el.getAttribute("class")!))
+    .filter((el) => /^(body|housing|kerb-(?!guide))/.test(el.getAttribute("class")!))
     .map((el) => {
       const copy = el.cloneNode() as SVGElement;
       copy.setAttribute("class", cls);

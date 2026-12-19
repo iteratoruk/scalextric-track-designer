@@ -67,3 +67,20 @@ export function hatchBeside(lane: Vec[]): SVGElement[] {
   }
   return [polygon(ground, "hatch-ground"), ...stripes];
 }
+
+/** Yellow and black chevrons across the whole track between two points along it,
+ *  pointing towards +x. */
+export function chevrons(x0: number, x1: number): SVGElement[] {
+  const half = TRACK_WIDTH / 2;
+  const overlap = 0.5; // so that no line shows where a stripe's two arms meet
+  const stripes: SVGElement[] = [];
+  for (const side of [-1, 1]) {
+    const arm = rectangle(x0, side * half, x1, -side * overlap);
+    const along = (p: Vec) => p.x + side * p.y;
+    for (let at = x0; at < x1 + half; at += 2 * STRIPE) {
+      const stripe = cut(cut(arm, (p) => along(p) - at), (p) => at + STRIPE - along(p));
+      if (stripe.length > 2) stripes.push(polygon(stripe, "hatch"));
+    }
+  }
+  return [box(x0, -half, x1, half, "hatch-ground"), ...stripes];
+}

@@ -10,7 +10,8 @@
   #plan { display: block; font-size: 4mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 
   /* Just short of the paper, as rounding up would add a blank page. */
-  #plan .page { padding: 10mm; break-after: page; }
+  /* A long list runs on to more pages, each with the same margins. */
+  #plan .page { padding: 10mm; break-after: page; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   #plan .page:first-of-type { height: 209.5mm; overflow: hidden; }
   #plan.portrait .page:first-of-type { height: 296.5mm; }
   #plan .page:last-child { break-after: auto; }

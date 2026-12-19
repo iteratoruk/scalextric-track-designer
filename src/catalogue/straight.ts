@@ -13,6 +13,12 @@ interface StraightOptions {
   length: number;
   /** For a C8246 chicane: the end at which its lanes are closed up. */
   narrowEnd?: 0 | 1;
+  /** Lanes besides the two that run from end to end. */
+  crossings?: Vec[][];
+  /** Anything painted on the track, under its lanes. */
+  markings?: () => SVGElement[];
+  /** Anything let into it, over its lanes. */
+  fittings?: () => SVGElement[];
 }
 
 export function makeStraight(opts: StraightOptions): PieceDef {
@@ -38,10 +44,12 @@ export function makeStraight(opts: StraightOptions): PieceDef {
         box(0, -W / 2, LEN, W / 2, "body"),
         // The real chicanes are sold hatched and plain; hatched is easier to spot.
         ...(swerve ? hatchBeside(swerve) : []),
+        ...(opts.markings?.() ?? []),
         ...lanes([
           `M 0 ${-SLOT_OFFSET} L ${LEN} ${-SLOT_OFFSET}`,
-          `M ${inner.map((p) => `${p.x} ${p.y}`).join(" L ")}`,
+          ...[inner, ...(opts.crossings ?? [])].map((l) => `M ${l.map((p) => `${p.x} ${p.y}`).join(" L ")}`),
         ]),
+        ...(opts.fittings?.() ?? []),
         ...seams([conn0, conn1]),
       ];
     },
@@ -50,7 +58,7 @@ export function makeStraight(opts: StraightOptions): PieceDef {
 
 /** A lane that sweeps across from one offset to another in an S, as on the real
  *  chicane, leaving each end square. */
-function swervingLane(len: number, y0: number, y1: number): Vec[] {
+export function swervingLane(len: number, y0: number, y1: number): Vec[] {
   return Array.from({ length: SWERVE_POINTS + 1 }, (_, i) => {
     const t = i / SWERVE_POINTS;
     return { x: len * t, y: y0 + (y1 - y0) * smooth(t) };

@@ -6,9 +6,9 @@ import { describePiece, matches, pieceGroups, usedCounts } from "./pieces";
 const idsIn = (title: string) => pieceGroups(catalogue).find((g) => g.title === title)!.defs.map((d) => d.id);
 
 describe("palette groups", () => {
-  test("straights, curves, crossings, then borders, with every piece in one of them", () => {
+  test("straights, curves, crossings, Digital, then borders, with every piece in one of them", () => {
     const groups = pieceGroups(catalogue);
-    expect(groups.map((g) => g.title)).toEqual(["Straights", "Curves", "Crossings", "Borders"]);
+    expect(groups.map((g) => g.title)).toEqual(["Straights", "Curves", "Crossings", "Digital", "Borders"]);
     expect(groups.flatMap((g) => g.defs).sort()).toEqual([...catalogue].sort());
   });
 
@@ -16,6 +16,8 @@ describe("palette groups", () => {
     expect(idsIn("Straights")).toContain("c8246-sideswipe-narrowing");
     expect(idsIn("Curves")).toContain("c8193-racing-curve");
     expect(idsIn("Crossings")).toEqual(["c8210-straight-crossover", "c8295-elevated-crossover"]);
+    expect(idsIn("Digital")).toEqual(["c7036-straight-lane-change"]);
+    expect(idsIn("Straights")).toContain("c7018-start-grid"); // works with either
     expect(idsIn("Borders")).toContain("c8223-half-straight-border");
   });
 });
@@ -26,7 +28,7 @@ test.each([
   ["c8204-r3-curve", "C8204", "R3 Curve", "22.5°"],
   ["c8210-straight-crossover", "C8210", "Straight Crossover", "409 mm"],
   ["c8246-sideswipe-narrowing", "C8246", "Sideswipe (narrowing)", "350 mm"],
-  ["c8193-racing-curve", "C8193", "Racing Curve", "90°"],
+  ["c8193-racing-curve", "C8203", "Racing Curve", "90°"],
   ["c8228-r2-outer-border", "C8228", "R2 Outer Border", "45°"],
   ["c8223-half-straight-border", "C8223", "Half-Straight Border", "175 mm"],
 ])("%s is listed as %s, %s, %s", (id, code, title, size) => {

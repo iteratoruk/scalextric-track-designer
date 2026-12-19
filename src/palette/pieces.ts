@@ -3,10 +3,11 @@ import type { PieceDef, Placed } from "../types";
 // What the palette says about each piece. All of it follows from the catalogue,
 // so a new piece is listed, grouped and searchable with nothing more to fill in.
 
-const GROUPS = ["Straights", "Curves", "Crossings", "Borders"] as const;
+const GROUPS = ["Straights", "Curves", "Crossings", "Digital", "Borders"] as const;
 
 function groupOf(def: PieceDef): (typeof GROUPS)[number] {
   if (def.borderFor) return "Borders";
+  if (def.digital) return "Digital";
   if (def.connectors.length > 2) return "Crossings";
   return def.arc ? "Curves" : "Straights";
 }

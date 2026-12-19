@@ -27,7 +27,8 @@ function slotsAt(def: PieceDef, idx: number): number[] {
     .filter((d) => Math.abs(d.x * Math.cos(a) + d.y * Math.sin(a)) < 0.01) // on the end face
     .map((d) => -d.x * Math.sin(a) + d.y * Math.cos(a))
     .filter((side) => Math.abs(side) < 78)
-    .sort((p, q) => p - q);
+    .sort((p, q) => p - q)
+    .filter((side, i, all) => i === 0 || side - all[i - 1]! > 0.01); // two lanes can run into one
 }
 
 function expectSlots(id: string, idx: number, want: number[]) {

@@ -24,24 +24,28 @@ for the full plan):
 | C8236 | Short Straight        | 78 × 156 mm                                          |
 | C8246 | Sideswipe (narrowing) | 350 × 156 mm; a chicane: the outer slot runs straight and the other closes up to it, leading into a right-hand C8201 |
 | C8246 | Sideswipe (expanding) | Its mirror image, leading out. Turned end for end, the pair swap jobs for a left-hand bend |
+| C7018 | Start Grid            | 175 × 156 mm, with a staggered grid box on each lane; for analogue and Digital; ships 2 per pack |
+| C8545 | Analogue Powerbase    | 175 × 156 mm, plus its sockets: about 142 mm along one side, standing out 42 mm, so it needs room there |
+| C8211 | Leap Ramp             | 350 × 156 mm in all: a 173 mm ramp up, a 53 mm gap and a 124 mm ramp down; the chevrons point the way to go; not for Digital |
 | C8202 | R1 Curve (45°)        | Outer R 214 mm, inner R 58 mm, centre-line 136 mm    |
 | C8278 | R1 Half Curve (22.5°) | Same radii as C8202; 8 pieces make a 180° hairpin    |
 | C8201 | R1 Hairpin (90°)      | R1 radius, both slots towards the outside (39 mm out and 7.5 mm in from the centre line); 2 pieces = 180°; enter/exit via C8246 sideswipes |
 | C8210 | Straight Crossover    | Two 409 mm straights at 90°, asymmetric `+`; crossing 117 mm from one end of each, 292 mm from the other; 4 connectors |
 | C8295 | Elevated Crossover    | Two 233 mm straights at 90°, one elevated; 4 connectors |
+| C7036 | Straight Lane Change  | 525 × 156 mm; Digital only; cars enter at the end with the two sensor dots, and can cross either way |
 | C8206 | R2 Curve (45°)        | Outer R 370 mm, inner R 214 mm, centre-line 292 mm   |
 | C8234 | R2 Half Curve (22.5°) | Same radii as C8206; 8 pieces make a 180° hairpin    |
 | C8204 | R3 Curve (22.5°)      | Outer R 526 mm, inner R 370 mm, centre-line 448 mm   |
 | C7017 | R3 Single Lane Inner (22.5°) | The inner half of an R3 bend: 370 to 448 mm, 78 mm wide, one slot that runs on from the inner slot of two-lane track; ships 4 per pack |
 | C8235 | R4 Curve (22.5°)      | Outer R 682 mm, inner R 526 mm, centre-line 604 mm   |
-| C8193 | Racing Curve          | R2 radius, 90° (= 2 × C8206); slots cross over so inside lane becomes outside |
+| C8203 | Racing Curve          | R2 radius, 90° (= 2 × C8206); slots cross over so inside lane becomes outside; sold as C8193, a pack of 2 |
 | C8240 | R1 Outer Border (45°) | Kerb & barrier on the outside of an R1 curve; from R 214 mm out to 278 mm (64 mm: rumble, sand, barrier); clips concentrically to a C8202 (one section), a C8201 hairpin (two sections) or two C8278 half-curves; ships 4 per pack |
-| C8228 | R2 Outer Border (45°) | Kerb & barrier on the outside of an R2 curve; from R 370 mm, 64 mm wide; clips to a C8206, the C8193 racing curve (two sections), or two C8234 half-curves spanned as one; ships 4 per pack |
+| C8228 | R2 Outer Border (45°) | Kerb & barrier on the outside of an R2 curve; from R 370 mm, 64 mm wide; clips to a C8206, the C8203 racing curve (two sections), or two C8234 half-curves spanned as one; ships 4 per pack |
 | C8239 | R2 Outer Border (22.5°) | The 22.5° half-section for R2 bends built from C8234 half-curves; same R2 outer edge (370 mm) and 64 mm cross-section as C8228; subdivides longer hosts into more slots; ships 4 per pack |
 | C8224 | R3 Outer Border (22.5°) | Kerb & barrier on the outside of the R3 curve (C8204); from R 526 mm, 64 mm wide; joined C8204s merge into one host arc; ships 4 per pack |
 | C8238 | R4 Outer Border (22.5°) | Kerb & barrier on the outside of the R4 curve (C8235); from R 682 mm, 64 mm wide; joined C8235s merge into one host arc; ships 4 per pack |
 | C8279 | R1 Inner Border (45°) | Sand filling the hub of an R1 bend (C8202 / C8278 / C8201), from its inner edge (58 mm) to 5 mm from the centre; no kerb or barrier; the real 180° half-disc is scored at 22.5°, modelled here as the practical 45° section; ships 2 per pack |
-| C8280 | R2 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of an R2 bend (C8206 / C8234 / C8193): rumble against the 214 mm inner edge, sand, barrier, 64 mm in all; same R2 host set as C8228/C8239; ships 4 per pack |
+| C8280 | R2 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of an R2 bend (C8206 / C8234 / C8203): rumble against the 214 mm inner edge, sand, barrier, 64 mm in all; same R2 host set as C8228/C8239; ships 4 per pack |
 | C8225 | R2 Inner Border (45°) | The 45° R2 inner section; same 64 mm kerb & barrier inside the 214 mm inner edge; same R2 host set as C8280; ships 4 per pack |
 | C8281 | R3 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of the R3 curve (C8204), inside its 370 mm inner edge, 64 mm wide; ships 4 per pack |
 | C8282 | R4 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of the R4 curve (C8235), inside its 526 mm inner edge, 64 mm wide; ships 4 per pack |

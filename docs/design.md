@@ -105,7 +105,11 @@ drawings of what is on the real pieces: the C8210's yellow and black crossing, t
 C8295's corner posts, and the C8246's hatching, which fills the strip between the
 lane that swerves and the near edge. Its stripes lean the same way on both of the
 pair, although the pieces are handed. (Plain C8246s are sold too. The hatched ones
-are easier to spot.)
+are easier to spot.) The C8211's chevrons and the C7018's grid boxes both face the
+way cars go, and the C7036 has a sensor dot on each lane at the end they enter by.
+
+The C8545's sockets stand out to one side. They count as part of the piece, so they
+need floor to stand on, and a border can only go along its other side.
 
 ## Snapping
 
@@ -269,7 +273,8 @@ it never looks like part of the track; yellow and red are left to the pieces, ap
 from the red that marks an open loop or a piece that doesn't fit.
 
 The **palette** works everything out from the catalogue (`src/palette/pieces.ts`):
-which group a piece is in, its size, and what finds it. Pictures share one scale,
+which group a piece is in, its size, and what finds it. Pieces that need a Digital
+powerbase (`digital`) have a group of their own. Pictures share one scale,
 set by the longest piece. Beside each is how many the layout uses.
 
 The **status bar** suggests what can be done now, given the tool in hand and the

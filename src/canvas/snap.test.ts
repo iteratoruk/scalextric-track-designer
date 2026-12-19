@@ -222,7 +222,7 @@ describe("C8228 R2 outer border", () => {
     expect(snap!.pos.y).toBeCloseTo(400);
   });
 
-  test("offers two slots on the C8193 racing curve (R2, 90°)", () => {
+  test("offers two slots on the C8203 racing curve (R2, 90°)", () => {
     const rc: Placed = {
       uid: "rc", defId: "c8193-racing-curve", pos: { x: 0, y: 0 }, rotation: 0, mates: [null, null],
     };
