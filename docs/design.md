@@ -12,7 +12,7 @@ deployable to GitHub Pages.
 - New / Save / Load (browser storage) / Export (PNG; PDF later).
 
 Out of scope for v1: digital track features (lane changers, pit lanes, power),
-elevation, undo/redo history, multi-circuit overlays, freeform room polygons
+elevation, multi-circuit overlays, freeform room polygons
 (v1 ships with a rectangular room; rectilinear polygon editor is v2).
 
 ## Stack
@@ -233,7 +233,19 @@ counts open loops.
   piece of a chain, detach it first. Nothing snaps after a turn, because a
   detached piece still sits against its old neighbours and would be turned
   straight back; the next drag snaps it. A border on a host doesn't turn.
+- **Ctrl/Cmd+Z** → undo; **Ctrl/Cmd+Shift+Z** or **Ctrl+Y** → redo.
 - **Wheel** → zoom; **space-drag** → pan.
+
+### Undo and redo
+
+History is kept per **gesture**, not per change: one drop can add a piece, snap
+it and settle a whole circuit, and undo reverses all of that in one step. The
+store wraps each gesture in `gesture()`, or `beginGesture()` / `commitGesture()`
+for a drag, and records the track as it was beforehand, only if the gesture
+changed it. Entries are whole tracks as JSON text: small at this scale, and safe
+from later in-place edits. The last 100 are kept. New and Load can be undone.
+Selection, pan and zoom are not history. Any new way of changing the track must
+run inside a gesture, or it can't be undone.
 
 ## Persistence
 

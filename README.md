@@ -92,12 +92,13 @@ puts it on the far side). So a half-straight border clips to either side of a
   (R / Shift+R also rotate) in 22.5° steps; joined pieces turn together as one layout
 - Double-click to detach a piece from its neighbours
 - Delete / Backspace to remove the selected piece
+- Undo and redo, one step per gesture (the last 100)
 - Open-ring indicators on every unmated connector to help spot phantom gaps
 - New / Save / Load to browser `localStorage` (keyed by track name)
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
 
 Not yet implemented: PDF export, rectilinear room polygon editor, additional
-pieces, undo / redo, GitHub Pages deploy workflow.
+pieces, GitHub Pages deploy workflow.
 
 ## Stack
 
@@ -131,6 +132,8 @@ test, make it pass, open a PR.
 | Rotate (whole chain)   | ↺ / ↻ handles, or `R` / `Shift+R`      |
 | Detach from neighbours | Double-click                           |
 | Delete                 | `Delete` or `Backspace`                |
+| Undo                   | `Ctrl`/`Cmd` + `Z`                     |
+| Redo                   | `Ctrl`/`Cmd` + `Shift` + `Z`, `Ctrl` + `Y` |
 | Pan                    | Hold `Space` and drag                  |
 | Zoom                   | Mouse wheel                            |
 

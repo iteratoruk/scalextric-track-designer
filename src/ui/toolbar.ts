@@ -1,4 +1,4 @@
-import { getState, clearTrack, setTrack } from "../state/store";
+import { getState, clearTrack, setTrack, gesture } from "../state/store";
 import { saveTrack, loadTrack, listTracks } from "../state/persistence";
 import { trackFileName, trackToJson } from "../state/track-file";
 import { exportPng } from "./export";
@@ -17,7 +17,7 @@ export function mountToolbar(el: HTMLElement) {
         !confirm("Discard current track?")
       )
         return;
-      clearTrack();
+      gesture(clearTrack);
     }),
   );
 
@@ -44,7 +44,7 @@ export function mountToolbar(el: HTMLElement) {
         alert(`Not found: ${name}`);
         return;
       }
-      setTrack(track);
+      gesture(() => setTrack(track));
     }),
   );
 

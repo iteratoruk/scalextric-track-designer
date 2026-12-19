@@ -10,6 +10,11 @@ import {
   setMate,
   connectedComponent,
   newUid,
+  beginGesture,
+  commitGesture,
+  gesture,
+  undo,
+  redo,
 } from "../state/store";
 import { renderRoom } from "./room";
 import { renderPiece } from "./piece";
@@ -25,6 +30,7 @@ import {
   type BorderSnap,
 } from "./snap";
 import { isDrag } from "./drag";
+import { historyShortcut } from "./keys";
 import { getDef } from "../catalogue";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
@@ -48,6 +54,7 @@ type DragState = {
 };
 
 let dragState: DragState | null = null;
+let pressDragged = false; // whether the latest press turned into a drag
 let paletteDragActive = false;
 let panState: { startScreen: Vec; startView: { x: number; y: number } } | null = null;
 let spaceDown = false;
@@ -206,6 +213,8 @@ function pointerToWorld(ev: { clientX: number; clientY: number }): Vec {
 function attachEvents() {
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0) return;
+    finishDrag(); // a second pointer takes over: drop what the first was holding
+    pressDragged = false;
     if (spaceDown) {
       panState = {
         startScreen: { x: ev.clientX, y: ev.clientY },
@@ -262,6 +271,8 @@ function attachEvents() {
       // piece off its joints or a border off its host.
       if (!isDrag(dragState.startScreen, { x: ev.clientX, y: ev.clientY })) return;
       dragState.moved = true;
+      pressDragged = true;
+      beginGesture(); // finishDrag commits it
       // Dragging a border directly repositions it: drop its host link so it is
       // free to re-snap (to this or another host) on drop.
       const [only] = dragState.uids;
@@ -286,22 +297,21 @@ function attachEvents() {
       svg.releasePointerCapture(ev.pointerId);
       return;
     }
-    const dropped = dragState?.moved ? dragState.uids : null;
-    dragState = null;
-    if (dropped) {
-      tryChainSnap(dropped);
-      tryCloseLoops(dropped);
-    }
-    render();
+    finishDrag();
     svg.releasePointerCapture(ev.pointerId);
   });
+  // The browser can take the pointer away mid-drag (a touch turned into a
+  // scroll, say) with no pointerup. End the drag, or its gesture stays open and
+  // blocks undo.
+  svg.addEventListener("pointercancel", finishDrag);
 
-  svg.addEventListener("dblclick", (ev) => {
-    const target = (ev.target as Element).closest(".piece") as SVGGElement | null;
-    if (target) {
-      const uid = target.getAttribute("data-uid")!;
-      detach(uid);
-    }
+  // Double-click detaches. The browser never sends `dblclick` here: pressing a
+  // piece redraws it, so the element pressed is gone by release. It still counts
+  // the presses, so act on the second release, at whatever is under the pointer.
+  svg.addEventListener("mouseup", (ev) => {
+    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown) return;
+    const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".piece[data-uid]");
+    if (target) gesture(() => detach(target.getAttribute("data-uid")!));
   });
 
   svg.addEventListener(
@@ -346,10 +356,12 @@ function attachEvents() {
       rotation: 0,
       mates: new Array(def.connectors.length).fill(null),
     };
-    addPiece(piece);
-    tryChainSnap([piece.uid]);
-    tryCloseLoops([piece.uid]);
-    select(piece.uid);
+    gesture(() => {
+      addPiece(piece);
+      tryChainSnap([piece.uid]);
+      tryCloseLoops([piece.uid]);
+      select(piece.uid);
+    });
   });
 
   // Capture-phase Space handling so a focused toolbar button can't activate
@@ -389,17 +401,45 @@ function attachEvents() {
     const tag = (ev.target as HTMLElement | null)?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
 
+    const shortcut = historyShortcut(ev);
+    if (shortcut) {
+      ev.preventDefault();
+      if (shortcut === "undo") undo();
+      else redo();
+      return;
+    }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return; // the browser's: Ctrl+R reloads
+
     const { selectedUid } = getState();
     if (!selectedUid) return;
 
     if (ev.key === "Delete" || ev.key === "Backspace") {
       ev.preventDefault();
-      removePiece(selectedUid);
+      gesture(() => removePiece(selectedUid));
     } else if (ev.key === "r" || ev.key === "R") {
       ev.preventDefault();
       rotateSelected(ev.shiftKey ? -1 : +1);
     }
   });
+}
+
+/** Drop whatever is being dragged: snap it, close any loop, and record the whole
+ *  drag as one gesture. */
+function finishDrag() {
+  // Nothing held: leave the canvas alone. Redrawing on every release would
+  // replace a rotation handle mid-click, and the browser then drops the click.
+  if (!dragState) return;
+  const dropped = dragState.moved ? dragState.uids : null;
+  dragState = null;
+  if (dropped) {
+    try {
+      tryChainSnap(dropped);
+      tryCloseLoops(dropped);
+    } finally {
+      commitGesture();
+    }
+  }
+  render();
 }
 
 function tryChainSnap(componentUids: string[]) {
@@ -490,7 +530,7 @@ function rotateSelected(direction: 1 | -1) {
   turned.pieces.forEach((after, n) => {
     if (after !== track.pieces[n]) updates.set(after.uid, { pos: after.pos, rotation: after.rotation });
   });
-  if (updates.size > 0) applyUpdates(updates);
+  if (updates.size > 0) gesture(() => applyUpdates(updates));
 }
 
 function worldBbox(piece: Placed) {
