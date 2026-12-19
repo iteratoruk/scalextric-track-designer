@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+```sh
+npm run dev                                   # Vite dev server, http://localhost:5173
+npm run build                                 # tsc --noEmit, then vite build into dist/
+npm run test:run                              # one-shot Vitest run
+npm run test                                  # Vitest watch mode
+npx vitest run src/canvas/snap.test.ts        # a single test file
+npx vitest run -t "findBorderSnap"            # tests whose name matches a pattern
+```
+
+There is no separate linter; `npm run build` is the type-check gate (strict mode, `noUnusedLocals`, `noUnusedParameters`). Keep both `build` and `test:run` green. Tests live beside the code they cover as `src/**/*.test.ts`. Pushing to `main` deploys to GitHub Pages via `.github/workflows/pages.yml`.
+
+## What this is
+
+A static, framework-free TypeScript SPA for laying out Scalextric Sport track on a to-scale SVG canvas. World units are millimetres, origin is the room's top-left, angles are degrees clockwise (matching SVG `rotate()`). Manufacturer dimensions are entered unchanged; `docs/scalextric-track-sections.pdf` is the dimension reference.
+
+`docs/design.md` describes the original design and the snapping rules, but parts of it are stale (it shows a fixed two-connector tuple and 152 mm track width). `src/types.ts` is authoritative for the data model; the README catalogue table is authoritative for piece dimensions.
+
+## Architecture
+
+The domain splits into an intrinsic catalogue and a placed layout.
+
+**Catalogue (`src/catalogue/`).** A `PieceDef` is a rigid ideal: exact local-frame geometry, connectors, an SVG `render()`, `bbox`, and `rotateStep`. It carries no tolerance; tolerance belongs to joints and lives in the snap layer. Pieces are produced by factories (`makeStraight`, `makeCurve`, `makeCrossover`, `makeRacingCurve`, `makeBorder`, `makeInnerBorder`, `makeStraightBorder`). A new radius or length is normally one factory call; a new factory is justified only when rendering genuinely diverges. Every def must be added to the `catalogue` array in `src/catalogue/index.ts`, which also drives palette order and `getDef()` lookup. Piece ids are strings like `c8205-straight`; saved tracks reference them, so renaming an id breaks persisted layouts.
+
+Local-frame convention: connector 0 sits at the origin facing −x, so straights extend along +x and curves sweep clockwise toward +y. Curves expose `arc` (`centreRadius`, `angleDeg`) with the centre of curvature at `(0, centreRadius)`.
+
+**Two kinds of attachment.** Track pieces mate end-to-end through connectors, recorded symmetrically in `Placed.mates` (one slot per connector, `null` when free). Crossovers have four connectors. Borders (kerbs) have no connectors. They declare `borderFor` (host def ids) plus either `arc` (curve border, inner or outer) or `straight` (straight-edge border). A snapped border records `Placed.host` and shares the host's `pos`/`rotation`.
+
+**Snap math (`src/canvas/snap.ts`).** Pure functions and the main test target. `findSnap`/`findChainSnap` handle connector mating within `SNAP_DISTANCE`. `findBorderSnap` dispatches on border kind. For arc borders it groups hosts sharing a centre of curvature into one continuous arc and offers section-sized slots stepped from every section boundary. For straight borders it groups collinear, same-direction straights into one run (host length comes from `bbox.w`) and offers slots on either edge, the far edge via a 180° flip.
+
+**State (`src/state/store.ts`).** A mutable module-level singleton with `subscribe()`/`emit()`. `connectedComponent()` defines what moves together: the mated chain plus any borders hosted on it. Ride-along is one-directional, so dragging a border alone just repositions it. `detach()` clears mates. `persistence.ts` stores `Record<string, Track>` under the `localStorage` key `scalextric:tracks`.
+
+**Canvas (`src/canvas/canvas.ts`).** Owns pointer interaction (palette drop, drag, rotate handles, double-click detach, delete, pan/zoom), calls into `snap.ts`, and writes results back through the store. `src/ui/export.ts` rasterises the serialised SVG to PNG.
+
+## Conventions
+
+- Comments explain *why* (a manufacturer dimension, a workaround, an invariant), never restate the code.
+- When adding a catalogue piece, add its row to the README catalogue table. When adding a new snap mechanic, also describe it in `docs/design.md`.
+- Commit messages reference the issue with `Closes #N`.
