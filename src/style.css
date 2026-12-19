@@ -111,7 +111,8 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  cursor: default;
+  cursor: grab; /* empty canvas can be dragged to pan */
+  touch-action: none; /* or a touch scrolls the page instead */
   background: var(--bg);
 }
 
@@ -119,7 +120,7 @@ body {
  * win over it while Space is held. !important is the simplest way; the rules
  * only apply when the body carries the class. */
 body.pan-ready, body.pan-ready * { cursor: grab !important; }
-body.pan-ready.pan-active, body.pan-ready.pan-active * { cursor: grabbing !important; }
+body.pan-active, body.pan-active * { cursor: grabbing !important; }
 
 .room {
   fill: var(--room);

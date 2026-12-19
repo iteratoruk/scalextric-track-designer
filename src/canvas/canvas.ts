@@ -31,6 +31,7 @@ import {
 import { isDrag } from "./drag";
 import { historyShortcut } from "./keys";
 import { onScreen } from "./overlay";
+import { panned } from "./view";
 import { getDef } from "../catalogue";
 import { fitView, worldBounds } from "../layout/bounds";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
@@ -60,7 +61,10 @@ let pressDragged = false; // whether the latest press turned into a drag
 let hoveredUid: string | null = null;
 // The piece being dragged in from the palette, and where it is over the canvas.
 let paletteDrag: { defId: string; at: Vec | null } | null = null;
-let panState: { startScreen: Vec; startView: { x: number; y: number } } | null = null;
+/** A press that pans the canvas: one on empty canvas, or anywhere while Space is
+ *  held. `moved` is false until it pans, as it may still be a plain click. */
+type PanState = { start: Vec; last: Vec; moved: boolean; deselectIfClick: boolean };
+let panState: PanState | null = null;
 let spaceDown = false;
 
 export function mountCanvas(el: HTMLElement) {
@@ -312,13 +316,11 @@ function attachEvents() {
 
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0) return;
-    finishDrag(); // a second pointer takes over: drop what the first was holding
+    finishPress(); // a second pointer takes over: drop what the first was holding
     pressDragged = false;
+    const at = { x: ev.clientX, y: ev.clientY };
     if (spaceDown) {
-      panState = {
-        startScreen: { x: ev.clientX, y: ev.clientY },
-        startView: { x: view.x, y: view.y },
-      };
+      panState = { start: at, last: at, moved: true, deselectIfClick: false };
       document.body.classList.add("pan-active");
       svg.setPointerCapture(ev.pointerId);
       return;
@@ -337,31 +339,28 @@ function attachEvents() {
       dragState = {
         uids: componentUids,
         startPointer: pointerToWorld(ev),
-        startScreen: { x: ev.clientX, y: ev.clientY },
+        startScreen: at,
         startPositions,
         moved: false,
       };
       svg.setPointerCapture(ev.pointerId);
     } else {
-      select(null);
+      panState = { start: at, last: at, moved: false, deselectIfClick: true };
+      svg.setPointerCapture(ev.pointerId);
     }
   });
 
   svg.addEventListener("pointermove", (ev) => {
     if (panState) {
-      // Convert screen-pixel delta to world-unit delta using the same
-      // letterbox-aware scale as pointerToWorld, so the cursor stays under
-      // the same world point as the user drags.
-      const rect = svg.getBoundingClientRect();
-      const vbAspect = view.w / view.h;
-      const elAspect = rect.width / rect.height;
-      const pxPerWorld = elAspect > vbAspect
-        ? rect.height / view.h
-        : rect.width / view.w;
-      const dx = (ev.clientX - panState.startScreen.x) / pxPerWorld;
-      const dy = (ev.clientY - panState.startScreen.y) / pxPerWorld;
-      view.x = panState.startView.x - dx;
-      view.y = panState.startView.y - dy;
+      const now = { x: ev.clientX, y: ev.clientY };
+      if (!panState.moved) {
+        if (!isDrag(panState.start, now)) return;
+        panState.moved = true;
+        document.body.classList.add("pan-active");
+      }
+      const { last } = panState;
+      Object.assign(view, panned(view, { x: now.x - last.x, y: now.y - last.y }, pxPerMm()));
+      panState.last = now;
       setViewBox();
       return;
     }
@@ -391,19 +390,13 @@ function attachEvents() {
   });
 
   svg.addEventListener("pointerup", (ev) => {
-    if (panState) {
-      panState = null;
-      document.body.classList.remove("pan-active");
-      svg.releasePointerCapture(ev.pointerId);
-      return;
-    }
-    finishDrag();
+    finishPress();
     svg.releasePointerCapture(ev.pointerId);
   });
-  // The browser can take the pointer away mid-drag (a touch turned into a
-  // scroll, say) with no pointerup. End the drag, or its gesture stays open and
-  // blocks undo.
-  svg.addEventListener("pointercancel", finishDrag);
+  // The browser can take the pointer away mid-press (a touch turned into a
+  // scroll, say) with no pointerup. End it, or a drag's gesture stays open and
+  // blocks undo, and a pan goes on following the pointer.
+  svg.addEventListener("pointercancel", finishPress);
 
   // Double-click detaches. The browser never sends `dblclick` here: pressing a
   // piece redraws it, so the element pressed is gone by release. It still counts
@@ -524,6 +517,22 @@ function attachEvents() {
       rotateSelected(ev.shiftKey ? -1 : +1);
     }
   });
+}
+
+/** End the current press, whatever it was doing. */
+function finishPress() {
+  finishPan();
+  finishDrag();
+}
+
+/** A press on empty canvas that never moved is a click there, which deselects.
+ *  One that panned leaves the selection alone. */
+function finishPan() {
+  if (!panState) return;
+  const { moved, deselectIfClick } = panState;
+  panState = null;
+  document.body.classList.remove("pan-active");
+  if (!moved && deselectIfClick) select(null);
 }
 
 /** Drop whatever is being dragged: snap it, close any loop, and record the whole

@@ -139,7 +139,7 @@ test, make it pass, open a PR.
 | Delete                 | `Delete` or `Backspace`                |
 | Undo                   | `Ctrl`/`Cmd` + `Z`                     |
 | Redo                   | `Ctrl`/`Cmd` + `Shift` + `Z`, `Ctrl` + `Y` |
-| Pan                    | Hold `Space` and drag                  |
+| Pan                    | Drag empty canvas, or hold `Space` and drag anywhere |
 | Zoom                   | Mouse wheel                            |
 | Zoom to fit            | `F`, or the toolbar button             |
 

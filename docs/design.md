@@ -228,7 +228,9 @@ counts open loops.
   straight back; the next drag snaps it. A border on a host doesn't turn.
 - **Ctrl/Cmd+Z** → undo; **Ctrl/Cmd+Shift+Z** or **Ctrl+Y** → redo.
 - **Escape** → deselect.
-- **Wheel** → zoom; **space-drag** → pan.
+- **Wheel** → zoom.
+- **Drag empty canvas** → pan, leaving the selection alone; a plain click there
+  deselects. **Space-drag** pans from anywhere, even over track.
 - **F**, or the toolbar button → zoom to fit: the whole room, and any piece lying
   outside it, with a 300 mm margin. It is also the view the app opens with.
 
