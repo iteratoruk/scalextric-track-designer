@@ -33,6 +33,7 @@ import { isDrag } from "./drag";
 import { historyShortcut } from "./keys";
 import { onScreen } from "./overlay";
 import { getDef } from "../catalogue";
+import { fitView, worldBounds } from "../layout/bounds";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
 import type { Placed, Vec } from "../types";
@@ -44,7 +45,7 @@ let svg: SVGSVGElement;
 let roomLayer: SVGGElement;
 let pieceLayer: SVGGElement;
 let overlayLayer: SVGGElement;
-const view = { x: -300, y: -300, w: 4600, h: 3600 };
+const view = fitView(getState().track);
 
 type DragState = {
   uids: string[];
@@ -84,6 +85,13 @@ export function mountCanvas(el: HTMLElement) {
 
 export function getSvg(): SVGSVGElement {
   return svg;
+}
+
+/** Bring the whole layout back into view: the room, and any piece outside it. */
+export function zoomToFit() {
+  Object.assign(view, fitView(getState().track));
+  setViewBox();
+  renderOverlay();
 }
 
 function viewBoxString() {
@@ -428,10 +436,18 @@ function attachEvents() {
     }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return; // the browser's: Ctrl+R reloads
 
+    if (ev.key === "f" || ev.key === "F") {
+      ev.preventDefault();
+      zoomToFit();
+      return;
+    }
+
     const { selectedUid } = getState();
     if (!selectedUid) return;
 
-    if (ev.key === "Delete" || ev.key === "Backspace") {
+    if (ev.key === "Escape") {
+      select(null);
+    } else if (ev.key === "Delete" || ev.key === "Backspace") {
       ev.preventDefault();
       gesture(() => removePiece(selectedUid));
     } else if (ev.key === "r" || ev.key === "R") {
@@ -551,30 +567,8 @@ function rotateSelected(direction: 1 | -1) {
   if (updates.size > 0) gesture(() => applyUpdates(updates));
 }
 
-function worldBbox(piece: Placed) {
-  const def = getDef(piece.defId);
-  const { x, y, w, h } = def.bbox;
-  const corners = [
-    { x, y },
-    { x: x + w, y },
-    { x: x + w, y: y + h },
-    { x, y: y + h },
-  ].map((c) => {
-    const r = rotate(c, piece.rotation);
-    return { x: piece.pos.x + r.x, y: piece.pos.y + r.y };
-  });
-  const xs = corners.map((c) => c.x);
-  const ys = corners.map((c) => c.y);
-  return {
-    x: Math.min(...xs),
-    y: Math.min(...ys),
-    w: Math.max(...xs) - Math.min(...xs),
-    h: Math.max(...ys) - Math.min(...ys),
-  };
-}
-
 function renderRotationHandles(piece: Placed): SVGGElement[] {
-  const bb = worldBbox(piece);
+  const bb = worldBounds(piece);
   const above = { x: bb.x + bb.w / 2, y: bb.y };
   return [
     makeHandle(above, -1, () => rotateSelected(-1)),

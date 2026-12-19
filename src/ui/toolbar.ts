@@ -1,6 +1,7 @@
 import { getState, clearTrack, setTrack, gesture } from "../state/store";
 import { saveTrack, loadTrack, listTracks } from "../state/persistence";
 import { trackFileName, trackToJson } from "../state/track-file";
+import { zoomToFit } from "../canvas/canvas";
 import { exportPng } from "./export";
 
 export function mountToolbar(el: HTMLElement) {
@@ -65,6 +66,8 @@ export function mountToolbar(el: HTMLElement) {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }),
   );
+
+  el.appendChild(makeButton("Zoom to fit", zoomToFit));
 
   const spacer = document.createElement("div");
   spacer.className = "spacer";

@@ -128,6 +128,7 @@ test, make it pass, open a PR.
 | ---------------------- | -------------------------------------- |
 | Add a piece            | Drag from the palette onto the canvas  |
 | Select                 | Click a piece                          |
+| Deselect               | `Esc`, or click empty canvas           |
 | Move                   | Drag a piece (whole chain moves)       |
 | Rotate (whole chain)   | ↺ / ↻ handles, or `R` / `Shift+R`      |
 | Detach from neighbours | Double-click                           |
@@ -136,6 +137,7 @@ test, make it pass, open a PR.
 | Redo                   | `Ctrl`/`Cmd` + `Shift` + `Z`, `Ctrl` + `Y` |
 | Pan                    | Hold `Space` and drag                  |
 | Zoom                   | Mouse wheel                            |
+| Zoom to fit            | `F`, or the toolbar button             |
 
 ## Project layout
 

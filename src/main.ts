@@ -15,7 +15,7 @@ mountToolbar(toolbar);
 
 const hint = document.createElement("span");
 hint.textContent =
-  "Drag pieces from palette · Click select · Drag chain to move · ↺/↻ or R / Shift+R to rotate · Delete · Double-click detach · Ctrl+Z undo · Space-drag pan · Wheel zoom";
+  "Drag pieces from palette · Click select · Drag chain to move · ↺/↻ or R / Shift+R to rotate · Delete · Double-click detach · Ctrl+Z undo · Esc deselect · Space-drag pan · Wheel zoom · F fit";
 
 const stats = document.createElement("span");
 stats.style.marginLeft = "auto";

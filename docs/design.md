@@ -234,7 +234,10 @@ counts open loops.
   detached piece still sits against its old neighbours and would be turned
   straight back; the next drag snaps it. A border on a host doesn't turn.
 - **Ctrl/Cmd+Z** → undo; **Ctrl/Cmd+Shift+Z** or **Ctrl+Y** → redo.
+- **Escape** → deselect.
 - **Wheel** → zoom; **space-drag** → pan.
+- **F**, or the toolbar button → zoom to fit: the whole room, and any piece lying
+  outside it, with a 300 mm margin. It is also the view the app opens with.
 
 ### Controls drawn over the track
 
