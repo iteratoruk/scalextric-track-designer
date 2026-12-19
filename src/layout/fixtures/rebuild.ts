@@ -1,12 +1,12 @@
 import { worldConnector } from "../../canvas/snap";
 import { getDef } from "../../catalogue";
 import type { Placed, Track } from "../../types";
-import { upgradeTrack } from "../../state/track-file";
+import { readTrack } from "../../state/track-file";
 import type { End } from "../closure";
 import circuit01Json from "./circuit-01.json";
 
 /** circuit-01: a layout built physically, which slots together on the floor. */
-export const circuit01 = (): Track => upgradeTrack(structuredClone(circuit01Json) as never);
+export const circuit01 = (): Track => readTrack(structuredClone(circuit01Json));
 
 /** Every joint recorded in a layout, plus any its drawing left open. */
 export function allJoints(track: Track): [End, End][] {

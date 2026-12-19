@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import type { Placed } from "../types";
+import { defaultRoom } from "../layout/room";
+import type { Placed, Track } from "../types";
 import { createStore, HISTORY_LIMIT } from "./store";
 
 const piece = (uid: string, x = 0): Placed => ({
@@ -189,5 +190,106 @@ describe("what can be undone, as listeners see it", () => {
     expect(store.canUndo()).toBe(false);
     store.commitGesture();
     expect(store.canUndo()).toBe(true);
+  });
+});
+
+describe("which saved layout is being edited", () => {
+  const layout = (name: string): Track => ({ version: 2, name, room: defaultRoom(), pieces: [] });
+  let store: ReturnType<typeof createStore>;
+  beforeEach(() => {
+    store = createStore();
+  });
+  const edit = (uid = "p") => store.gesture(() => store.addPiece(piece(uid)));
+  const open = (name: string) => store.gesture(() => store.setTrack(layout(name), name));
+
+  test("none, until it is saved or a saved one is opened", () => {
+    expect(store.savedAs()).toBeNull();
+    store.markSaved("attic");
+    expect(store.savedAs()).toBe("attic");
+    expect(store.getState().track.name).toBe("attic");
+    open("loft");
+    expect(store.savedAs()).toBe("loft");
+  });
+
+  test("an imported file isn't one of them, whatever its name", () => {
+    store.gesture(() => store.setTrack(layout("attic")));
+    expect(store.savedAs()).toBeNull();
+    expect(store.hasUnsavedChanges()).toBe(false);
+  });
+
+  test("changes are unsaved until saved, or undone", () => {
+    expect(store.hasUnsavedChanges()).toBe(false);
+    edit();
+    expect(store.hasUnsavedChanges()).toBe(true);
+    store.markSaved("attic");
+    expect(store.hasUnsavedChanges()).toBe(false);
+    edit("q");
+    store.undo();
+    expect(store.hasUnsavedChanges()).toBe(false);
+    store.undo();
+    expect(store.hasUnsavedChanges()).toBe(true); // back before what was saved
+  });
+
+  test("undoing past a save keeps the layout's name, so saving again goes to the same place", () => {
+    edit();
+    store.markSaved("attic");
+    store.undo();
+    expect(store.savedAs()).toBe("attic");
+    expect(store.getState().track.name).toBe("attic");
+  });
+
+  test("undoing Open goes back to the layout before, with its own name and changes", () => {
+    open("attic");
+    edit();
+    open("loft");
+    store.undo();
+    expect(store.savedAs()).toBe("attic");
+    expect(store.getState().track.name).toBe("attic");
+    expect(store.hasUnsavedChanges()).toBe(true);
+    store.redo();
+    expect(store.savedAs()).toBe("loft");
+    expect(store.hasUnsavedChanges()).toBe(false);
+  });
+
+  test("opening an identical layout can still be undone", () => {
+    open("attic");
+    store.gesture(() => store.setTrack(layout("attic")));
+    expect(store.savedAs()).toBeNull();
+    store.undo();
+    expect(store.savedAs()).toBe("attic");
+  });
+
+  test("renaming a saved layout follows through to the one being edited, and to undo", () => {
+    open("attic");
+    edit();
+    open("loft");
+    store.savedLayoutRenamed("attic", "garage");
+    expect(store.savedAs()).toBe("loft");
+    store.undo();
+    expect(store.savedAs()).toBe("garage");
+    expect(store.getState().track.name).toBe("garage");
+  });
+
+  test("a layout whose saved copy is deleted has unsaved changes and nowhere to save", () => {
+    open("attic");
+    store.savedLayoutGone("attic");
+    expect(store.savedAs()).toBeNull();
+    expect(store.hasUnsavedChanges()).toBe(true);
+  });
+
+  test("saving one layout over another leaves the other unsaved", () => {
+    open("attic");
+    open("loft");
+    store.markSaved("attic");
+    store.undo();
+    expect(store.savedAs()).toBeNull();
+    expect(store.hasUnsavedChanges()).toBe(true);
+  });
+
+  test("New starts a layout that isn't saved", () => {
+    open("attic");
+    store.gesture(() => store.clearTrack());
+    expect(store.savedAs()).toBeNull();
+    expect(store.hasUnsavedChanges()).toBe(false);
   });
 });

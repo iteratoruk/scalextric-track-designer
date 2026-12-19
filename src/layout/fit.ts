@@ -24,7 +24,7 @@ export function misfits(track: Track): Misfit[] {
 }
 
 /** A placed piece's outline, in room coordinates. */
-function worldOutline(piece: Placed): Vec[][] {
+export function worldOutline(piece: Placed): Vec[][] {
   return getDef(piece.defId).outline.map((shape) =>
     shape.map((p) => {
       const r = rotate(p, piece.rotation);

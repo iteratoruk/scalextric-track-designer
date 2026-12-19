@@ -594,7 +594,7 @@ function attachEvents() {
     "keydown",
     (ev) => {
       const tag = (ev.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || document.querySelector("dialog[open]")) return;
       if (ev.code === "Space") {
         spaceDown = true;
         document.body.classList.add("pan-ready");

@@ -104,7 +104,11 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Delete / Backspace to remove the selected piece
 - Undo and redo, one step per gesture (the last 100)
 - Open-ring indicators on every unmated connector to help spot phantom gaps
-- New / Save / Open to browser `localStorage` (keyed by track name)
+- Save layouts in the browser; Open lists them with a picture and when each was
+  saved, and can rename or delete them. The header shows when there are unsaved
+  changes, and New, Open and importing ask before losing them
+- Import a layout exported as JSON, from the Open list or by dropping the file on
+  the app. A file that isn't a usable layout is refused with the reason
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
 
 Not yet implemented: PDF export.
@@ -163,7 +167,7 @@ src/
   canvas/                         # SVG canvas, pointer and keys, snap math
   layout/                         # whole layouts: what is joined, closing loops, turning, bounds
   palette/                        # piece palette / drag source
-  state/                          # store with undo history, saving, JSON files
+  state/                          # store with undo history, saved layouts, JSON files
   ui/                             # header, tools, status bar, shortcuts and PNG export
   drawing.css                     # how the room and pieces look, on screen and in a PNG
   style.css                       # how the app round them looks

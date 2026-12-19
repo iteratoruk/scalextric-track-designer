@@ -1,4 +1,5 @@
 import { makeButton } from "./button";
+import { makeDialog } from "./dialog";
 
 const SHORTCUTS: [does: string, how: string][] = [
   ["Add a piece", "Drag it from the list, or press Enter on it"],
@@ -18,12 +19,7 @@ const SHORTCUTS: [does: string, how: string][] = [
 
 /** The list of shortcuts, as a dialog. Returns what opens it. */
 export function mountHelp(): () => void {
-  const dialog = document.createElement("dialog");
-  dialog.className = "help";
-  dialog.setAttribute("aria-labelledby", "help-title");
-  const title = document.createElement("h2");
-  title.id = "help-title";
-  title.textContent = "Shortcuts";
+  const dialog = makeDialog("help", "Shortcuts");
   const list = document.createElement("dl");
   for (const [does, how] of SHORTCUTS) {
     const dt = document.createElement("dt");
@@ -32,12 +28,8 @@ export function mountHelp(): () => void {
     dd.textContent = how;
     list.append(dt, dd);
   }
-  dialog.append(title, list, makeButton("Close", () => dialog.close()));
-  // A click on the backdrop counts as one on the dialog.
-  dialog.addEventListener("click", (ev) => {
-    const { left, right, top, bottom } = dialog.getBoundingClientRect();
-    if (ev.clientX < left || ev.clientX > right || ev.clientY < top || ev.clientY > bottom) dialog.close();
-  });
-  document.body.appendChild(dialog);
+  const closeButton = makeButton("Close", () => dialog.close());
+  closeButton.className = "main";
+  dialog.append(list, closeButton);
   return () => dialog.showModal();
 }

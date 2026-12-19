@@ -1,8 +1,8 @@
-import { clearTrack, gesture, getState, setTrack, subscribe } from "../state/store";
-import { saveTrack, loadTrack, listTracks } from "../state/persistence";
+import { getState, hasUnsavedChanges, subscribe } from "../state/store";
 import { trackFileName, trackToJson } from "../state/track-file";
 import { makeButton } from "./button";
 import { exportPng } from "./export";
+import { newLayout, openLayouts, save, saveAs } from "./layouts";
 
 /** The header: which layout this is, and what can be done with it as a whole. */
 export function mountToolbar(el: HTMLElement) {
@@ -14,51 +14,28 @@ export function mountToolbar(el: HTMLElement) {
   title.append(name, app);
   const showName = () => {
     const { track } = getState();
-    if (name.textContent === track.name) return;
+    const unsaved = hasUnsavedChanges();
+    const title = `${unsaved ? "* " : ""}${track.name} - Scalextric Track Designer`;
+    if (document.title === title) return;
+    document.title = title;
     name.textContent = track.name;
-    document.title = `${track.name} - Scalextric Track Designer`;
+    app.textContent = unsaved ? "Unsaved changes" : "Scalextric Track Designer";
+    app.classList.toggle("unsaved", unsaved);
   };
   showName();
   subscribe(showName);
 
   el.replaceChildren(
     title,
-    makeButton("New", newTrack),
-    makeButton("Open", openTrack),
+    makeButton("New", newLayout),
+    makeButton("Open", openLayouts),
     makeButton("Save", save),
+    makeButton("Save as", saveAs),
     makeMenu("Export", [
       ["Picture (PNG)", () => exportPng(`${getState().track.name || "track"}.png`)],
       ["Layout file (JSON)", exportJson],
     ]),
   );
-}
-
-function newTrack() {
-  if (getState().track.pieces.length > 0 && !confirm("Discard current track?")) return;
-  gesture(clearTrack);
-}
-
-function save() {
-  const { track } = getState();
-  const name = prompt("Save as:", track.name || "untitled");
-  if (!name) return;
-  saveTrack({ ...track, name });
-}
-
-function openTrack() {
-  const names = listTracks();
-  if (names.length === 0) {
-    alert("No saved tracks.");
-    return;
-  }
-  const name = prompt(`Open which?\n\n${names.join("\n")}`, names[0]);
-  if (!name) return;
-  const track = loadTrack(name);
-  if (!track) {
-    alert(`Not found: ${name}`);
-    return;
-  }
-  gesture(() => setTrack(track));
 }
 
 function exportJson() {

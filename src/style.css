@@ -57,7 +57,7 @@ button, input { font: inherit; color: inherit; }
 #toolbar strong { font-size: 25px; font-weight: 600; line-height: 1.1; }
 #toolbar h1 { font-size: 15px; font-weight: 400; color: var(--muted); }
 
-#toolbar button, #toolbar summary, .help button {
+#toolbar button, #toolbar summary, dialog button {
   height: 44px;
   padding: 0 14px;
   display: flex;
@@ -67,7 +67,8 @@ button, input { font: inherit; color: inherit; }
   font-weight: 500;
   cursor: pointer;
 }
-#toolbar button:hover { background: var(--accent-soft); }
+#toolbar h1.unsaved { color: var(--danger); font-weight: 500; }
+#toolbar button:hover, dialog button:hover { background: var(--accent-soft); }
 
 .menu { position: relative; margin-left: 8px; }
 #toolbar .menu summary { list-style: none; background: var(--accent); color: #ffffff; user-select: none; }
@@ -228,17 +229,54 @@ body.pan-active, body.pan-active * { cursor: grabbing !important; }
 }
 #statusbar .hint { flex: 1; }
 #statusbar .warning { color: var(--danger); font-weight: 600; }
+#statusbar .warning:empty { display: none; }
 #statusbar > :not(.hint) { white-space: nowrap; }
 
-/* Shortcuts */
+/* Dialogs */
 
-.help { width: min(560px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); color: var(--ink); }
-.help::backdrop { background: rgb(28 39 51 / 0.45); }
-.help h2 { margin: 0 0 12px; font-size: 26px; font-weight: 600; }
+dialog { padding: 24px; border: 1px solid var(--line); color: var(--ink); }
+dialog::backdrop { background: rgb(28 39 51 / 0.45); }
+dialog h2 { margin: 0 0 12px; font-size: 26px; font-weight: 600; }
+dialog p { margin: 0 0 20px; }
+dialog input { height: 44px; padding: 0 10px; border: 1px solid var(--muted); background: var(--panel); }
+dialog input:focus-visible { outline-offset: 0; }
+dialog button:focus-visible { outline-offset: 2px; }
+dialog button.main { background: var(--accent); color: #ffffff; }
+dialog button.main:hover { background: #0d3396; }
+dialog button.danger { background: var(--danger); color: #ffffff; }
+dialog button.danger:hover { background: #8c1010; }
+dialog button.main:disabled { background: #a3afba; cursor: default; }
+.actions { display: flex; gap: 8px; }
+
+.question { width: min(440px, calc(100vw - 32px)); }
+.question label { display: block; margin-bottom: 20px; font-weight: 500; }
+.question input { display: block; width: 100%; margin-top: 4px; font-weight: 400; }
+
+.layouts { width: min(680px, calc(100vw - 32px)); }
+.layouts ul { margin: 0 0 20px; padding: 0; max-height: 60vh; overflow-y: auto; list-style: none; border-top: 1px solid var(--line); }
+.layouts li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.layouts .none { padding: 20px 0; color: var(--muted); }
+.layouts form { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
+.layouts form input { flex: 1; min-width: 0; }
+.layouts form p { flex-basis: 100%; margin: 0; color: var(--danger); font-weight: 500; }
+.layouts form p:empty { display: none; }
+.layouts li button:focus-visible { outline-offset: -3px; }
+.layouts .choose { flex: 1; min-width: 0; height: auto; padding: 8px; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; text-align: left; }
+.layouts .choose:disabled { background: none; color: inherit; cursor: default; }
+.layouts .name { display: block; font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.layouts .detail { display: block; font-weight: 400; color: var(--muted); }
+.picture { display: block; width: 132px; height: 88px; }
+.picture .floor { fill: #ffffff; fill-rule: evenodd; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.picture .track { fill: #3a4047; }
+.picture .borders { fill: #e0c78f; }
+
+.help { width: min(560px, calc(100vw - 32px)); }
 .help dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 24px; margin: 0 0 20px; }
 .help dt { font-weight: 500; }
 .help dd { margin: 0; color: var(--muted); }
-dialog.help button { background: var(--accent); color: #ffffff; }
+
+body.file-over #canvas-host { box-shadow: inset 0 0 0 4px var(--accent); }
+body.file-over #canvas-host svg { pointer-events: none; opacity: 0.6; }
 
 @media (max-width: 900px) {
   #app { grid-template-columns: 44px minmax(0, 1fr) 216px; }

@@ -358,11 +358,32 @@ from later in-place edits. The last 100 are kept. New and Open can be undone.
 Selection, pan and zoom are not history. Any new way of changing the track must
 run inside a gesture, or it can't be undone.
 
-## Persistence
+## Saving and opening
 
-- `localStorage` key: `scalextric:tracks` → `Record<string, Track>` (name → track).
-- Save prompts for a name; Open prompts with a list of the saved ones.
-- New clears the canvas, after confirming if there are any pieces on it.
+Saved layouts live in `localStorage` under `scalextric:tracks`, as a record from
+name to track, each with a `savedAt` time (`src/state/library.ts`). Layouts saved
+before times were kept have none, and still open.
+
+**Which saved layout is being edited** is held in the store, not guessed from the
+name: an imported file can share a name with a saved layout and not be it. New and
+Open can be undone, so each step of history carries the layout it belongs to.
+Undoing Open therefore puts back the old layout's name and its place to save as
+well as its track, and Save can't write one layout over another. Saving and
+renaming aren't gestures, so undo doesn't reverse them.
+
+**Unsaved changes** means the track differs from what was last saved, opened or
+started, so undoing back to that point clears it. New, Open and Import ask first.
+
+**Reading a layout**, from a file or from storage, goes through `readTrack`
+(`src/state/track-file.ts`), which upgrades old versions and checks that the
+layout holds together: known pieces, the right number of ends, joins recorded by
+both pieces. The rest of the app relies on that, so nothing should put a layout in
+the store without it. Anything wrong is a `LayoutError`, worded for the person
+opening it, and the layout on the canvas is left alone.
+
+Dialogs (`src/ui/dialog.ts`) give their answer as soon as a button is pressed, not
+on the `close` event: browsers delay that in a tab that isn't showing, and a save
+waiting on it could be lost.
 
 ## Export
 

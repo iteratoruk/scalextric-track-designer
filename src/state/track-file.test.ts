@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import type { Track } from "../types";
 import { rectangularRoom } from "../layout/room";
-import { trackFileName, trackFromJson, trackToJson, upgradeTrack } from "./track-file";
+import { circuit01 } from "../layout/fixtures/rebuild";
+import { readTrack, trackFileName, trackFromJson, trackToJson } from "./track-file";
 
 // A layout file is a record of a layout: what was placed where and what joins
 // what. Reading it back must give the same layout, so it can serve as a fixture.
@@ -75,7 +76,7 @@ describe("layouts saved before rooms could be other shapes", () => {
   const old = { version: 1 as const, name: "old", room: { w: 5000, h: 2500 }, pieces: layout().pieces };
 
   test("load with their room as one rectangle, and everything else unchanged", () => {
-    expect(upgradeTrack(structuredClone(old))).toEqual({
+    expect(readTrack(structuredClone(old))).toEqual({
       ...old,
       version: 2,
       room: [{ op: "add", x: 0, y: 0, w: 5000, h: 2500 }],
@@ -87,6 +88,51 @@ describe("layouts saved before rooms could be other shapes", () => {
   });
 
   test("a current layout is left as it is", () => {
-    expect(upgradeTrack(layout())).toEqual(layout());
+    expect(readTrack(layout())).toEqual(layout());
+  });
+});
+
+describe("a file that isn't a layout this app can open", () => {
+  const changed = (change: (t: any) => void) => {
+    const t = layout();
+    change(t);
+    return JSON.stringify(t);
+  };
+
+  test.each<[string, string, RegExp]>([
+    ["a file that isn't JSON", "\x89PNG", /isn't a layout file/],
+    ["an empty file", "", /isn't a layout file/],
+    ["JSON that isn't a layout", '{"name":"package","version":"1.0.0"}', /isn't a layout/],
+    ["JSON that isn't even an object", "null", /isn't a layout/],
+    ["a list", "[]", /isn't a layout/],
+    ["a layout from a later version", changed((t) => (t.version = 3)), /newer version/],
+    ["a piece this version lacks", changed((t) => (t.pieces[1].defId = "c9999-loop")), /c9999-loop/],
+    ["a piece named after part of the language", changed((t) => (t.pieces[1].defId = "constructor")), /constructor/],
+    ["no name", changed((t) => delete t.name), /damaged/],
+    ["no room", changed((t) => (t.room = [])), /damaged/],
+    ["a room with no floor left", changed((t) => t.room.push({ ...t.room[0], op: "remove" })), /damaged/],
+    ["a room without a size", changed((t) => (t.room[0].w = "wide")), /damaged/],
+    ["a piece that is nowhere", changed((t) => delete t.pieces[0].pos), /damaged/],
+    ["a piece with no rotation", changed((t) => (t.pieces[0].rotation = null)), /damaged/],
+    ["two pieces with one identity", changed((t) => (t.pieces[1].uid = "p1")), /damaged/],
+    ["a piece with too few ends", changed((t) => t.pieces[0].mates.pop()), /damaged/],
+    ["a join to a missing piece", changed((t) => (t.pieces[0].mates[1].uid = "gone")), /damaged/],
+    ["a join to an end that doesn't exist", changed((t) => (t.pieces[0].mates[1].connectorIdx = 7)), /damaged/],
+    ["a join one piece knows nothing of", changed((t) => (t.pieces[0].mates[1] = null)), /damaged/],
+    ["a border on a missing piece", changed((t) => (t.pieces[2].host = "gone")), /damaged/],
+  ])("%s is refused, saying why", (_, text, why) => {
+    expect(() => trackFromJson(text)).toThrow(why);
+  });
+
+  test("several unknown pieces are each named once", () => {
+    const text = changed((t) => {
+      t.pieces[0].defId = t.pieces[1].defId = "c9999-loop";
+      t.pieces[2].defId = "c9998-jump";
+    });
+    expect(() => trackFromJson(text)).toThrow(/c9999-loop, c9998-jump/);
+  });
+
+  test("a real circuit is accepted", () => {
+    expect(trackFromJson(trackToJson(circuit01()))).toEqual(circuit01());
   });
 });

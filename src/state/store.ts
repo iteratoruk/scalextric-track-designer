@@ -8,6 +8,19 @@ type State = {
   selectedUid: string | null;
 };
 
+/** The layout being edited, as against its state at one moment. Undo can go back
+ *  past Open to another layout, so each step of history says which it belongs to. */
+type Doc = {
+  /** The saved layout that Save writes to, or null if it has none yet. */
+  savedAs: string | null;
+  /** The track as JSON when it was last saved, opened or started. Null if what
+   *  was saved is gone. */
+  clean: string | null;
+};
+type Step = { doc: Doc; track: string };
+
+const blankTrack = (): Track => ({ version: 2, name: "untitled", room: defaultRoom(), pieces: [] });
+
 type Listener = (state: State) => void;
 
 /** How many gestures can be undone. */
@@ -15,9 +28,11 @@ export const HISTORY_LIMIT = 100;
 
 export function createStore() {
   const state: State = {
-    track: { version: 2, name: "untitled", room: defaultRoom(), pieces: [] },
+    track: blankTrack(),
     selectedUid: null,
   };
+
+  let doc: Doc = { savedAs: null, clean: JSON.stringify(state.track) };
 
   const listeners = new Set<Listener>();
 
@@ -36,21 +51,16 @@ export function createStore() {
     for (const fn of listeners) fn(state);
   }
 
-  function setTrack(track: Track) {
+  /** Open a layout. `savedAs` is its name among the saved ones, if it is one. */
+  function setTrack(track: Track, savedAs: string | null = null) {
     state.track = track;
+    doc = { savedAs, clean: JSON.stringify(track) };
     state.selectedUid = null;
     emit();
   }
 
   function clearTrack() {
-    state.track = {
-      version: 2,
-      name: "untitled",
-      room: defaultRoom(),
-      pieces: [],
-    };
-    state.selectedUid = null;
-    emit();
+    setTrack(blankTrack());
   }
 
   /** Add a rectangle to the room, or cut it out. */
@@ -138,25 +148,29 @@ export function createStore() {
 
   // ---------------------------------------------------------------------------
   // History: one entry per gesture. A gesture (a drop, a whole drag, a rotation)
-  // makes several changes, and undo reverses them together. Entries are the track
-  // as JSON text, which later in-place edits cannot alter.
+  // makes several changes, and undo reverses them together. Entries hold the
+  // track as JSON text, which later in-place edits cannot alter.
 
-  const past: string[] = [];
-  const future: string[] = [];
+  const past: Step[] = [];
+  const future: Step[] = [];
   let openGestures = 0;
-  let beforeGesture = "";
+  let beforeGesture: Step = now();
+
+  function now(): Step {
+    return { doc, track: JSON.stringify(state.track) };
+  }
 
   /** Start recording a gesture that spans several events, such as a drag. Every
    *  call must be matched by `commitGesture`; a gesture begun inside another is
    *  part of it. */
   function beginGesture() {
-    if (openGestures++ === 0) beforeGesture = JSON.stringify(state.track);
+    if (openGestures++ === 0) beforeGesture = now();
   }
 
   /** Finish a gesture, recording it only if it changed the track. */
   function commitGesture() {
     if (openGestures === 0 || --openGestures > 0) return;
-    if (JSON.stringify(state.track) !== beforeGesture) {
+    if (JSON.stringify(state.track) !== beforeGesture.track || doc.savedAs !== beforeGesture.doc.savedAs) {
       past.push(beforeGesture);
       if (past.length > HISTORY_LIMIT) past.shift();
       future.length = 0;
@@ -188,13 +202,56 @@ export function createStore() {
   const canUndo = () => openGestures === 0 && past.length > 0;
   const canRedo = () => openGestures === 0 && future.length > 0;
 
-  function step(from: string[], to: string[]): boolean {
+  function step(from: Step[], to: Step[]): boolean {
     if (openGestures > 0 || from.length === 0) return false;
-    to.push(JSON.stringify(state.track));
-    state.track = JSON.parse(from.pop()!) as Track;
+    to.push(now());
+    const step = from.pop()!;
+    doc = step.doc;
+    state.track = JSON.parse(step.track) as Track;
+    // Naming a layout isn't a change to it, so undo doesn't reverse that.
+    if (doc.savedAs !== null) state.track.name = doc.savedAs;
     if (!state.track.pieces.some((p) => p.uid === state.selectedUid)) state.selectedUid = null;
     emit();
     return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Saving: which saved layout this is, and whether it has changed since. These
+  // follow what happens to the saved layouts, so they aren't gestures.
+
+  const savedAs = () => doc.savedAs;
+  const hasUnsavedChanges = () => JSON.stringify(state.track) !== doc.clean;
+
+  /** The layout has been saved under this name, over any that had it before. */
+  function markSaved(name: string) {
+    for (const other of docsSavedAs(name)) if (other !== doc) forget(other);
+    state.track.name = name;
+    doc.savedAs = name;
+    doc.clean = JSON.stringify(state.track);
+    emit();
+  }
+
+  function savedLayoutRenamed(from: string, to: string) {
+    for (const d of docsSavedAs(from)) {
+      d.savedAs = to;
+      if (d.clean !== null) d.clean = JSON.stringify({ ...(JSON.parse(d.clean) as Track), name: to });
+    }
+    if (doc.savedAs === to) state.track.name = to;
+    emit();
+  }
+
+  function savedLayoutGone(name: string) {
+    docsSavedAs(name).forEach(forget);
+    emit();
+  }
+
+  function forget(d: Doc) {
+    d.savedAs = null;
+    d.clean = null;
+  }
+
+  function docsSavedAs(name: string): Doc[] {
+    return [...new Set([doc, ...[...past, ...future].map((s) => s.doc)])].filter((d) => d.savedAs === name);
   }
 
   return {
@@ -218,6 +275,11 @@ export function createStore() {
     redo,
     canUndo,
     canRedo,
+    savedAs,
+    hasUnsavedChanges,
+    markSaved,
+    savedLayoutRenamed,
+    savedLayoutGone,
   };
 }
 
@@ -243,6 +305,11 @@ export const {
   redo,
   canUndo,
   canRedo,
+  savedAs,
+  hasUnsavedChanges,
+  markSaved,
+  savedLayoutRenamed,
+  savedLayoutGone,
 } = createStore();
 
 export function newUid(): string {
