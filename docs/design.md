@@ -220,7 +220,9 @@ counts open loops.
 - **Click** a piece → select (highlight via stroke).
 - **Double-click** a piece → detach: clears its `mates` and marks it free to
   drag without re-snapping until released.
-- **Drag** a piece → moves it; snapping runs on drop.
+- **Drag** a piece → moves it; snapping runs on drop. A press becomes a drag only
+  after 4 px of travel on screen; until then nothing moves and a hosted border
+  stays clipped on, so a slightly unsteady click is still just a click.
 - **Delete / Backspace** → remove selected piece; clear neighbours' mates.
 - **R** → rotate selected piece by the piece's natural angle increment
   (straight: 90°; curve: 22.5°).

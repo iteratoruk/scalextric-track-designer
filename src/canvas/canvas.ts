@@ -24,6 +24,7 @@ import {
   type ChainSnap,
   type BorderSnap,
 } from "./snap";
+import { isDrag } from "./drag";
 import { getDef } from "../catalogue";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
 import type { Placed, Vec } from "../types";
@@ -40,6 +41,7 @@ const view = { x: -300, y: -300, w: 4600, h: 3600 };
 type DragState = {
   uids: string[];
   startPointer: Vec;
+  startScreen: Vec;
   startPositions: Map<string, Vec>;
   moved: boolean;
 };
@@ -215,10 +217,6 @@ function attachEvents() {
     if (target) {
       const uid = target.getAttribute("data-uid")!;
       select(uid);
-      // Grabbing a border directly repositions it: drop its host link so it
-      // moves alone and is free to re-snap (to this or another curve) on drop.
-      const grabbed = getState().track.pieces.find((p) => p.uid === uid);
-      if (grabbed?.host) detach(uid);
       const componentUids = connectedComponent(uid);
       const startPositions = new Map<string, Vec>();
       for (const cid of componentUids) {
@@ -228,6 +226,7 @@ function attachEvents() {
       dragState = {
         uids: componentUids,
         startPointer: pointerToWorld(ev),
+        startScreen: { x: ev.clientX, y: ev.clientY },
         startPositions,
         moved: false,
       };
@@ -256,10 +255,20 @@ function attachEvents() {
       return;
     }
     if (!dragState) return;
+    if (!dragState.moved) {
+      // Until the press becomes a drag nothing moves, so a click can't nudge a
+      // piece off its joints or a border off its host.
+      if (!isDrag(dragState.startScreen, { x: ev.clientX, y: ev.clientY })) return;
+      dragState.moved = true;
+      // Dragging a border directly repositions it: drop its host link so it is
+      // free to re-snap (to this or another host) on drop.
+      const [only] = dragState.uids;
+      const grabbed = getState().track.pieces.find((p) => p.uid === only);
+      if (dragState.uids.length === 1 && grabbed?.host) detach(grabbed.uid);
+    }
     const world = pointerToWorld(ev);
     const dx = world.x - dragState.startPointer.x;
     const dy = world.y - dragState.startPointer.y;
-    if (Math.hypot(dx, dy) > 1) dragState.moved = true;
     const updates = new Map<string, Partial<Placed>>();
     for (const uid of dragState.uids) {
       const start = dragState.startPositions.get(uid)!;
