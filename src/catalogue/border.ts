@@ -223,6 +223,16 @@ export function makeStraightBorder(opts: StraightBorderOptions): PieceDef {
   };
 }
 
+const R2_CURVES = [
+  "c8206-r2-curve",
+  "c8193-racing-curve",
+  "c8234-r2-half-curve",
+  "c7007-lane-change-curve",
+  "c7008-lane-change-curve",
+  "c7009-lane-change-curve",
+  "c7010-lane-change-curve",
+];
+
 const STRAIGHTS = [
   "c8505-extra-long-straight",
   "c8205-straight",
@@ -236,6 +246,7 @@ const STRAIGHTS = [
   "c8545-powerbase",
   "c8211-leap-ramp",
   "c7036-straight-lane-change",
+  "c7000-sensor-straight",
   "c7016-single-lane-half-straight",
 ];
 
@@ -260,7 +271,7 @@ export const c8228: PieceDef = makeBorder({
   name: "C8228 R2 Outer Border (45°)",
   centreRadius: 292,
   angleDeg: 45,
-  borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
+  borderFor: R2_CURVES,
 });
 
 // C8239 R2 Outer Border, Kerb & Barrier — the 22.5° half-section, for dressing
@@ -271,7 +282,7 @@ export const c8239: PieceDef = makeBorder({
   name: "C8239 R2 Outer Border (22.5°)",
   centreRadius: 292,
   angleDeg: 22.5,
-  borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
+  borderFor: R2_CURVES,
 });
 
 // C8224 R3 Outer Border, Kerb & Barrier — 22.5° kerb on the outside of the R3
@@ -316,7 +327,7 @@ export const c8280: PieceDef = makeInnerBorder({
   name: "C8280 R2 Inner Border (22.5°)",
   centreRadius: 292,
   angleDeg: 22.5,
-  borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
+  borderFor: R2_CURVES,
 });
 
 // C8225 R2 Inner Border, Kerb & Barrier — the 45° R2 inner section (inner edge
@@ -326,7 +337,7 @@ export const c8225: PieceDef = makeInnerBorder({
   name: "C8225 R2 Inner Border (45°)",
   centreRadius: 292,
   angleDeg: 45,
-  borderFor: ["c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve"],
+  borderFor: R2_CURVES,
 });
 
 // C8281 R3 Inner Border, Kerb & Barrier — 22.5° on the inside of the R3

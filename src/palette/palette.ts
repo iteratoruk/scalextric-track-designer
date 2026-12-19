@@ -3,7 +3,7 @@ import { catalogue } from "../catalogue";
 import { getState, subscribe } from "../state/store";
 import type { PieceDef } from "../types";
 import { icon } from "../ui/icons";
-import { describePiece, matches, pieceGroups, usedCounts } from "./pieces";
+import { availability, describePiece, matches, pieceGroups, usedCounts } from "./pieces";
 import { makeThumb } from "./thumb";
 
 /** Every picture is at this scale, so they show the pieces' relative sizes. The
@@ -57,7 +57,7 @@ export function mountPalette(el: HTMLElement) {
       count.textContent = n;
       count.classList.toggle("used", n !== "0");
       const { code, title, size } = describePiece(def);
-      row.setAttribute("aria-label", `${title}, ${code}, ${size}, ${n} used. Press Enter to add one.`);
+      row.setAttribute("aria-label", `${title}, ${code}${availability(def)}, ${size}, ${n} used. Press Enter to add one.`);
     }
   };
   showCounts();
@@ -76,7 +76,7 @@ function makeItem(def: PieceDef): { row: HTMLElement; count: HTMLElement } {
   const thumb = span("", "thumb");
   thumb.appendChild(makeThumb(def, THUMB_PX_PER_MM));
   const label = span("", "label");
-  label.append(span(title), span(code, "code"));
+  label.append(span(title), span(code + availability(def), "code"));
   const count = span("", "count");
   row.append(thumb, label, span(size, "size"), count);
 

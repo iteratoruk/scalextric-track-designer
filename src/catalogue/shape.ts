@@ -20,6 +20,19 @@ export function area(pts: Vec[]): number {
   }, 0)) / 2;
 }
 
+/** The middle of the ground those corners enclose. */
+export function centroid(pts: Vec[]): Vec {
+  let [x, y, twiceArea] = [0, 0, 0];
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length]!;
+    const cross = p.x * q.y - q.x * p.y;
+    x += (p.x + q.x) * cross;
+    y += (p.y + q.y) * cross;
+    twiceArea += cross;
+  });
+  return { x: x / (3 * twiceArea), y: y / (3 * twiceArea) };
+}
+
 /** The corners of the rectangle between two opposite ones. */
 export const rectangle = (x0: number, y0: number, x1: number, y1: number): Vec[] =>
   [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];

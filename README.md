@@ -36,6 +36,11 @@ for the full plan):
 | C7036 | Straight Lane Change  | 525 × 156 mm; Digital only; cars enter at the end with the two sensor dots, and can cross either way |
 | C7014 | Pit Lane, left hand   | Entry and exit (two palette items), each 525 mm; Digital only. One lane wide (78 mm) where it leaves the main track, two (156 mm) where the pit lane has parted |
 | C7015 | Pit Lane, right hand  | Its mirror image |
+| C7007 | Lane Change Curve (left, out to in) | R2 radius, 90° (= 2 × C8206); Digital only; discontinued. Cars enter at the end with the sensor dot |
+| C7008 | Lane Change Curve (right, out to in) | The same for a right-hand bend; discontinued |
+| C7009 | Lane Change Curve (left, in to out) | As C7007, changing the other way; discontinued |
+| C7010 | Lane Change Curve (right, in to out) | As C7008, changing the other way; discontinued |
+| C7000 | Sensor Half Straight  | 175 × 156 mm, with two sensors on each lane; Digital only; discontinued |
 | C8206 | R2 Curve (45°)        | Outer R 370 mm, inner R 214 mm, centre-line 292 mm   |
 | C8234 | R2 Half Curve (22.5°) | Same radii as C8206; 8 pieces make a 180° hairpin    |
 | C8204 | R3 Curve (22.5°)      | Outer R 526 mm, inner R 370 mm, centre-line 448 mm   |

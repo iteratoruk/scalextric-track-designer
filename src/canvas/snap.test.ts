@@ -12,6 +12,11 @@ const placed = (overrides: Partial<Placed> = {}): Placed => ({
   ...overrides,
 });
 
+const R2_HOSTS = [
+  "c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve",
+  "c7007-lane-change-curve", "c7008-lane-change-curve", "c7009-lane-change-curve", "c7010-lane-change-curve",
+];
+
 describe("rotate", () => {
   test("(1, 0) rotated 0° is unchanged", () => {
     const r = rotate({ x: 1, y: 0 }, 0);
@@ -199,15 +204,11 @@ describe("C8228 R2 outer border", () => {
     ...overrides,
   });
 
-  test("def: no connectors, R2 arc, three host types", () => {
+  test("def: no connectors, R2 arc, every R2 bend as host", () => {
     const def = getDef("c8228-r2-outer-border");
     expect(def.connectors).toEqual([]);
     expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 45 });
-    expect(def.borderFor).toEqual([
-      "c8206-r2-curve",
-      "c8193-racing-curve",
-      "c8234-r2-half-curve",
-    ]);
+    expect(def.borderFor).toEqual(R2_HOSTS);
   });
 
   test("snaps onto a single C8206 (one 45° section)", () => {
@@ -285,11 +286,7 @@ describe("C8239 R2 outer border (22.5° half-section)", () => {
     const def = getDef("c8239-r2-outer-border-half");
     expect(def.connectors).toEqual([]);
     expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 22.5 });
-    expect(def.borderFor).toEqual([
-      "c8206-r2-curve",
-      "c8193-racing-curve",
-      "c8234-r2-half-curve",
-    ]);
+    expect(def.borderFor).toEqual(R2_HOSTS);
   });
 
   test("snaps onto a single C8234 half-curve (one 22.5° section)", () => {
@@ -452,11 +449,7 @@ describe("C8280 R2 inner border (22.5°)", () => {
     const def = getDef("c8280-r2-inner-border");
     expect(def.connectors).toEqual([]);
     expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 22.5 });
-    expect(def.borderFor).toEqual([
-      "c8206-r2-curve",
-      "c8193-racing-curve",
-      "c8234-r2-half-curve",
-    ]);
+    expect(def.borderFor).toEqual(R2_HOSTS);
   });
 
   test("snaps concentrically onto a single C8234 R2 half-curve", () => {
@@ -497,9 +490,7 @@ describe("inner borders across radii (C8225 / C8281 / C8282)", () => {
   test("C8225 R2 (45°): def + concentric snap onto a C8206", () => {
     const def = getDef("c8225-r2-inner-border");
     expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 45 });
-    expect(def.borderFor).toEqual([
-      "c8206-r2-curve", "c8193-racing-curve", "c8234-r2-half-curve",
-    ]);
+    expect(def.borderFor).toEqual(R2_HOSTS);
     const host: Placed = {
       uid: "c", defId: "c8206-r2-curve", pos: { x: 50, y: 60 }, rotation: 0, mates: [null, null],
     };

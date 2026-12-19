@@ -19,6 +19,8 @@ describe("palette groups", () => {
     expect(idsIn("Digital")).toEqual([
       "c7036-straight-lane-change",
       "c7014-pit-entry-left", "c7014-pit-exit-left", "c7015-pit-entry-right", "c7015-pit-exit-right",
+      "c7007-lane-change-curve", "c7008-lane-change-curve", "c7009-lane-change-curve", "c7010-lane-change-curve",
+      "c7000-sensor-straight",
     ]);
     expect(idsIn("Straights")).toContain("c7018-start-grid"); // works with either
     expect(idsIn("Borders")).toContain("c8223-half-straight-border");
@@ -53,6 +55,10 @@ describe("finding a piece", () => {
   });
   test("by kind", () => {
     expect(found("crossings")).toEqual(idsIn("Crossings"));
+  });
+  test("those no longer sold", () => {
+    expect(found("discontinued curve")).toHaveLength(4);
+    expect(found("discontinued")).toHaveLength(5);
   });
   test("nothing", () => {
     expect(found("monorail")).toEqual([]);

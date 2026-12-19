@@ -124,6 +124,8 @@ lane that swerves and the near edge. Its stripes lean the same way on both of th
 pair, although the pieces are handed. (Plain C8246s are sold too. The hatched ones
 are easier to spot.) The C8211's chevrons and the C7018's grid boxes both face the
 way cars go, and the C7036 has a sensor dot on each lane at the end they enter by.
+The dot on the C7007 to C7010 lane change curves is our own, to show the same thing:
+turned round, an out-to-in left is drawn just like an in-to-out right.
 
 The C8545's sockets stand out to one side. They count as part of the piece, so they
 need floor to stand on, and a border can only go along its other side.
@@ -291,7 +293,8 @@ from the red that marks an open loop or a piece that doesn't fit.
 
 The **palette** works everything out from the catalogue (`src/palette/pieces.ts`):
 which group a piece is in, its size, and what finds it. Pieces that need a Digital
-powerbase (`digital`) have a group of their own. Pictures share one scale,
+powerbase (`digital`) have a group of their own, and those no longer sold
+(`discontinued`) say so there and in the printed list. Pictures share one scale,
 set by the longest piece. Beside each is how many the layout uses.
 
 The **status bar** suggests what can be done now, given the tool in hand and the

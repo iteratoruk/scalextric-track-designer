@@ -1,28 +1,30 @@
 import type { PieceDef, Connector } from "../types";
 import { bendOutline } from "./curve";
-import { lanes, path, seams } from "./draw";
+import { circle, lanes, path, seams } from "./draw";
 import { bend } from "./shape";
 import { SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
 
 const W = TRACK_WIDTH;
+const OUT = SLOT_OFFSET;
+const IN = -SLOT_OFFSET;
 const SAMPLES = 32;       // path sample points across the arc — smooth at any zoom
 
-interface RacingCurveOptions {
+interface CrossingCurveOptions {
   id: string;
   name: string;
   /** Centre-line radius in mm. Outer = centre + W/2, inner = centre − W/2. */
   centreRadius: number;
   /** Arc angle in degrees. */
   angleDeg: number;
+  /** Each lane's offset outward from the centre line, at its start and its end. */
+  lanes: [number, number][];
+  /** A sensor let into the track. */
+  sensor?: { offset: number; atDeg: number };
 }
 
-/**
- * A "racing curve" body looks identical to a regular curve of the same radius
- * and arc, but the two slots cross over the centre line midway through the
- * arc — the slot that starts on the outside finishes on the inside (and vice
- * versa). The visual is the user-facing signal that this piece swaps lanes.
- */
-export function makeRacingCurve(opts: RacingCurveOptions): PieceDef {
+/** A bend like any other of its radius and angle, but with lanes that move across
+ *  it from one side to the other. */
+export function makeCrossingCurve(opts: CrossingCurveOptions): PieceDef {
   const { id, name, centreRadius: R, angleDeg } = opts;
   const ANG = (angleDeg * Math.PI) / 180;
   const Ro = R + W / 2;
@@ -43,6 +45,11 @@ export function makeRacingCurve(opts: RacingCurveOptions): PieceDef {
     return `M ${points.join(" L ")}`;
   }
 
+  function sensor({ offset, atDeg }: { offset: number; atDeg: number }): SVGElement {
+    const a = (atDeg * Math.PI) / 180;
+    return circle((R + offset) * Math.sin(a), R - (R + offset) * Math.cos(a), 6, "sensor");
+  }
+
   return {
     id,
     name,
@@ -53,10 +60,8 @@ export function makeRacingCurve(opts: RacingCurveOptions): PieceDef {
     render() {
       return [
         path(bendOutline(R, Ro, Ri, ANG), "body"),
-        ...lanes([
-          crossingLane(R + SLOT_OFFSET, R - SLOT_OFFSET),
-          crossingLane(R - SLOT_OFFSET, R + SLOT_OFFSET),
-        ]),
+        ...lanes(opts.lanes.map(([from, to]) => crossingLane(R + from, R + to))),
+        ...(opts.sensor ? [sensor(opts.sensor)] : []),
         ...seams([conn0, conn1]),
       ];
     },
@@ -67,9 +72,38 @@ export function makeRacingCurve(opts: RacingCurveOptions): PieceDef {
 // slots crossing midway, so a car going in on the inside finishes on the
 // outside. Sold as C8193, a pack of two identical ones, which the id still says;
 // saved layouts use it.
-export const c8203: PieceDef = makeRacingCurve({
+export const c8203: PieceDef = makeCrossingCurve({
   id: "c8193-racing-curve",
   name: "C8203 Racing Curve",
   centreRadius: 292,
   angleDeg: 90,
+  lanes: [[OUT, IN], [IN, OUT]],
 });
+
+const SENSOR_DEG = 4;
+
+/** A C7007 to C7010 lane change: an R2 bend of 90° with both lanes running through
+ *  it, and a way across from one to the other. Every bend here turns right from
+ *  connector 0, so cars go through a left-hand one from connector 1. The sensor is
+ *  our own mark, on the lane that can be left, at the end cars enter by. */
+function makeLaneChangeCurve(code: string, hand: "left" | "right", from: "in" | "out"): PieceDef {
+  const [start, end] = from === "in" ? [IN, OUT] : [OUT, IN];
+  const crossing: [number, number] = hand === "right" ? [start, end] : [end, start];
+  return {
+    ...makeCrossingCurve({
+      id: `${code.toLowerCase()}-lane-change-curve`,
+      name: `${code} Lane Change Curve (${hand}, ${from} to ${from === "in" ? "out" : "in"})`,
+      centreRadius: 292,
+      angleDeg: 90,
+      lanes: [[OUT, OUT], [IN, IN], crossing],
+      sensor: { offset: start, atDeg: hand === "right" ? SENSOR_DEG : 90 - SENSOR_DEG },
+    }),
+    digital: true,
+    discontinued: true,
+  };
+}
+
+export const c7007 = makeLaneChangeCurve("C7007", "left", "out");
+export const c7008 = makeLaneChangeCurve("C7008", "right", "out");
+export const c7009 = makeLaneChangeCurve("C7009", "left", "in");
+export const c7010 = makeLaneChangeCurve("C7010", "right", "in");

@@ -4,6 +4,7 @@ import { renderRoom } from "../canvas/room";
 import { rotate } from "../canvas/snap";
 import { getDef } from "../catalogue";
 import { roomBounds } from "../layout/room";
+import { availability } from "../palette/pieces";
 import { makeThumb } from "../palette/thumb";
 import { getState } from "../state/store";
 import type { Placed, Track } from "../types";
@@ -104,7 +105,7 @@ function listOf(heading: string, entries: ListEntry[], keyClass: string): HTMLEl
         badge,
         picture,
         element("td", "code", code),
-        element("td", "name", title),
+        element("td", "name", title + availability(def)),
         element("td", "size", size),
         element("td", "count", String(count)),
       );

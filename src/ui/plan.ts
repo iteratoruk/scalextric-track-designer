@@ -1,4 +1,5 @@
 import { catalogue } from "../catalogue";
+import { centroid } from "../catalogue/shape";
 import type { Rect } from "../layout/bounds";
 import { pictureBounds } from "../layout/fit";
 import { wallLengths } from "../layout/room";
@@ -29,9 +30,7 @@ export function pieceList(pieces: Placed[]): { track: ListEntry[]; borders: List
 export function keyPoint(def: PieceDef): Vec {
   if (!def.arc) {
     if (def.connectors.length > 2) return { x: 0, y: 0 }; // where its two roads cross
-    const [shape] = def.outline;
-    const mean = (of: (p: Vec) => number) => shape.reduce((sum, p) => sum + of(p), 0) / shape.length;
-    return { x: mean((p) => p.x), y: mean((p) => p.y) };
+    return centroid(def.outline[0]!);
   }
   const { centreRadius, angleDeg } = def.arc;
   const radii = def.outline.flat().map((p) => Math.hypot(p.x, p.y - centreRadius));

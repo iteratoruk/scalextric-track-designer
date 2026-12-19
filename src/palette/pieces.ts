@@ -27,9 +27,12 @@ export function describePiece(def: PieceDef): { code: string; title: string; siz
   };
 }
 
+/** What to add after a piece's number or name, if it is no longer sold. */
+export const availability = (def: PieceDef) => (def.discontinued ? ", discontinued" : "");
+
 /** Whether a piece's number, name or kind contains every word of a search. */
 export function matches(def: PieceDef, query: string): boolean {
-  const text = `${def.name} ${groupOf(def)}`.toLowerCase();
+  const text = `${def.name} ${groupOf(def)}${availability(def)}`.toLowerCase();
   return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
 }
 

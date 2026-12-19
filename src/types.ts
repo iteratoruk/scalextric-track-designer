@@ -35,6 +35,8 @@ export type PieceDef = {
   borderFor?: string[];
   /** Works only with a Digital powerbase, so the palette lists it apart. */
   digital?: true;
+  /** No longer sold new. */
+  discontinued?: true;
 };
 
 export type Mate = { uid: string; connectorIdx: number };

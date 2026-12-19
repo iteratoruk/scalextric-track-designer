@@ -120,3 +120,15 @@ export const c8211: PieceDef = (() => {
     ],
   };
 })();
+
+// C7000 Sensor Straight — 175 mm, with two sensors on each lane.
+export const c7000: PieceDef = {
+  ...makeStraight({
+    id: "c7000-sensor-straight",
+    name: "C7000 Sensor Half Straight",
+    length: 175,
+    fittings: () => [44, 131].flatMap((x) => [-SLOT_OFFSET, SLOT_OFFSET].map((y) => circle(x, y, 6, "sensor"))),
+  }),
+  digital: true,
+  discontinued: true,
+};

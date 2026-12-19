@@ -71,3 +71,32 @@ describe("the leap ramp", () => {
     }
   });
 });
+
+describe("discontinued Digital curves", () => {
+  // Distance from the centre of the bend where the way across starts and ends, as
+  // a car meets them: a left-hand bend is entered at connector 1.
+  test.each([
+    ["c7007-lane-change-curve", 1, 331, 253],
+    ["c7008-lane-change-curve", 0, 331, 253],
+    ["c7009-lane-change-curve", 1, 253, 331],
+    ["c7010-lane-change-curve", 0, 253, 331],
+  ])("%s, entered at end %i, leads from %i to %i mm out", (id, entry, from, to) => {
+    const def = getDef(id);
+    const out = (p: { x: number; y: number }) => Math.round(Math.hypot(p.x, p.y - 292));
+    const way = corners(drawn(def, "slot")[2]!);
+    const radii = [out(way[0]!), out(way.at(-1)!)];
+    expect(entry === 0 ? radii : radii.reverse()).toEqual([from, to]);
+    // The sensor is by that end, on the lane a car leaves.
+    const { attrs } = drawn(def, "sensor")[0]!;
+    const at = { x: +attrs.cx!, y: +attrs.cy! };
+    expect(out(at)).toBe(from);
+    const end = def.connectors[entry]!.pos;
+    expect(Math.hypot(at.x - end.x, at.y - end.y)).toBeLessThan(60);
+  });
+
+  test.each(["c7007", "c7008", "c7009", "c7010"])("%s replaces two C8206s exactly", (code) => {
+    const def = getDef(`${code}-lane-change-curve`);
+    expect(def.arc).toEqual({ centreRadius: 292, angleDeg: 90 });
+    expect(def.connectors).toEqual(getDef("c8193-racing-curve").connectors);
+  });
+});

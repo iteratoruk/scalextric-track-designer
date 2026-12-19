@@ -64,6 +64,17 @@ describe("where a piece's key goes", () => {
   test.each(catalogue.map((d) => [d.id, d] as const))("on the %s itself", (_, def) => {
     expect(def.outline.some((shape) => contains(shape, keyPoint(def)))).toBe(true);
   });
+
+  test.each(catalogue.filter((d) => !d.borderFor).map((d) => [d.id, d] as const))("well inside the %s", (_, def) => {
+    const p = keyPoint(def);
+    const toEdge = (a: Vec, b: Vec) => {
+      const [dx, dy] = [b.x - a.x, b.y - a.y];
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+      return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+    };
+    const shape = def.outline.find((s) => contains(s, p))!;
+    expect(Math.min(...shape.map((a, i) => toEdge(a, shape[(i + 1) % shape.length]!)))).toBeGreaterThan(25);
+  });
 });
 
 describe("the plan's sheet", () => {
