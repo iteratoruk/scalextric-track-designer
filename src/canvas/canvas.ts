@@ -26,6 +26,7 @@ import {
 } from "./snap";
 import { isDrag } from "./drag";
 import { getDef } from "../catalogue";
+import { rotateLayout } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
 import type { Placed, Vec } from "../types";
 
@@ -106,7 +107,8 @@ function render() {
   }
   if (selectedUid) {
     const selected = track.pieces.find((p) => p.uid === selectedUid);
-    if (selected) {
+    // A hosted border can't be turned, so don't offer the handles.
+    if (selected && !selected.host) {
       for (const h of renderRotationHandles(selected)) overlayLayer.appendChild(h);
     }
   }
@@ -476,25 +478,19 @@ function applyChainSnap(snap: ChainSnap, componentUids: string[]) {
   });
 }
 
+/** Turn the selected piece and everything joined to it. It doesn't snap
+ *  afterwards: a piece taken out of a chain still sits against its old
+ *  neighbours, and a snap would turn it straight back. */
 function rotateSelected(direction: 1 | -1) {
-  const { selectedUid } = getState();
-  if (!selectedUid) return;
-  const piece = getState().track.pieces.find((p) => p.uid === selectedUid);
+  const { track, selectedUid } = getState();
+  const piece = track.pieces.find((p) => p.uid === selectedUid);
   if (!piece) return;
-  const def = getDef(piece.defId);
-  const delta = def.rotateStep * direction;
-  detach(selectedUid);
-  updatePiece(selectedUid, {
-    rotation: (piece.rotation + delta + 720) % 360,
+  const turned = rotateLayout(track, piece.uid, getDef(piece.defId).rotateStep * direction);
+  const updates = new Map<string, Partial<Placed>>();
+  turned.pieces.forEach((after, n) => {
+    if (after !== track.pieces[n]) updates.set(after.uid, { pos: after.pos, rotation: after.rotation });
   });
-  // Hosted borders share the piece's pos, so rotating them by the same delta
-  // about that shared origin keeps them concentric.
-  for (const b of getState().track.pieces) {
-    if (b.host === selectedUid) {
-      updatePiece(b.uid, { rotation: (b.rotation + delta + 720) % 360 });
-    }
-  }
-  tryChainSnap(connectedComponent(selectedUid));
+  if (updates.size > 0) applyUpdates(updates);
 }
 
 function worldBbox(piece: Placed) {

@@ -1,3 +1,4 @@
+import { componentOf } from "../layout/component";
 import type { Placed, Track, Mate } from "../types";
 
 const DEFAULT_ROOM = { w: 4000, h: 3000 };
@@ -69,24 +70,7 @@ export function applyUpdates(updates: Map<string, Partial<Placed>>) {
 }
 
 export function connectedComponent(uid: string): string[] {
-  const visited = new Set<string>();
-  const queue = [uid];
-  while (queue.length) {
-    const cur = queue.shift()!;
-    if (visited.has(cur)) continue;
-    visited.add(cur);
-    const piece = state.track.pieces.find((p) => p.uid === cur);
-    if (!piece) continue;
-    for (const m of piece.mates) {
-      if (m && !visited.has(m.uid)) queue.push(m.uid);
-    }
-  }
-  // Borders ride along with their host. One-directional on purpose: a host
-  // pulls its borders, but grabbing a border alone only moves the border.
-  for (const p of state.track.pieces) {
-    if (p.host && visited.has(p.host)) visited.add(p.uid);
-  }
-  return Array.from(visited);
+  return componentOf(state.track.pieces, uid);
 }
 
 export function removePiece(uid: string) {

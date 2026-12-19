@@ -89,7 +89,7 @@ puts it on the far side). So a half-straight border clips to either side of a
   whichever joint is closed last; a misfit too large for the joints stays open,
   ringed on the canvas with how far it is from closing
 - Click to select; visible ↺ / ↻ rotation handles on the selected piece
-  (R / Shift+R also rotate)
+  (R / Shift+R also rotate); joined pieces turn together as one layout
 - Double-click to detach a piece from its neighbours
 - Delete / Backspace to remove the selected piece
 - Open-ring indicators on every unmated connector to help spot phantom gaps
@@ -128,7 +128,7 @@ test, make it pass, open a PR.
 | Add a piece            | Drag from the palette onto the canvas  |
 | Select                 | Click a piece                          |
 | Move                   | Drag a piece (whole chain moves)       |
-| Rotate                 | ↺ / ↻ handles, or `R` / `Shift+R`      |
+| Rotate (whole chain)   | ↺ / ↻ handles, or `R` / `Shift+R`      |
 | Detach from neighbours | Double-click                           |
 | Delete                 | `Delete` or `Backspace`                |
 | Pan                    | Hold `Space` and drag                  |

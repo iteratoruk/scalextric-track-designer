@@ -224,8 +224,14 @@ counts open loops.
   after 4 px of travel on screen; until then nothing moves and a hosted border
   stays clipped on, so a slightly unsteady click is still just a click.
 - **Delete / Backspace** → remove selected piece; clear neighbours' mates.
-- **R** → rotate selected piece by the piece's natural angle increment
-  (straight: 90°; curve: 22.5°).
+- **R / Shift+R**, or the handles → turn the selected piece by its own step
+  (`rotateStep`), along with everything joined to it: a joined chain turns as one
+  layout, just as it drags as one, so rotating never breaks a joint. It turns
+  about the selected piece's lowest-numbered joined end, so turning back
+  retraces it exactly; a free piece turns about its origin. To re-orient one
+  piece of a chain, detach it first. Nothing snaps after a turn, because a
+  detached piece still sits against its old neighbours and would be turned
+  straight back; the next drag snaps it. A border on a host doesn't turn.
 - **Wheel** → zoom; **space-drag** → pan.
 
 ## Persistence
