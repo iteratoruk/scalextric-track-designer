@@ -1,5 +1,5 @@
-import { mountCanvas, onAddToRoom } from "./canvas/canvas";
-import { ROOM_GRID_MM } from "./layout/room";
+import { mountCanvas, onRoomTool } from "./canvas/canvas";
+import { FINE_ROOM_GRID_MM, ROOM_GRID_MM } from "./layout/room";
 import { mountPalette } from "./palette/palette";
 import { mountToolbar } from "./ui/toolbar";
 import { getState, subscribe } from "./state/store";
@@ -18,9 +18,10 @@ const hint = document.createElement("span");
 const usualHint =
   "Drag pieces from palette · Click select · Drag chain to move · ↺/↻ or R / Shift+R to rotate · Delete · Double-click detach · Ctrl+Z undo · Esc deselect · Drag empty canvas to pan · Wheel zoom · F fit";
 hint.textContent = usualHint;
-onAddToRoom((on) => {
-  hint.textContent = on
-    ? `Drag out a rectangle to add it to the room · Corners snap to ${ROOM_GRID_MM} mm · Space-drag pan · Esc to finish`
+onRoomTool((tool) => {
+  const what = tool === "add" ? "to add to the room" : "to cut out of the room";
+  hint.textContent = tool
+    ? `Drag out a rectangle ${what} · Corners snap to ${ROOM_GRID_MM} mm, or ${FINE_ROOM_GRID_MM} mm with Shift · Space-drag pan · Esc to finish`
     : usualHint;
 });
 

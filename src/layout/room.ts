@@ -1,8 +1,10 @@
 import type { RoomRect, Vec } from "../types";
 import type { Rect } from "./bounds";
 
-/** Rectangles drawn for the room snap to this, in mm. */
+/** Corners drawn for the room snap to this, in mm, or to the finer step for
+ *  walls that don't fall on it. */
 export const ROOM_GRID_MM = 50;
+export const FINE_ROOM_GRID_MM = 10;
 
 export function rectangularRoom(w: number, h: number): RoomRect[] {
   return [{ op: "add", x: 0, y: 0, w, h }];
@@ -20,19 +22,36 @@ export const defaultRoom = () => rectangularRoom(4000, 3000);
 export function addToRoom(room: RoomRect[], rect: Rect, hasTrack: boolean): RoomRect[] {
   const added: RoomRect = { op: "add", ...rect };
   if (!hasTrack && same(room, defaultRoom())) return [added];
-  const bigger = [...room, added];
-  return same(roomOutline(bigger), roomOutline(room)) ? room : bigger;
+  return ifDifferent(room, [...room, added]);
 }
+
+/** Cuts a rectangle out of the room. One that would change nothing, or leave no
+ *  room at all, is ignored. */
+export function removeFromRoom(room: RoomRect[], rect: Rect): RoomRect[] {
+  const smaller: RoomRect[] = [...room, { op: "remove", ...rect }];
+  return roomOutline(smaller).length === 0 ? room : ifDifferent(room, smaller);
+}
+
+const ifDifferent = (before: RoomRect[], after: RoomRect[]) =>
+  same(roomOutline(after), roomOutline(before)) ? before : after;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/** The rectangle between two dragged corners, snapped to the grid, or null if
- *  it has no area. */
-export function drawnRect(a: Vec, b: Vec): Rect | null {
-  const snap = (v: number) => Math.round(v / ROOM_GRID_MM) * ROOM_GRID_MM;
-  const [x0, x1] = [snap(a.x), snap(b.x)].sort((p, q) => p - q) as [number, number];
-  const [y0, y1] = [snap(a.y), snap(b.y)].sort((p, q) => p - q) as [number, number];
-  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+/** A dragged corner, snapped to the grid. */
+export function snapCorner(p: Vec, fine: boolean): Vec {
+  const step = fine ? FINE_ROOM_GRID_MM : ROOM_GRID_MM;
+  return { x: Math.round(p.x / step) * step, y: Math.round(p.y / step) * step };
+}
+
+/** The rectangle with these opposite corners, or null if it has no area. */
+export function rectBetween(a: Vec, b: Vec): Rect | null {
+  const rect = {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
+    w: Math.abs(a.x - b.x),
+    h: Math.abs(a.y - b.y),
+  };
+  return rect.w > 0 && rect.h > 0 ? rect : null;
 }
 
 /** The upright box round the whole room. Its top-left is the room's corner,
@@ -63,7 +82,12 @@ export function roomOutline(room: RoomRect[]): Vec[][] {
     if (i < 0 || j < 0 || i >= xs.length - 1 || j >= ys.length - 1) return false;
     const x = (xs[i]! + xs[i + 1]!) / 2;
     const y = (ys[j]! + ys[j + 1]!) / 2;
-    return room.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
+    // Applied in order, so the last rectangle to cover a cell decides.
+    let isIn = false;
+    for (const r of room) {
+      if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) isIn = r.op === "add";
+    }
+    return isIn;
   };
 
   type Edge = { from: Vec; to: Vec };

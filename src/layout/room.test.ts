@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import type { RoomRect } from "../types";
-import { addToRoom, defaultRoom, drawnRect, rectangularRoom, roomBounds, roomOutline } from "./room";
+import { addToRoom, defaultRoom, rectangularRoom, rectBetween, removeFromRoom, roomBounds, roomOutline, snapCorner } from "./room";
 
 const add = (x: number, y: number, w: number, h: number): RoomRect => ({ op: "add", x, y, w, h });
+const remove = (x: number, y: number, w: number, h: number): RoomRect => ({ op: "remove", x, y, w, h });
 const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
 /** Corners as text, starting from the top-left one, so loops compare simply. */
 const loops = (room: RoomRect[]) => roomOutline(room).map((l) => l.map((p) => `${p.x},${p.y}`).join(" "));
@@ -68,13 +69,72 @@ describe("adding to the room", () => {
   });
 });
 
+describe("removing from the room", () => {
+  const room = defaultRoom();
+
+  test("a chimney breast: a notch in one wall, still one outline", () => {
+    const got = removeFromRoom(room, rect(1500, 0, 1000, 400));
+    expect(got).toEqual([...room, remove(1500, 0, 1000, 400)]);
+    expect(loops(got)).toEqual(["0,0 1500,0 1500,400 2500,400 2500,0 4000,0 4000,3000 0,3000"]);
+  });
+
+  test("a column: an outline of its own inside the room's", () => {
+    const got = loops(removeFromRoom(room, rect(2000, 1000, 300, 300)));
+    expect(got).toHaveLength(2);
+    expect(got[0]).toBe("0,0 4000,0 4000,3000 0,3000");
+    expect(got[1]!.split(" ").sort()).toEqual(["2000,1000", "2000,1300", "2300,1000", "2300,1300"]);
+  });
+
+  test("a corner cut off, even when the rectangle reaches outside", () => {
+    expect(loops(removeFromRoom(room, rect(3000, 2000, 5000, 5000)))).toEqual([
+      "0,0 4000,0 4000,2000 3000,2000 3000,3000 0,3000",
+    ]);
+  });
+
+  test("the room's corner moves when a whole side goes", () => {
+    expect(roomBounds(removeFromRoom(room, rect(-100, -100, 600, 4000)))).toEqual(rect(500, 0, 3500, 3000));
+  });
+
+  test("a strip right across leaves two parts", () => {
+    expect(loops(removeFromRoom(room, rect(1000, 0, 500, 3000)))).toHaveLength(2);
+  });
+
+  test("the order matters: adding over a gap fills it in again", () => {
+    const holed = removeFromRoom(room, rect(2000, 1000, 300, 300));
+    const filled = addToRoom(holed, rect(2000, 1000, 300, 300), true);
+    expect(filled).toHaveLength(3);
+    expect(loops(filled)).toEqual(loops(room));
+  });
+
+  test("it carves the default room, even on an empty canvas", () => {
+    expect(addToRoom(removeFromRoom(room, rect(0, 0, 500, 500)), rect(4000, 0, 500, 500), false)).toHaveLength(3);
+  });
+
+  test("outside the room, or where it is already gone, changes nothing", () => {
+    expect(removeFromRoom(room, rect(5000, 0, 500, 500))).toBe(room);
+    const holed = removeFromRoom(room, rect(2000, 1000, 300, 300));
+    expect(removeFromRoom(holed, rect(2100, 1100, 100, 100))).toBe(holed);
+  });
+
+  test("the whole room can't be removed", () => {
+    expect(removeFromRoom(room, rect(-100, -100, 9000, 9000))).toBe(room);
+  });
+});
+
 describe("drawing a rectangle", () => {
-  test("snaps its corners to 50 mm, dragged in any direction", () => {
-    expect(drawnRect({ x: 1012, y: 988 }, { x: 2520, y: 1760 })).toEqual(rect(1000, 1000, 1500, 750));
-    expect(drawnRect({ x: 2520, y: 1760 }, { x: 1012, y: 988 })).toEqual(rect(1000, 1000, 1500, 750));
+  test("corners snap to 50 mm, or 10 mm for fine work", () => {
+    expect(snapCorner({ x: 1012, y: 988 }, false)).toEqual({ x: 1000, y: 1000 });
+    expect(snapCorner({ x: 1012, y: 988 }, true)).toEqual({ x: 1010, y: 990 });
+    expect(snapCorner({ x: -1012, y: -38 }, true)).toEqual({ x: -1010, y: -40 });
+  });
+
+  test("it can be dragged in any direction", () => {
+    const [a, b] = [{ x: 1010, y: 1000 }, { x: 2500, y: 1750 }];
+    expect(rectBetween(a, b)).toEqual(rect(1010, 1000, 1490, 750));
+    expect(rectBetween(b, a)).toEqual(rect(1010, 1000, 1490, 750));
   });
 
   test("one with no area is nothing", () => {
-    expect(drawnRect({ x: 1000, y: 1000 }, { x: 1020, y: 2000 })).toBeNull();
+    expect(rectBetween({ x: 1000, y: 1000 }, { x: 1000, y: 2000 })).toBeNull();
   });
 });

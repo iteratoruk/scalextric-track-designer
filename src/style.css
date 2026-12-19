@@ -166,6 +166,7 @@ body.pan-active, body.pan-active * { cursor: grabbing !important; }
 .piece.ghost { opacity: 0.55; pointer-events: none; }
 #canvas-host.drawing-room svg.canvas, #canvas-host.drawing-room svg.canvas * { cursor: crosshair; }
 .room-drawing { fill: rgba(74, 168, 255, 0.18); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.room-drawing.remove { fill: rgba(255, 107, 107, 0.25); stroke: var(--danger); }
 .room-drawing-label { fill: var(--text); font: 700 14px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
 .snap-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.55; vector-effect: non-scaling-stroke; pointer-events: none; }
 .snap-ring.target { fill: rgba(74, 168, 255, 0.18); stroke-width: 2.5; stroke-opacity: 1; }

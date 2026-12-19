@@ -1,7 +1,7 @@
 import {
   getState,
   subscribe,
-  addRoomRect,
+  changeRoom,
   addPiece,
   removePiece,
   select,
@@ -36,7 +36,7 @@ import { mountRulers, type Rulers } from "./ruler";
 import { panned } from "./view";
 import { getDef } from "../catalogue";
 import { fitView, worldBounds, type Rect } from "../layout/bounds";
-import { drawnRect, roomBounds } from "../layout/room";
+import { rectBetween, roomBounds, snapCorner } from "../layout/room";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
 import type { Placed, RoomRect, Vec } from "../types";
@@ -61,11 +61,13 @@ type DragState = {
 };
 
 let dragState: DragState | null = null;
-/** Whether pressing the canvas draws a rectangle to add to the room. */
-let addingToRoom = false;
-/** The rectangle being drawn, by its two dragged corners. */
+/** What pressing the canvas draws a rectangle for, when not laying track: adding
+ *  to the room, or cutting out of it. */
+type RoomTool = RoomRect["op"] | null;
+let roomTool: RoomTool = null;
+/** The rectangle being drawn, by two opposite corners, already snapped. */
 let drawing: { from: Vec; to: Vec } | null = null;
-const toolListeners: ((on: boolean) => void)[] = [];
+const toolListeners: ((tool: RoomTool) => void)[] = [];
 let pressDragged = false; // whether the latest press turned into a drag
 // The piece under the pointer, or being held: what a drag would act on.
 let hoveredUid: string | null = null;
@@ -115,20 +117,20 @@ export function zoomToFit() {
   renderOverlay();
 }
 
-/** Turn the add-to-room tool on or off. It stays on until turned off, so several
- *  rectangles can be drawn in a row. */
-export function toggleAddToRoom() {
-  addingToRoom = !addingToRoom;
+/** Pick up a room tool, or put it down if it is already in hand. It stays in hand
+ *  until then, so several rectangles can be drawn in a row. */
+export function toggleRoomTool(op: RoomRect["op"]) {
+  roomTool = roomTool === op ? null : op;
   drawing = null;
-  host.classList.toggle("drawing-room", addingToRoom);
-  if (addingToRoom) {
+  host.classList.toggle("drawing-room", roomTool !== null);
+  if (roomTool) {
     setHovered(null);
     select(null); // its handles would be in the way
   } else renderOverlay();
-  for (const fn of toolListeners) fn(addingToRoom);
+  for (const fn of toolListeners) fn(roomTool);
 }
 
-export function onAddToRoom(fn: (on: boolean) => void) {
+export function onRoomTool(fn: (tool: RoomTool) => void) {
   toolListeners.push(fn);
 }
 
@@ -234,14 +236,14 @@ function renderOverlay() {
 
 /** The rectangle being drawn for the room, with its size. */
 function renderDrawing(): SVGElement[] {
-  const rect = drawing && drawnRect(drawing.from, drawing.to);
+  const rect = drawing && rectBetween(drawing.from, drawing.to);
   if (!rect) return [];
   const box = document.createElementNS(NS, "rect");
   box.setAttribute("x", String(rect.x));
   box.setAttribute("y", String(rect.y));
   box.setAttribute("width", String(rect.w));
   box.setAttribute("height", String(rect.h));
-  box.setAttribute("class", "room-drawing");
+  box.setAttribute("class", `room-drawing ${roomTool}`);
   const g = screenGroup({ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
   const label = document.createElementNS(NS, "text");
   label.setAttribute("class", "room-drawing-label");
@@ -380,7 +382,7 @@ function pointerToWorld(ev: { clientX: number; clientY: number }): Vec {
 
 function attachEvents() {
   svg.addEventListener("pointerover", (ev) => {
-    if (dragState || panState || addingToRoom) return; // a held piece stays highlighted
+    if (dragState || panState || roomTool) return; // a held piece stays highlighted
     const target = ev.target as Element;
     // A rotation handle turns the same pieces a drag of the selection moves.
     setHovered(
@@ -406,8 +408,8 @@ function attachEvents() {
       svg.setPointerCapture(ev.pointerId);
       return;
     }
-    if (addingToRoom) {
-      const from = pointerToWorld(ev);
+    if (roomTool) {
+      const from = snapCorner(pointerToWorld(ev), ev.shiftKey);
       drawing = { from, to: from };
       svg.setPointerCapture(ev.pointerId);
       return;
@@ -452,7 +454,7 @@ function attachEvents() {
       return;
     }
     if (drawing) {
-      drawing.to = pointerToWorld(ev);
+      drawing.to = snapCorner(pointerToWorld(ev), ev.shiftKey);
       renderOverlay();
       return;
     }
@@ -498,7 +500,7 @@ function attachEvents() {
   // piece redraws it, so the element pressed is gone by release. It still counts
   // the presses, so act on the second release, at whatever is under the pointer.
   svg.addEventListener("mouseup", (ev) => {
-    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown || addingToRoom) return;
+    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown || roomTool) return;
     const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".piece[data-uid]");
     if (target) gesture(() => detach(target.getAttribute("data-uid")!));
   });
@@ -602,12 +604,12 @@ function attachEvents() {
       return;
     }
 
-    if (ev.key === "Escape" && addingToRoom) {
+    if (ev.key === "Escape" && roomTool) {
       // First drop a rectangle half-drawn, then put the tool down.
       if (drawing) {
         drawing = null;
         renderOverlay();
-      } else toggleAddToRoom();
+      } else toggleRoomTool(roomTool);
       return;
     }
 
@@ -633,12 +635,14 @@ function finishPress() {
   finishDrag();
 }
 
-/** Add the rectangle just drawn to the room, as one undoable step. */
+/** Add the rectangle just drawn to the room, or cut it out, as one undoable
+ *  step. */
 function finishDrawing() {
-  if (!drawing) return;
-  const rect = drawnRect(drawing.from, drawing.to);
+  if (!drawing || !roomTool) return;
+  const op = roomTool;
+  const rect = rectBetween(drawing.from, drawing.to);
   drawing = null;
-  if (rect) gesture(() => addRoomRect(rect));
+  if (rect) gesture(() => changeRoom(op, rect));
   else renderOverlay();
 }
 

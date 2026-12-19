@@ -42,7 +42,8 @@ attached to. A **`Track`** is a named room and the pieces placed in it, and is
 what gets saved, exported and undone. Nothing about a placement ever changes the
 piece itself.
 
-The room is an ordered list of rectangles, and its shape is what they add up to
+The room is an ordered list of rectangles, each added to it or cut out of it, and
+its shape is what is left after applying them all
 (`src/layout/room.ts`). Keeping the rectangles, rather than just the outline,
 keeps saved layouts simple and leaves room for editing them. Layouts saved as
 version 1, whose room was only a width and height, are upgraded as they load.
@@ -259,12 +260,17 @@ Snap rings are the exception: their size shows the real snap radius.
 
 ### Drawing the room
 
-The Add to room button turns on a tool that stays on until Escape, or the button
-again. Dragging out a rectangle, snapped to 50 mm, adds it to the room as one
-undoable step. The first one drawn on an empty canvas replaces the default room,
+The Add to room and Remove from room buttons each pick up a tool, which stays in
+hand until Escape, the same button, or the other one. Dragging out a rectangle
+adds it to the room, or cuts it out, as one undoable step. Corners snap to 50 mm,
+or to 10 mm while Shift is held. The first one drawn on an empty canvas replaces the default room,
 since it describes the real one; after that, or once there is track down, each
-adds to what is there. The combined shape is drawn as one outline. Track is never
-moved or removed.
+adds to what is there. Rectangles apply in order, so adding over a gap
+fills it in. One that would change nothing, or leave no room at all, is ignored.
+
+The combined shape is drawn as one outline, with another round any gap inside it,
+such as a column. Track is never moved or removed, even where the floor under it
+is cut away.
 
 ### Rulers
 

@@ -1,7 +1,7 @@
 import type { Rect } from "../layout/bounds";
 import { componentOf } from "../layout/component";
-import { addToRoom, defaultRoom } from "../layout/room";
-import type { Placed, Track, Mate } from "../types";
+import { addToRoom, defaultRoom, removeFromRoom } from "../layout/room";
+import type { Placed, RoomRect, Track, Mate } from "../types";
 
 type State = {
   track: Track;
@@ -53,9 +53,10 @@ export function createStore() {
     emit();
   }
 
-  function addRoomRect(rect: Rect) {
+  /** Add a rectangle to the room, or cut it out. */
+  function changeRoom(op: RoomRect["op"], rect: Rect) {
     const { track } = state;
-    track.room = addToRoom(track.room, rect, track.pieces.length > 0);
+    track.room = op === "add" ? addToRoom(track.room, rect, track.pieces.length > 0) : removeFromRoom(track.room, rect);
     emit();
   }
 
@@ -196,7 +197,7 @@ export function createStore() {
     subscribe,
     setTrack,
     clearTrack,
-    addRoomRect,
+    changeRoom,
     addPiece,
     updatePiece,
     applyUpdates,
@@ -219,7 +220,7 @@ export const {
   subscribe,
   setTrack,
   clearTrack,
-  addRoomRect,
+  changeRoom,
   addPiece,
   updatePiece,
   applyUpdates,

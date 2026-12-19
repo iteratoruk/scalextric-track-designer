@@ -1,7 +1,7 @@
 import { getState, clearTrack, setTrack, gesture } from "../state/store";
 import { saveTrack, loadTrack, listTracks } from "../state/persistence";
 import { trackFileName, trackToJson } from "../state/track-file";
-import { onAddToRoom, toggleAddToRoom, zoomToFit } from "../canvas/canvas";
+import { onRoomTool, toggleRoomTool, zoomToFit } from "../canvas/canvas";
 import { exportPng } from "./export";
 
 export function mountToolbar(el: HTMLElement) {
@@ -69,10 +69,12 @@ export function mountToolbar(el: HTMLElement) {
 
   el.appendChild(makeButton("Zoom to fit", zoomToFit));
 
-  const addToRoom = makeButton("Add to room", toggleAddToRoom);
-  addToRoom.setAttribute("aria-pressed", "false");
-  onAddToRoom((on) => addToRoom.setAttribute("aria-pressed", String(on)));
-  el.appendChild(addToRoom);
+  for (const [op, label] of [["add", "Add to room"], ["remove", "Remove from room"]] as const) {
+    const button = makeButton(label, () => toggleRoomTool(op));
+    button.setAttribute("aria-pressed", "false");
+    onRoomTool((tool) => button.setAttribute("aria-pressed", String(tool === op)));
+    el.appendChild(button);
+  }
 
   const spacer = document.createElement("div");
   spacer.className = "spacer";
