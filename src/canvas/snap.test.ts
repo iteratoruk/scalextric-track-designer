@@ -261,8 +261,8 @@ describe("C8228 R2 outer border", () => {
       expect(snap!.hostUid).toBe("a"); // start section owns the border
     });
 
-    test("a lone half-curve (22.5°) is too short — no snap", () => {
-      expect(findBorderSnap(border({ pos: { x: 0, y: 0 } }), [halfA])).toBeNull();
+    test("it also clips to one half-curve alone, hanging past its end", () => {
+      expect(findBorderSnap(border({ pos: { x: 0, y: 0 } }), [halfA])?.hostUid).toBe(halfA.uid);
     });
   });
 });
@@ -592,11 +592,6 @@ describe("C8223 half-straight border (edge snap)", () => {
     const s1 = findBorderSnap(border({ pos: { x: 178, y: 1 } }), [a, b])!;
     expect(s1.hostUid).toBe("b");
     expect(s1.pos.x).toBeCloseTo(175);
-  });
-
-  test("does not snap to a straight shorter than the border", () => {
-    const quarter = straight("q", "c8200-quarter-straight", { x: 0, y: 0 }); // 87 mm
-    expect(findBorderSnap(border({ pos: { x: 0, y: 0 } }), [quarter])).toBeNull();
   });
 });
 

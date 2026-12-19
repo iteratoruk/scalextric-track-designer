@@ -152,7 +152,7 @@ Borders (kerbs) don't mate end-to-end — they clip onto the outside or the insi
 of a curve, or along either edge of a straight.
 
 Real track has a gulley under each edge that borders clip into, so a border can
-go anywhere there is enough clear edge to hold it, however that edge is made up.
+go on any piece it fits, and across the joints between them.
 `findBorderSnap` works this out in three steps:
 
 1. Each host offers **edges**: stretches a border can lie along. A curve offers
@@ -167,10 +167,12 @@ go anywhere there is enough clear edge to hold it, however that edge is made up.
    border, and whole border lengths from there. The border takes the nearest one
    and belongs to the piece it starts on.
 
-A border may overrun a straight run by up to 2 mm, since two quarter straights
-come to 174 mm and the border sold for them is 175 mm. Borders aren't checked
-against each other: they rarely meet, and where they do (two in the corner of a
-crossroads, say) that is the builder's call.
+The only test is that the border fits: the right radius for a curve, or any
+straight. It can be longer than its run and hang past the end, as it can on the
+floor, so long as at least 30 mm (or 5°) of it is held. It can't hang over the
+middle of a crossroads, where the other track is. Borders aren't checked against
+each other or against the track beyond their run: they rarely clash, and where
+they do that is the builder's call.
 
 Borders are built in their host's own local frame, so overlaying the two lays the
 kerb exactly on the track's edge, outside or inside a bend. `connectedComponent`

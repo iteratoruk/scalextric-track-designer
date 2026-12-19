@@ -51,19 +51,55 @@ describe("borders along straights made of several pieces", () => {
     }
   });
 
+  // Lined up with the far end of the run, a border starts part-way along the
+  // first piece, so it only belongs to that piece if the run is unbroken.
   test("a straight laid the other way round is part of the run", () => {
-    expect(drop(LEAD, { x: 0, y: 0 }, 0, lay([HALF_STRAIGHT, `~${HALF_STRAIGHT}`]))).not.toBeNull();
+    const track = lay([HALF_STRAIGHT, `~${HALF_STRAIGHT}`, SHORT]);
+    expect(drop(LEAD, { x: 78, y: 0 }, 0, track)?.hostUid).toBe("p0");
   });
 
   test.each([-0.4, 0.4])("joints flexed by %s° don't break the run", (tilt) => {
-    expect(drop(LEAD, { x: 0, y: 0 }, 0, lay([HALF_STRAIGHT, SHORT, SHORT, SHORT], tilt))).not.toBeNull();
+    const track = lay([HALF_STRAIGHT, SHORT, SHORT, SHORT], tilt);
+    expect(drop(LEAD, { x: 59, y: 0 }, 0, track)?.hostUid).toBe("p0");
   });
 
-  test("a gap or a bend does break it", () => {
-    const apart = lay([HALF_STRAIGHT, HALF_STRAIGHT]);
-    apart[1]!.pos.x += 20;
-    expect(drop(LEAD, { x: 0, y: 0 }, 0, apart, 100)).toBeNull();
-    expect(drop(LEAD, { x: 0, y: 0 }, 0, lay([HALF_STRAIGHT, "c8234-r2-half-curve", HALF_STRAIGHT]), 100)).toBeNull();
+  test("a gap does break it", () => {
+    const apart = lay([HALF_STRAIGHT, SHORT, SHORT, SHORT]);
+    for (const p of apart.slice(1)) p.pos.x += 5;
+    expect(drop(LEAD, { x: 64, y: 0 }, 0, apart, 10)?.hostUid).not.toBe("p0");
+  });
+});
+
+describe("borders longer than the track they clip to", () => {
+  test.each([
+    ["a short straight", HALF, [SHORT], 78],
+    ["two short straights", HALF, [SHORT, SHORT], 156],
+    ["a short and a quarter", LEAD, [SHORT, QUARTER], 165],
+  ])("%s holds one by either end, on either side", (_, border, defIds, run) => {
+    const { length } = getDef(border).straight!;
+    const track = lay(["c8206-r2-curve", ...defIds, "c8206-r2-curve"]).slice(1, -1);
+    const first = track[0]!;
+    const along = (d: number) => {
+      const r = rotate({ x: d, y: 0 }, first.rotation);
+      return { x: first.pos.x + r.x, y: first.pos.y + r.y };
+    };
+    for (const [d, turn] of [[0, 0], [run - length, 0], [length, 180], [run, 180]] as const) {
+      const snap = drop(border, along(d), first.rotation + turn, track, 10)!;
+      expect(snap.pos.x).toBeCloseTo(along(d).x);
+      expect(snap.pos.y).toBeCloseTo(along(d).y);
+    }
+  });
+
+  test("a 45° border clips to a lone 22.5° curve of its radius", () => {
+    const [half] = lay(["c8234-r2-half-curve"]);
+    expect(drop("c8228-r2-outer-border", { x: 0, y: 0 }, 0, [half!])?.hostUid).toBe("p0");
+    expect(drop("c8228-r2-outer-border", { x: 0, y: 0 }, 0, lay(["c8204-r3-curve"]))).toBeNull();
+  });
+
+  test("but not by a sliver of its end", () => {
+    // Four half-straight borders come to 700 mm, leaving 2 mm for a fifth.
+    const track = lay(Array(9).fill(SHORT)); // 702 mm
+    expect(drop(HALF, { x: 700, y: 0 }, 0, track, 5)?.rotation).not.toBe(0); // only the far side
   });
 });
 
@@ -107,10 +143,13 @@ describe("borders beside a crossroads", () => {
   });
 
   test("a border never lies across the other track", () => {
-    for (let x = -117; x <= 292; x += 5) {
-      const snap = drop(HALF, { x, y: 0 }, 0, [crossroads], 400)!;
-      if (snap.rotation === 0) expect(snap.pos.x).toBeGreaterThanOrEqual(78 - 1);
-    }
+    for (const border of [HALF, LEAD])
+      for (let x = -500; x <= 300; x += 5) {
+        const { pos, rotation } = drop(border, { x, y: 0 }, 0, [crossroads], 400)!;
+        if (rotation !== 0) continue;
+        const clear = pos.x + getDef(border).straight!.length <= -78 + 0.01 || pos.x >= 78 - 0.01;
+        expect(clear).toBe(true);
+      }
   });
 
   test("an arm and the straight joined to it take one border between them", () => {

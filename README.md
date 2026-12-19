@@ -45,7 +45,7 @@ for the full plan):
 | C8225 | R2 Inner Border (45°) | The 45° R2 inner section; same 64 mm kerb & barrier inside the 214 mm inner edge; same R2 host set as C8280; ships 4 per pack |
 | C8281 | R3 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of the R3 curve (C8204), inside its 370 mm inner edge, 64 mm wide; ships 4 per pack |
 | C8282 | R4 Inner Border (22.5°) | Kerb & barrier on the **inside** edge of the R4 curve (C8235), inside its 526 mm inner edge, 64 mm wide; ships 4 per pack |
-| C8223 | Half-Straight Border | 175 mm of kerb & barrier (64 mm: rumble, sand, barrier) running alongside a **straight** edge; clips to either side of any straight run ≥ 175 mm, regardless of how the run is composed; ships 4 per pack |
+| C8223 | Half-Straight Border | 175 mm of kerb & barrier (64 mm: rumble, sand, barrier) running alongside a **straight** edge; clips to either side of any straight or mix of straights, and the arms of a crossroads; ships 4 per pack |
 | C8233 | Lead-In / Lead-Out Borders | Mirrored pair (two palette items), standard-straight length (350 mm), tapering from the full 64 mm border down to rumble and barrier alone (27 mm); same straight-edge snap as C8223; ships 2 per pack |
 
 All curves are rendered through a shared `makeCurve()` factory in
@@ -72,7 +72,7 @@ R1 bend almost to the centre, with 22.5° break-guide lines and no kerb.
 Straight borders (C8223, via the `makeStraightBorder` factory) are the linear
 counterpart: they run *alongside* either edge of a straight, or of the arms of
 the C8210 crossroads. Straights joined in a line count as one run, so a border
-fits any mix of lengths that is long enough to hold it.
+fits any mix of lengths, and can hang past the end of a short one.
 
 ## Features (so far)
 

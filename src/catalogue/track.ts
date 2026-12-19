@@ -24,7 +24,7 @@ export const RAIL_WIDTH = 15;
 export const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** Both edges of a straight piece of track running between two points. */
-export function edgesBetween(a: Vec, b: Vec): StraightEdge[] {
+export function edgesBetween(a: Vec, b: Vec): [StraightEdge, StraightEdge] {
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   const heading = (p: Vec, q: Vec) => (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
   return [

@@ -70,7 +70,8 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
       ? []
       : connectors.flatMap(({ pos }) => {
           const reach = Math.hypot(pos.x, pos.y);
-          return edgesBetween({ x: (pos.x * HALF) / reach, y: (pos.y * HALF) / reach }, pos);
+          const [out, back] = edgesBetween({ x: (pos.x * HALF) / reach, y: (pos.y * HALF) / reach }, pos);
+          return [{ ...out, blocked: "start" as const }, { ...back, blocked: "end" as const }];
         }),
     bbox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
     render() {

@@ -109,13 +109,13 @@ export type BorderSnap = {
 /** A stretch of a host that a border can lie along, followed in the direction
  *  that keeps the border on its left. Distances along it are in mm on a straight
  *  and in degrees round a curve. */
-type Edge = { uid: string; size: number; at(along: number): Pose };
+type Edge = { uid: string; size: number; blocked?: "start" | "end"; at(along: number): Pose };
 type Pose = { pos: Vec; rotation: number };
 
 const normal = (deg: number) => ((deg % 360) + 360) % 360;
 
 function straightEdges(host: Placed): Edge[] {
-  return (getDef(host.defId).edges ?? []).map(({ from, angle, length }) => {
+  return (getDef(host.defId).edges ?? []).map(({ from, angle, length, blocked }) => {
     const r = rotate(from, host.rotation);
     const start = { x: host.pos.x + r.x, y: host.pos.y + r.y };
     const rotation = normal(host.rotation + angle);
@@ -123,6 +123,7 @@ function straightEdges(host: Placed): Edge[] {
     return {
       uid: host.uid,
       size: length,
+      blocked,
       at: (along) => ({ pos: { x: start.x + along * d.x, y: start.y + along * d.y }, rotation }),
     };
   });
@@ -184,15 +185,17 @@ function runsOf(edges: Edge[]): Edge[][] {
   return [...open, ...circles.map((run) => [...run, ...run])];
 }
 
-/** How far a border may overrun the straights it lies along, in mm. Two quarter
- *  straights are 1 mm short of the half-straight border sold to fit them. */
-const OVERRUN_MM = 2;
-const OVERRUN_DEG = 1e-3;
+/** Slack for rounding where a border lines up with a joint. */
+const FLUSH = 1e-3;
+
+/** The least a border can be held by, in mm along a straight or degrees round a
+ *  curve. It can hang past the end of its track, but not cling on by a sliver. */
+const MIN_HELD = { mm: 30, deg: 5 };
 
 /** Find a host to clip a border onto. A border carries no connectors and lists
- *  its hosts in `borderFor`. It can lie anywhere along a run of them that is long
- *  enough to hold it, lined up with any joint, or a whole number of its own
- *  lengths from one, so that borders can be laid end to end. */
+ *  its hosts in `borderFor`. It can lie anywhere along a run of them, lined up
+ *  with any joint, or a whole number of its own lengths from one, so that borders
+ *  can be laid end to end. The run needn't be as long as the border. */
 export function findBorderSnap(
   border: Placed,
   others: Placed[],
@@ -201,7 +204,7 @@ export function findBorderSnap(
   const { borderFor, arc, straight } = getDef(border.defId);
   const size = arc?.angleDeg ?? straight?.length;
   if (!borderFor || !size) return null;
-  const overrun = arc ? OVERRUN_DEG : OVERRUN_MM;
+  const held = arc ? MIN_HELD.deg : MIN_HELD.mm;
   const hosts = others.filter((o) => borderFor.includes(o.defId));
 
   let best: { score: number; snap: BorderSnap } | null = null;
@@ -212,17 +215,19 @@ export function findBorderSnap(
       starts.push(total);
       total += edge.size;
     }
-    const last = total - size + overrun; // the furthest along a border can start
+    const min = run[0]!.blocked === "start" ? -FLUSH : held - size;
+    const max = run.at(-1)!.blocked === "end" ? total - size + FLUSH : total - held;
     const tried = new Set<number>();
     for (const joint of [...starts, total]) {
-      const first = joint - Math.floor((joint + overrun) / size) * size;
-      for (let along = first; along <= last; along += size) {
+      const first = joint - Math.floor((joint - min) / size) * size;
+      for (let along = first; along <= max; along += size) {
         const key = Math.round(along * 100);
         if (tried.has(key)) continue;
         tried.add(key);
 
-        // It belongs to the piece it starts on, and rides along with that.
-        const n = Math.max(0, starts.filter((s) => s <= along + OVERRUN_DEG).length - 1);
+        // It belongs to the piece it starts on (or the first, if it starts
+        // before the run does), and rides along with that.
+        const n = Math.max(0, starts.filter((s) => s <= along + FLUSH).length - 1);
         const { pos, rotation } = run[n]!.at(along - starts[n]!);
         const dist = Math.hypot(border.pos.x - pos.x, border.pos.y - pos.y);
         if (dist > radius) continue;

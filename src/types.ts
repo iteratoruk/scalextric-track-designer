@@ -3,8 +3,9 @@ export type Vec = { x: number; y: number };
 export type Connector = { pos: Vec; angle: number };
 
 /** A stretch of centre line whose left-hand track edge is clear, so that a
- *  straight border can run alongside it. Heads off from `from` at `angle`. */
-export type StraightEdge = { from: Vec; angle: number; length: number };
+ *  straight border can run alongside it. Heads off from `from` at `angle`. At a
+ *  `blocked` end other track crosses it, so a border can't hang over that end. */
+export type StraightEdge = { from: Vec; angle: number; length: number; blocked?: "start" | "end" };
 
 export type PieceDef = {
   id: string;
