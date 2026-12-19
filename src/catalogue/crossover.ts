@@ -1,11 +1,10 @@
 import type { PieceDef, Connector } from "../types";
-import { TRACK_WIDTH } from "./track";
+import { SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
 const NS = "http://www.w3.org/2000/svg";
 
 const W = TRACK_WIDTH;
 const BORDER = 0;
-const SLOT_Y = 35;
 const RAIL_OFFSET = 2;
 const SLOT_GAP = 10; // mm — break in a slot where a perpendicular slot crosses
 
@@ -113,10 +112,10 @@ function renderFlat(geom: CrossoverGeometry): SVGElement[] {
 
   // Rails — continuous, accept the small `+` crossing artefact at intersections.
   for (const sign of [-1, 1] as const) {
-    const y = sign * SLOT_Y;
+    const y = sign * SLOT_OFFSET;
     parts.push(line(-aWest, y - RAIL_OFFSET, aEast, y - RAIL_OFFSET, "rail"));
     parts.push(line(-aWest, y + RAIL_OFFSET, aEast, y + RAIL_OFFSET, "rail"));
-    const x = sign * SLOT_Y;
+    const x = sign * SLOT_OFFSET;
     parts.push(line(x - RAIL_OFFSET, -bNorth, x - RAIL_OFFSET, bSouth, "rail"));
     parts.push(line(x + RAIL_OFFSET, -bNorth, x + RAIL_OFFSET, bSouth, "rail"));
   }
@@ -125,16 +124,16 @@ function renderFlat(geom: CrossoverGeometry): SVGElement[] {
   // crosses it, leaving SLOT_GAP of clear track between segments.
   const g = SLOT_GAP / 2;
   for (const sign of [-1, 1] as const) {
-    const y = sign * SLOT_Y;
-    parts.push(line(-aWest, y, -SLOT_Y - g, y, "slot"));
-    parts.push(line(-SLOT_Y + g, y, SLOT_Y - g, y, "slot"));
-    parts.push(line(SLOT_Y + g, y, aEast, y, "slot"));
+    const y = sign * SLOT_OFFSET;
+    parts.push(line(-aWest, y, -SLOT_OFFSET - g, y, "slot"));
+    parts.push(line(-SLOT_OFFSET + g, y, SLOT_OFFSET - g, y, "slot"));
+    parts.push(line(SLOT_OFFSET + g, y, aEast, y, "slot"));
   }
   for (const sign of [-1, 1] as const) {
-    const x = sign * SLOT_Y;
-    parts.push(line(x, -bNorth, x, -SLOT_Y - g, "slot"));
-    parts.push(line(x, -SLOT_Y + g, x, SLOT_Y - g, "slot"));
-    parts.push(line(x, SLOT_Y + g, x, bSouth, "slot"));
+    const x = sign * SLOT_OFFSET;
+    parts.push(line(x, -bNorth, x, -SLOT_OFFSET - g, "slot"));
+    parts.push(line(x, -SLOT_OFFSET + g, x, SLOT_OFFSET - g, "slot"));
+    parts.push(line(x, SLOT_OFFSET + g, x, bSouth, "slot"));
   }
 
   return parts;
@@ -145,12 +144,12 @@ function horizontalSegment(geom: CrossoverGeometry): SVGElement[] {
   const body = rect(-aWest, -W / 2, aWest + aEast, W, "body");
   const borderTop = line(-aWest, -BORDER_CENTRE, aEast, -BORDER_CENTRE, "border", BORDER);
   const borderBot = line(-aWest, BORDER_CENTRE, aEast, BORDER_CENTRE, "border", BORDER);
-  const slotTop = line(-aWest, -SLOT_Y, aEast, -SLOT_Y, "slot");
-  const slotBot = line(-aWest, SLOT_Y, aEast, SLOT_Y, "slot");
-  const railTopOuter = line(-aWest, -SLOT_Y - RAIL_OFFSET, aEast, -SLOT_Y - RAIL_OFFSET, "rail");
-  const railTopInner = line(-aWest, -SLOT_Y + RAIL_OFFSET, aEast, -SLOT_Y + RAIL_OFFSET, "rail");
-  const railBotOuter = line(-aWest, SLOT_Y + RAIL_OFFSET, aEast, SLOT_Y + RAIL_OFFSET, "rail");
-  const railBotInner = line(-aWest, SLOT_Y - RAIL_OFFSET, aEast, SLOT_Y - RAIL_OFFSET, "rail");
+  const slotTop = line(-aWest, -SLOT_OFFSET, aEast, -SLOT_OFFSET, "slot");
+  const slotBot = line(-aWest, SLOT_OFFSET, aEast, SLOT_OFFSET, "slot");
+  const railTopOuter = line(-aWest, -SLOT_OFFSET - RAIL_OFFSET, aEast, -SLOT_OFFSET - RAIL_OFFSET, "rail");
+  const railTopInner = line(-aWest, -SLOT_OFFSET + RAIL_OFFSET, aEast, -SLOT_OFFSET + RAIL_OFFSET, "rail");
+  const railBotOuter = line(-aWest, SLOT_OFFSET + RAIL_OFFSET, aEast, SLOT_OFFSET + RAIL_OFFSET, "rail");
+  const railBotInner = line(-aWest, SLOT_OFFSET - RAIL_OFFSET, aEast, SLOT_OFFSET - RAIL_OFFSET, "rail");
   return [body, borderTop, borderBot, railTopOuter, railTopInner, railBotOuter, railBotInner, slotTop, slotBot];
 }
 
@@ -159,12 +158,12 @@ function verticalSegment(geom: CrossoverGeometry): SVGElement[] {
   const body = rect(-W / 2, -bNorth, W, bNorth + bSouth, "body");
   const borderLeft = line(-BORDER_CENTRE, -bNorth, -BORDER_CENTRE, bSouth, "border", BORDER);
   const borderRight = line(BORDER_CENTRE, -bNorth, BORDER_CENTRE, bSouth, "border", BORDER);
-  const slotLeft = line(-SLOT_Y, -bNorth, -SLOT_Y, bSouth, "slot");
-  const slotRight = line(SLOT_Y, -bNorth, SLOT_Y, bSouth, "slot");
-  const railLeftOuter = line(-SLOT_Y - RAIL_OFFSET, -bNorth, -SLOT_Y - RAIL_OFFSET, bSouth, "rail");
-  const railLeftInner = line(-SLOT_Y + RAIL_OFFSET, -bNorth, -SLOT_Y + RAIL_OFFSET, bSouth, "rail");
-  const railRightOuter = line(SLOT_Y + RAIL_OFFSET, -bNorth, SLOT_Y + RAIL_OFFSET, bSouth, "rail");
-  const railRightInner = line(SLOT_Y - RAIL_OFFSET, -bNorth, SLOT_Y - RAIL_OFFSET, bSouth, "rail");
+  const slotLeft = line(-SLOT_OFFSET, -bNorth, -SLOT_OFFSET, bSouth, "slot");
+  const slotRight = line(SLOT_OFFSET, -bNorth, SLOT_OFFSET, bSouth, "slot");
+  const railLeftOuter = line(-SLOT_OFFSET - RAIL_OFFSET, -bNorth, -SLOT_OFFSET - RAIL_OFFSET, bSouth, "rail");
+  const railLeftInner = line(-SLOT_OFFSET + RAIL_OFFSET, -bNorth, -SLOT_OFFSET + RAIL_OFFSET, bSouth, "rail");
+  const railRightOuter = line(SLOT_OFFSET + RAIL_OFFSET, -bNorth, SLOT_OFFSET + RAIL_OFFSET, bSouth, "rail");
+  const railRightInner = line(SLOT_OFFSET - RAIL_OFFSET, -bNorth, SLOT_OFFSET - RAIL_OFFSET, bSouth, "rail");
   return [body, borderLeft, borderRight, railLeftOuter, railLeftInner, railRightOuter, railRightInner, slotLeft, slotRight];
 }
 

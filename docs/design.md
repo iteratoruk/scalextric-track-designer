@@ -71,6 +71,16 @@ shape the whole system:
 - **Every curve turns through a multiple of 22.5°**, so every end of every piece
   faces a multiple of 22.5° too, and one rotation step reaches them all.
 
+Slots run 39 mm either side of the centre line. In the C8201 hairpin both run
+towards the outside of the bend, so the C8246 chicanes that lead into and out of
+it are a handed pair: the outer slot runs straight, and the other sweeps across.
+Slots are only drawn. Nothing stops pieces joining whose slots don't line up.
+
+The C7017 single-lane curve is the inner half of an R3 bend. It joins on the R3
+centre line, its outer edge, which puts its slot in line with the inner slot of
+the two-lane track it meets. That uses up the whole of the two-lane end, so
+nothing can be joined to the other half.
+
 In a straight or curve's local frame, connector 0 is at the origin, facing −x: a
 straight extends along +x, and a curve sweeps clockwise from +x toward +y, about
 a centre at (0, centre-line radius). A crossover's origin is its crossing point.

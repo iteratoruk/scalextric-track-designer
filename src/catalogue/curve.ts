@@ -1,32 +1,36 @@
 import type { PieceDef, Connector } from "../types";
-import { TRACK_WIDTH } from "./track";
+import { HAIRPIN_INNER_SLOT, SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
 const NS = "http://www.w3.org/2000/svg";
 
 const W = TRACK_WIDTH;
 const BORDER = 0;         // border strip width (mm); kerbs ship as separate accessories
-const SLOT_Y = 35;        // standard slot offset from centre line (mm)
-const SLOT_Y_NARROW = 15; // narrow slot offset — used by C8201 hairpin (matches C8246 sideswipe end)
 const RAIL_OFFSET = 2;    // rail offset from each slot (mm)
 
 interface CurveOptions {
   id: string;
   name: string;
-  /** Centre-line radius in mm. Outer = centre + W/2, inner = centre − W/2. */
+  /** Radius of the line its ends join on, in mm: the centre line of a full-width
+   *  bend, which reaches W/2 either side of it. */
   centreRadius: number;
   /** Arc angle in degrees. */
   angleDeg: number;
-  /** Slot offset from centre line, in mm. Defaults to SLOT_Y (standard). */
-  slotY?: number;
+  /** Where each slot runs, in mm outward from that line. Defaults to the two
+   *  slots of ordinary track. */
+  slots?: number[];
+  /** How far the body reaches outward from that line. Defaults to W/2; 0 leaves
+   *  only the inner half of the bend. */
+  outward?: number;
 }
 
 export function makeCurve(opts: CurveOptions): PieceDef {
   const { id, name, centreRadius: R, angleDeg } = opts;
-  const slotY = opts.slotY ?? SLOT_Y;
+  const slots = opts.slots ?? [SLOT_OFFSET, -SLOT_OFFSET];
+  const outward = opts.outward ?? W / 2;
   const ANG = (angleDeg * Math.PI) / 180;
-  const Ro = R + W / 2;
+  const Ro = R + outward;
   const Ri = R - W / 2;
-  const Rbo = R + W / 2 - BORDER / 2;
+  const Rbo = Ro - BORDER / 2;
   const Rbi = R - W / 2 + BORDER / 2;
   const sin = Math.sin(ANG);
   const cos = Math.cos(ANG);
@@ -50,9 +54,9 @@ export function makeCurve(opts: CurveOptions): PieceDef {
     name,
     connectors: [conn0, conn1],
     arc: { centreRadius: R, angleDeg },
-    bbox: { x: 0, y: -W / 2, w: Ro * sin, h: R - Ri * cos + W / 2 },
+    bbox: { x: 0, y: -outward, w: Ro * sin, h: outward + R - Ri * cos },
     render() {
-      const oStart = { x: 0, y: -W / 2 };
+      const oStart = { x: 0, y: -outward };
       const iStart = { x: 0, y: +W / 2 };
       const oEnd = { x: Ro * sin, y: R - Ro * cos };
       const iEnd = { x: Ri * sin, y: R - Ri * cos };
@@ -74,20 +78,13 @@ export function makeCurve(opts: CurveOptions): PieceDef {
       const borderOuter = arcStroke(Rbo, "border", BORDER);
       const borderInner = arcStroke(Rbi, "border", BORDER);
 
-      const slotOuter = arcStroke(R + slotY, "slot");
-      const slotInner = arcStroke(R - slotY, "slot");
+      const lanes = slots.flatMap((out) => [
+        arcStroke(R + out + RAIL_OFFSET, "rail"),
+        arcStroke(R + out - RAIL_OFFSET, "rail"),
+        arcStroke(R + out, "slot"),
+      ]);
 
-      const railOuterFar = arcStroke(R + slotY + RAIL_OFFSET, "rail");
-      const railOuterNear = arcStroke(R + slotY - RAIL_OFFSET, "rail");
-      const railInnerFar = arcStroke(R - slotY - RAIL_OFFSET, "rail");
-      const railInnerNear = arcStroke(R - slotY + RAIL_OFFSET, "rail");
-
-      return [
-        body,
-        borderOuter, borderInner,
-        railOuterFar, railOuterNear, railInnerFar, railInnerNear,
-        slotOuter, slotInner,
-      ];
+      return [body, borderOuter, borderInner, ...lanes];
     },
   };
 }
@@ -140,13 +137,27 @@ export const c8235: PieceDef = makeCurve({
   angleDeg: 22.5,
 });
 
-// C8201 R1 Hairpin — R1 radius, 90° per piece (2 pieces = 180° hairpin).
-// Uses the narrow slot configuration; pair with C8246 sideswipes to mate
-// to standard-spaced straights and curves.
+// C7017 R3 Single-Lane Inner Curve — the inner half of an R3 bend (370 to 448 mm,
+// 78 mm wide), carrying its inner slot alone. It joins on the R3 centre line, its
+// outer edge, so that slot runs on from the inner slot of two-lane track. Size
+// and position from the official Track Designer model and layouts; the
+// track-sections sheet gives only the radius and angle.
+export const c7017: PieceDef = makeCurve({
+  id: "c7017-r3-single-lane",
+  name: "C7017 R3 Single Lane Inner (22.5°)",
+  centreRadius: 448,
+  angleDeg: 22.5,
+  slots: [-SLOT_OFFSET],
+  outward: 0,
+});
+
+// C8201 R1 Hairpin — R1 radius, 90° per piece (2 pieces = 180° hairpin). Both
+// slots run towards the outside of the bend, so it is entered and left through
+// the C8246 chicanes.
 export const c8201: PieceDef = makeCurve({
   id: "c8201-r1-hairpin",
   name: "C8201 R1 Hairpin (90°)",
   centreRadius: 136,
   angleDeg: 90,
-  slotY: SLOT_Y_NARROW,
+  slots: [SLOT_OFFSET, -HAIRPIN_INNER_SLOT],
 });

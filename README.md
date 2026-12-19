@@ -22,16 +22,17 @@ for the full plan):
 | C8222 | Half Straight         | 175 × 156 mm                                         |
 | C8200 | Quarter Straight      | 87 × 156 mm                                          |
 | C8236 | Short Straight        | 78 × 156 mm                                          |
-| C8246 | Sideswipe (narrowing) | 350 × 156 mm; slots taper standard → narrow          |
-| C8246 | Sideswipe (expanding) | 350 × 156 mm; slots taper narrow → standard          |
+| C8246 | Sideswipe (narrowing) | 350 × 156 mm; a chicane: the outer slot runs straight and the other closes up to it, leading into a right-hand C8201 |
+| C8246 | Sideswipe (expanding) | Its mirror image, leading out. Turned end for end, the pair swap jobs for a left-hand bend |
 | C8202 | R1 Curve (45°)        | Outer R 214 mm, inner R 58 mm, centre-line 136 mm    |
 | C8278 | R1 Half Curve (22.5°) | Same radii as C8202; 8 pieces make a 180° hairpin    |
-| C8201 | R1 Hairpin (90°)      | R1 radius, narrow slot spacing; 2 pieces = 180°; enter/exit via C8246 sideswipes |
+| C8201 | R1 Hairpin (90°)      | R1 radius, both slots towards the outside (39 mm out and 7.5 mm in from the centre line); 2 pieces = 180°; enter/exit via C8246 sideswipes |
 | C8210 | Straight Crossover    | Two 409 mm straights at 90°, asymmetric `+`; crossing 117 mm from one end of each, 292 mm from the other; 4 connectors |
 | C8295 | Elevated Crossover    | Two 233 mm straights at 90°, one elevated; 4 connectors |
 | C8206 | R2 Curve (45°)        | Outer R 370 mm, inner R 214 mm, centre-line 292 mm   |
 | C8234 | R2 Half Curve (22.5°) | Same radii as C8206; 8 pieces make a 180° hairpin    |
 | C8204 | R3 Curve (22.5°)      | Outer R 526 mm, inner R 370 mm, centre-line 448 mm   |
+| C7017 | R3 Single Lane Inner (22.5°) | The inner half of an R3 bend: 370 to 448 mm, 78 mm wide, one slot that runs on from the inner slot of two-lane track; ships 4 per pack |
 | C8235 | R4 Curve (22.5°)      | Outer R 682 mm, inner R 526 mm, centre-line 604 mm   |
 | C8193 | Racing Curve          | R2 radius, 90° (= 2 × C8206); slots cross over so inside lane becomes outside |
 | C8240 | R1 Outer Border (45°) | Kerb & barrier on the outside of an R1 curve; from R 214 mm out to 278 mm (64 mm: rumble, sand, barrier); clips concentrically to a C8202 (one section) or a C8201 hairpin (two sections); ships 4 per pack |
@@ -98,11 +99,9 @@ puts it on the far side). So a half-straight border clips to either side of a
 - New / Save / Load to browser `localStorage` (keyed by track name)
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
 
-Not yet implemented: PDF export, non-rectangular rooms
+Not yet implemented: PDF export, and non-rectangular rooms
 ([#21](https://github.com/iteratoruk/scalextric-track-designer/issues/21),
-[#22](https://github.com/iteratoruk/scalextric-track-designer/issues/22)), and
-the C7017 single-lane curve
-([#8](https://github.com/iteratoruk/scalextric-track-designer/issues/8)).
+[#22](https://github.com/iteratoruk/scalextric-track-designer/issues/22)).
 
 ## Stack
 

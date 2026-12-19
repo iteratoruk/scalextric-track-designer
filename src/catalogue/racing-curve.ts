@@ -1,11 +1,10 @@
 import type { PieceDef, Connector } from "../types";
-import { TRACK_WIDTH } from "./track";
+import { SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
 const NS = "http://www.w3.org/2000/svg";
 
 const W = TRACK_WIDTH;
 const BORDER = 0;
-const SLOT_Y = 35;        // slot offset from centre line (mm)
 const RAIL_OFFSET = 2;
 const SAMPLES = 32;       // path sample points across the arc — smooth at any zoom
 
@@ -100,14 +99,14 @@ export function makeRacingCurve(opts: RacingCurveOptions): PieceDef {
 
       // Slot A: outer at conn0 → inner at conn1.
       // Slot B: inner at conn0 → outer at conn1. Slots cross at the arc midpoint.
-      const slotA = crossingPath(R + SLOT_Y, R - SLOT_Y, "slot");
-      const slotB = crossingPath(R - SLOT_Y, R + SLOT_Y, "slot");
+      const slotA = crossingPath(R + SLOT_OFFSET, R - SLOT_OFFSET, "slot");
+      const slotB = crossingPath(R - SLOT_OFFSET, R + SLOT_OFFSET, "slot");
 
       // Rails track each slot at ±RAIL_OFFSET radial offset, so they cross too.
-      const railAOuter = crossingPath(R + SLOT_Y + RAIL_OFFSET, R - SLOT_Y + RAIL_OFFSET, "rail");
-      const railAInner = crossingPath(R + SLOT_Y - RAIL_OFFSET, R - SLOT_Y - RAIL_OFFSET, "rail");
-      const railBOuter = crossingPath(R - SLOT_Y + RAIL_OFFSET, R + SLOT_Y + RAIL_OFFSET, "rail");
-      const railBInner = crossingPath(R - SLOT_Y - RAIL_OFFSET, R + SLOT_Y - RAIL_OFFSET, "rail");
+      const railAOuter = crossingPath(R + SLOT_OFFSET + RAIL_OFFSET, R - SLOT_OFFSET + RAIL_OFFSET, "rail");
+      const railAInner = crossingPath(R + SLOT_OFFSET - RAIL_OFFSET, R - SLOT_OFFSET - RAIL_OFFSET, "rail");
+      const railBOuter = crossingPath(R - SLOT_OFFSET + RAIL_OFFSET, R + SLOT_OFFSET + RAIL_OFFSET, "rail");
+      const railBInner = crossingPath(R - SLOT_OFFSET - RAIL_OFFSET, R + SLOT_OFFSET - RAIL_OFFSET, "rail");
 
       return [
         body,
