@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { getDef } from ".";
+import { catalogue, getDef } from ".";
 import { BORDER_PROFILE, LEAD_NARROW_WIDTH, R1_HUB_RADIUS } from "./border";
+import { collectDrawings, drawn } from "./fixtures";
+
+collectDrawings();
 
 // Scalextric's own to-scale product diagrams and the official Track Designer
 // models agree: every Sport border is 64 mm across, a 12–13 mm red/white rumble
@@ -61,4 +64,30 @@ describe("Sport border cross-section", () => {
       expect(def.bbox).toEqual({ x: 0, y: -HALF_TRACK - 64, w: 350, h: 64 });
     },
   );
+});
+
+describe("rumble stripes", () => {
+  // The diagrams show 14 along the 175 mm border and 28 along the 350 mm ones.
+  const STRIPE = 12.5;
+  const stripes = (id: string) => drawn(getDef(id)).map((el) => el.attrs.class!).filter((c) => c.startsWith("kerb-rumble"));
+
+  test("12.5 mm long on the straight borders", () => {
+    expect(stripes("c8223-half-straight-border")).toHaveLength(175 / STRIPE);
+    expect(stripes("c8233-lead-in-border")).toHaveLength(350 / STRIPE);
+  });
+
+  const curved = catalogue.filter((d) => d.arc && d.borderFor && d.id !== "c8279-r1-inner-border");
+  test.each(curved.map((d) => d.id))("%s: the same size, whatever the radius", (id) => {
+    const { centreRadius, angleDeg } = getDef(id).arc!;
+    const middle = centreRadius + (id.includes("inner") ? -1 : 1) * (HALF_TRACK + BORDER_PROFILE.rumble / 2);
+    const length = (middle * angleDeg * Math.PI) / 180 / stripes(id).length;
+    expect(Math.abs(length - STRIPE)).toBeLessThan(STRIPE * 0.1);
+  });
+
+  test("every border starts red and ends white, so two in a row keep alternating", () => {
+    for (const { id } of catalogue.filter((d) => d.borderFor && d.id !== "c8279-r1-inner-border")) {
+      expect(stripes(id)[0]).toBe("kerb-rumble-red");
+      expect(stripes(id).at(-1)).toBe("kerb-rumble-white");
+    }
+  });
 });

@@ -168,7 +168,9 @@ Inner borders reuse all of this but render on the inside edge.
 
 Every border shares one cross-section (`BORDER_PROFILE` in
 `src/catalogue/border.ts`), measured outward from the track edge: a 13 mm
-red/white rumble strip, sand, then a 10 mm barrier, 64 mm in all. Inner borders
+red/white rumble strip, sand, then a 10 mm barrier, 64 mm in all. Each rumble
+stripe is 12.5 mm long at any radius, give or take what a whole number of pairs
+needs. Inner borders
 mirror it inward; lead-in / lead-out borders taper it to rumble and barrier
 alone (27 mm); C8279 is sand filling the R1 hub to 5 mm from the centre. The
 figures come from Scalextric's to-scale product diagrams (`docs/borders/`,

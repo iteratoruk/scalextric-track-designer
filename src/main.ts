@@ -1,3 +1,6 @@
+import "@fontsource/barlow-condensed/latin-400.css";
+import "@fontsource/barlow-condensed/latin-500.css";
+import "@fontsource/barlow-condensed/latin-600.css";
 import "./drawing.css";
 import { mountCanvas } from "./canvas/canvas";
 import { mountPalette } from "./palette/palette";

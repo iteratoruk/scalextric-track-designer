@@ -113,6 +113,8 @@ Not yet implemented: PDF export.
 - TypeScript, no UI framework
 - [Vite](https://vitejs.dev) for the dev server and production build
 - Native SVG for canvas rendering and PNG export
+- [Barlow Condensed](https://github.com/jpt/barlow) (SIL Open Font License),
+  bundled through Fontsource, so the app loads nothing from other sites
 
 ## Develop
 

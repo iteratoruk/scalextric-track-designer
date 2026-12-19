@@ -16,8 +16,14 @@ export const LEAD_NARROW_WIDTH = 27;
 /** C8279 fills the R1 hub with sand to within this radius of the centre. */
 export const R1_HUB_RADIUS = 5;
 
-const STRIPE_DEG = 5; // approximate angular width of one rumble stripe
-const STRAIGHT_STRIPE_LEN = 15; // approximate length of one rumble stripe (mm)
+/** How long each red or white rumble stripe is, in mm. The same on every border,
+ *  straight or curved. Measured from the product diagrams. */
+const STRIPE_LEN = 12.5;
+
+/** How many stripes fit a rumble strip this long. A whole number of red and white
+ *  pairs, so the colours go on alternating where two borders meet; on a curve
+ *  that can stretch or squeeze each stripe by up to a millimetre or so. */
+const stripeCount = (length: number) => 2 * Math.round(length / (2 * STRIPE_LEN));
 
 interface CurveBorderOptions {
   id: string;
@@ -57,12 +63,10 @@ function arcPainter(R: number) {
   };
 }
 
-/** Red/white rumble stripes between radii r0 and r1. An even stripe count keeps
- *  the alternation continuous where two sections meet. */
+/** Red/white rumble stripes between radii r0 and r1, sized along its middle. */
 function rumbleArc(paint: ReturnType<typeof arcPainter>, r0: number, r1: number, angleDeg: number) {
   const ANG = (angleDeg * Math.PI) / 180;
-  let n = Math.max(2, Math.round(angleDeg / STRIPE_DEG));
-  if (n % 2 === 1) n += 1;
+  const n = stripeCount(((r0 + r1) / 2) * ANG);
   const step = ANG / n;
   return Array.from({ length: n }, (_, i) =>
     paint.sector(r0, r1, i * step, (i + 1) * step, i % 2 === 0 ? "kerb-rumble-red" : "kerb-rumble-white"),
@@ -199,8 +203,7 @@ export function makeStraightBorder(opts: StraightBorderOptions): PieceDef {
         [[0, yOutStart + barrier], [LEN, yOutEnd + barrier], [LEN, yOutEnd], [0, yOutStart]],
         "kerb-barrier",
       );
-      let n = Math.max(2, Math.round(LEN / STRAIGHT_STRIPE_LEN));
-      if (n % 2 === 1) n += 1;
+      const n = stripeCount(LEN);
       const step = LEN / n;
       const stripes = Array.from({ length: n }, (_, i) =>
         poly(
