@@ -1,4 +1,5 @@
 import type { PieceDef, Connector, Vec } from "../types";
+import { laneThrough, LEFT, RIGHT } from "./lane";
 import { box, circle, lanes, path, polygon, seams } from "./draw";
 import { disc, rectangle } from "./shape";
 import { edgesBetween, SLOT_OFFSET, TRACK_WIDTH } from "./track";
@@ -71,6 +72,7 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
     id,
     name,
     connectors,
+    lanes: [...lanesA(geom), ...lanesB(geom)],
     // Each arm is clear from its end as far as the edge of the other track. The
     // bridge's arms aren't: its posts stand just where a border would go.
     edges: elevated
@@ -103,17 +105,23 @@ function resolveGeometry(opts: CrossoverOptions): CrossoverGeometry {
 
 const bodyA = (g: CrossoverGeometry) => box(-g.aWest, -HALF, g.aEast, HALF, "body");
 const bodyB = (g: CrossoverGeometry) => box(-HALF, -g.bNorth, HALF, g.bSouth, "body");
-const lanesA = (g: CrossoverGeometry) => [-SLOT_OFFSET, SLOT_OFFSET].map((y) => `M ${-g.aWest} ${y} L ${g.aEast} ${y}`);
-const lanesB = (g: CrossoverGeometry) => [-SLOT_OFFSET, SLOT_OFFSET].map((x) => `M ${x} ${-g.bNorth} L ${x} ${g.bSouth}`);
+const lanesA = (g: CrossoverGeometry) => [LEFT, RIGHT].map((side) => {
+  const y = side * SLOT_OFFSET;
+  return laneThrough([{ x: -g.aWest, y }, { x: g.aEast, y }], side);
+});
+const lanesB = (g: CrossoverGeometry) => [LEFT, RIGHT].map((side) => {
+  const x = -side * SLOT_OFFSET; // heading south, left is east
+  return laneThrough([{ x, y: -g.bNorth }, { x, y: g.bSouth }], side, side, [2, 3]);
+});
 
 function renderElevated(g: CrossoverGeometry): SVGElement[] {
   const shade = HALF + 14;
   return [
     bodyA(g),
-    ...lanes(lanesA(g)),
+    ...lanes(lanesA(g).map((l) => l.path)),
     box(-shade, -HALF, shade, HALF, "shadow"),
     bodyB(g),
-    ...lanes(lanesB(g)),
+    ...lanes(lanesB(g).map((l) => l.path)),
     ...[-HALF, HALF].map((x) => path(`M ${x} ${-g.bNorth} L ${x} ${g.bSouth}`, "parapet")),
     ...postsAt((x, y) => circle(x, y, POST.r, "post")),
   ];
@@ -125,7 +133,7 @@ function renderFlat(g: CrossoverGeometry): SVGElement[] {
     bodyA(g),
     bodyB(g),
     ...crossingHatch(),
-    ...lanes([...lanesA(g), ...lanesB(g)]),
+    ...lanes([...lanesA(g), ...lanesB(g)].map((l) => l.path)),
     ...[-SLOT_OFFSET, SLOT_OFFSET].flatMap((x) =>
       [-SLOT_OFFSET, SLOT_OFFSET].map((y) => box(x - node, y - node, x + node, y + node, "crossing")),
     ),

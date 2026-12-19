@@ -452,6 +452,26 @@ from later in-place edits. The last 100 are kept. New and Open can be undone.
 Selection, pan and zoom are not history. Any new way of changing the track must
 run inside a gesture, or it can't be undone.
 
+## Lane lengths
+
+Each piece lists its `lanes` (`src/catalogue/lane.ts`): where each slot runs, how long it
+is, and which side of which end it meets. The drawing uses the same paths, so a lane can't
+be measured in one place and drawn in another.
+
+`circuitsOf` (`src/layout/laps.ts`) follows each lane from joint to joint until it meets
+itself; one that comes to an end isn't a lap. Lanes that share a joint belong to the same
+circuit, while two that only meet at a crossroads don't. With an odd number of racing
+curves the two lanes are really one, which goes round twice: cars change sides each lap,
+and both cover the same distance every two.
+
+Cars are taken to stay in their lanes, so Digital lane changes and pit lanes don't count.
+Lengths are along the plan, ignoring ramps and banking, which add well under 1% and nearly
+the same to both lanes.
+
+The status bar gives the lengths, longest first, for the only circuit or the one the
+selected piece is in. Choosing them colours each lane on the plan to match. The printed
+plan gives them for every circuit.
+
 ## Saving and opening
 
 Saved layouts live in `localStorage` under `scalextric:tracks`, as a record from

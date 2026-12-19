@@ -1,4 +1,5 @@
 import type { PieceDef, Connector } from "../types";
+import { lane, LEFT, MIDDLE, RIGHT } from "./lane";
 import { lanes, path, seams } from "./draw";
 import { bend } from "./shape";
 import { HAIRPIN_INNER_SLOT, SLOT_OFFSET, TRACK_WIDTH } from "./track";
@@ -39,10 +40,13 @@ export function makeCurve(opts: CurveOptions): PieceDef {
 
   const arcAt = (r: number) => `M 0 ${R - r} A ${r} ${r} 0 0 1 ${r * sin} ${R - r * cos}`;
 
+  const running = slots.map((out) => lane(arcAt(R + out), (R + out) * ANG, single ? MIDDLE : out > 0 ? LEFT : RIGHT));
+
   return {
     id,
     name,
     connectors: [conn0, conn1],
+    lanes: running,
     arc: { centreRadius: R, angleDeg },
     ...(opts.bankable ? { bankable: true } : {}),
     bbox: { x: 0, y: -outward, w: Ro * sin, h: outward + R - Ri * cos },
@@ -50,7 +54,7 @@ export function makeCurve(opts: CurveOptions): PieceDef {
     render() {
       return [
         path(bendOutline(R, Ro, Ri, ANG), "body"),
-        ...lanes(slots.map((out) => arcAt(R + out))),
+        ...lanes(running.map((l) => l.path)),
         ...seams([conn0, conn1]),
       ];
     },

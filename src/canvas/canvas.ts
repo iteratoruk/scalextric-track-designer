@@ -47,12 +47,13 @@ import { mountRulers, type Rulers } from "./ruler";
 import { panned } from "./view";
 import { getDef } from "../catalogue";
 import { fitView, worldBounds, type Rect } from "../layout/bounds";
+import { circuitToShow, type Circuit } from "../layout/laps";
 import type { Misfit } from "../layout/fit";
 import { rectBetween, roomBounds, snapCorner } from "../layout/room";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, type OpenLoop } from "../layout/closure";
 import { canJoin, freeEnds, openEnds } from "../layout/ends";
-import type { Placed, RoomRect, Vec } from "../types";
+import type { Placed, RoomRect, Vec, Track } from "../types";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -160,6 +161,15 @@ export function toggleTool(op: NonNullable<Tool>) {
 
 const isForRoom = (t: Tool): t is RoomRect["op"] => t === "add" || t === "remove";
 
+let lanesOn = false;
+
+/** Show which lane is which on the plan, or stop showing it. */
+export function showLanes(on: boolean) {
+  lanesOn = on;
+  renderOverlay();
+}
+export const lanesShown = () => lanesOn;
+
 export function onTool(fn: (tool: Tool) => void) {
   toolListeners.push(fn);
 }
@@ -254,10 +264,26 @@ function setHovered(uid: string | null) {
 
 /** Everything drawn over the track. Its controls are sized on screen, not in
  *  millimetres, so redraw it whenever the zoom changes too. */
+/** Colour each lane of a circuit, longest first, as the status bar does. */
+function renderLanes(track: Track, circuit: Circuit | null): SVGElement[] {
+  const byUid = new Map(track.pieces.map((p) => [p.uid, p]));
+  return (circuit?.lanes ?? []).flatMap(({ steps }, i) =>
+    steps.map(({ uid, lane }) => {
+      const { pos, rotation } = byUid.get(uid)!;
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", lane.path);
+      path.setAttribute("class", `lane-shown lane-${Math.min(i, 1)}`);
+      path.setAttribute("transform", `translate(${pos.x} ${pos.y}) rotate(${rotation})`);
+      return path;
+    }),
+  );
+}
+
 function renderOverlay() {
   const { track, selectedUid } = getState();
   const checks = checksOf(track);
   overlayLayer.replaceChildren(...checks.misfits.flatMap(renderMisfit), ...renderDimensions(track.room, pxPerMm()));
+  if (lanesOn) overlayLayer.append(...renderLanes(track, circuitToShow(checks.circuits, selectedUid)));
   const { heights } = checks;
   if (tool !== "heights") for (const piece of track.pieces) {
     for (const idx of openEnds(piece)) {

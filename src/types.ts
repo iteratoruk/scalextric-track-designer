@@ -10,6 +10,17 @@ export type Connector = { pos: Vec; angle: number; singleLane?: true; height?: n
  *  `blocked` end other track crosses it, so a border can't hang over that end. */
 export type StraightEdge = { from: Vec; angle: number; length: number; blocked?: "start" | "end" };
 
+/** A lane a car can follow from one end of a piece to another. Each end is a
+ *  connector, and the side of it the lane is on, looking out: -1 for left, 1 for
+ *  right, or 0 in the middle of a single-lane end. */
+export type Lane = {
+  /** Where its slot runs, as an SVG path in the piece's local frame. */
+  path: string;
+  length: number;
+  ends: [LaneEnd, LaneEnd];
+};
+export type LaneEnd = { idx: number; side: -1 | 0 | 1 };
+
 export type PieceDef = {
   id: string;
   name: string;
@@ -30,6 +41,9 @@ export type PieceDef = {
   straight?: { length: number };
   /** Where a straight border can lie along this piece, in its local frame. */
   edges?: StraightEdge[];
+  /** The lanes cars keep to. Ways across on a Digital lane change, and into the pits,
+   *  are only drawn. Borders have none. */
+  lanes?: Lane[];
   /** If present, this piece is a border accessory that snaps onto any placed
    *  piece whose defId is listed here — concentrically if it has `arc`, or along
    *  the edge if it has `straight`. */

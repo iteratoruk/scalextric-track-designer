@@ -1,4 +1,5 @@
 import type { PieceDef, Connector, Vec } from "../types";
+import { laneThrough, LEFT, RIGHT } from "./lane";
 import { box, hatchBeside, lanes, seams } from "./draw";
 import { rectangle } from "./shape";
 import { edgesBetween, HAIRPIN_INNER_SLOT, SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
@@ -13,7 +14,7 @@ interface StraightOptions {
   length: number;
   /** For a C8246 chicane: the end at which its lanes are closed up. */
   narrowEnd?: 0 | 1;
-  /** Lanes besides the two that run from end to end. */
+  /** Ways across from one lane to the other, besides the two end to end. */
   crossings?: Vec[][];
   /** Anything painted on the track, under its lanes. */
   markings?: () => SVGElement[];
@@ -30,24 +31,29 @@ export function makeStraight(opts: StraightOptions): PieceDef {
   const conn0: Connector = { pos: { x: 0, y: 0 }, angle: 180 };
   const conn1: Connector = { pos: { x: LEN, y: 0 }, angle: 0 };
 
+  const swerve = inner0 === inner1 ? null : swervingLane(LEN, inner0, inner1);
+  const running = [
+    laneThrough([{ x: 0, y: -SLOT_OFFSET }, { x: LEN, y: -SLOT_OFFSET }], LEFT),
+    laneThrough(swerve ?? [{ x: 0, y: inner0 }, { x: LEN, y: inner1 }], RIGHT),
+  ];
+
   return {
     id,
     name,
     connectors: [conn0, conn1],
+    lanes: running,
     edges: edgesBetween(conn0.pos, conn1.pos),
     bbox: { x: 0, y: -W / 2, w: LEN, h: W },
     outline: [rectangle(0, -W / 2, LEN, W / 2)],
     render() {
-      const swerve = inner0 === inner1 ? null : swervingLane(LEN, inner0, inner1);
-      const inner = swerve ?? [{ x: 0, y: inner0 }, { x: LEN, y: inner1 }];
       return [
         box(0, -W / 2, LEN, W / 2, "body"),
         // The real chicanes are sold hatched and plain; hatched is easier to spot.
         ...(swerve ? hatchBeside(swerve) : []),
         ...(opts.markings?.() ?? []),
         ...lanes([
-          `M 0 ${-SLOT_OFFSET} L ${LEN} ${-SLOT_OFFSET}`,
-          ...[inner, ...(opts.crossings ?? [])].map((l) => `M ${l.map((p) => `${p.x} ${p.y}`).join(" L ")}`),
+          ...running.map((l) => l.path),
+          ...(opts.crossings ?? []).map((l) => `M ${l.map((p) => `${p.x} ${p.y}`).join(" L ")}`),
         ]),
         ...(opts.fittings?.() ?? []),
         ...seams([conn0, conn1]),

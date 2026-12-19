@@ -1,6 +1,6 @@
 import { getDef } from "../catalogue";
 import { SLOT_OFFSET } from "../catalogue/track";
-import type { Connector, Mate, Placed } from "../types";
+import type { Connector, LaneEnd, Mate, Placed } from "../types";
 
 // A two-lane end joins one other two-lane end, or a single-lane end on either
 // half, or on both. Its halves are numbered after a piece's connectors, left then
@@ -36,6 +36,22 @@ export function endOn(defId: string, idx: number): Connector {
     pos: { x: c.pos.x - side * SLOT_OFFSET * Math.sin(a), y: c.pos.y + side * SLOT_OFFSET * Math.cos(a) },
     angle: c.angle,
   };
+}
+
+/** The end that one lane of a piece comes out of. */
+export function laneEnd(defId: string, { idx, side }: LaneEnd): number {
+  return side === 0 ? idx : halvesOf(defId, idx)[side === -1 ? 0 : 1];
+}
+
+/** Where a lane goes on to from one of its ends (see `laneEnd`), if anywhere. */
+export function partnerOf(piece: Placed, end: number, defIdOf: (uid: string) => string): End | null {
+  const { kind, base, side } = resolve(piece.defId, end);
+  const direct = piece.mates[end];
+  if (direct) return { uid: direct.uid, idx: direct.connectorIdx };
+  const whole = kind === "half" ? piece.mates[base] : null;
+  if (!whole) return null;
+  // Two ends meet facing each other, so left on one is right on the other.
+  return { uid: whole.uid, idx: laneEnd(defIdOf(whole.uid), { idx: whole.connectorIdx, side: side === -1 ? 1 : -1 }) };
 }
 
 /** Whether a piece has an end numbered `idx`. */

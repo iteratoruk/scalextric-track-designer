@@ -1,3 +1,4 @@
+import { laneThrough, LEFT, MIDDLE, RIGHT } from "./lane";
 import type { Connector, PieceDef, Vec } from "../types";
 import { box, circle, lanes, polygon, seams } from "./draw";
 import { rectangle } from "./shape";
@@ -17,16 +18,18 @@ export const c7016: PieceDef = (() => {
     { pos: { x: 0, y: 0 }, angle: 180, singleLane: true },
     { pos: { x: length, y: 0 }, angle: 0, singleLane: true },
   ];
+  const running = laneThrough([{ x: 0, y: 0 }, { x: length, y: 0 }], MIDDLE);
   // A border's slot is measured from the centre line of two-lane track.
   const edges = [HALF, -HALF].map((y, i) => edgesBetween({ x: 0, y }, { x: length, y })[i]!);
   return {
     id: "c7016-single-lane-half-straight",
     name: "C7016 Single Lane Half Straight",
     connectors,
+    lanes: [running],
     edges,
     bbox: { x: 0, y: -HALF, w: length, h: 2 * HALF },
     outline: [rectangle(0, -HALF, length, HALF)],
-    render: () => [box(0, -HALF, length, HALF, "body"), ...lanes([`M 0 0 L ${length} 0`]), ...seams(connectors)],
+    render: () => [box(0, -HALF, length, HALF, "body"), ...lanes([running.path]), ...seams(connectors)],
   };
 })();
 
@@ -59,18 +62,23 @@ function makePitLane(code: string, hand: "left" | "right", way: "entry" | "exit"
   const double: Connector = { pos: put({ x: PIT_LENGTH, y: HALF }), angle: way === "entry" ? 0 : 180 };
   const connectors = way === "entry" ? [single, double] : [double, single];
   const along = (pts: Vec[]) => `M ${pts.map(put).map((p) => `${p.x} ${p.y}`).join(" L ")}`;
+  // The main lane is on the far side from the pits at the two-lane end.
+  const main = side === 1 ? LEFT : RIGHT;
+  const [x0, x1] = [{ x: 0, y: 0 }, { x: PIT_LENGTH, y: 0 }].map(put).sort((a, b) => a.x - b.x) as [Vec, Vec];
+  const running = laneThrough([x0, x1], ...(way === "entry" ? ([MIDDLE, main] as const) : ([main, MIDDLE] as const)));
   const ys = body.map((p) => p.y);
 
   return {
     id: `${code.toLowerCase()}-pit-${way}-${hand}`,
     name: `${code} Pit Lane ${way === "entry" ? "Entry" : "Exit"} (${hand})`,
     connectors,
+    lanes: [running],
     digital: true,
     bbox: { x: 0, y: Math.min(...ys), w: PIT_LENGTH, h: 4 * HALF },
     outline: [body],
     render: () => [
       polygon(body, "body"),
-      ...lanes([along([{ x: 0, y: 0 }, { x: PIT_LENGTH, y: 0 }]), along(parting)]),
+      ...lanes([running.path, along(parting)]),
       ...SENSORS.map((x) => put({ x, y: 0 })).map(({ x, y }) => circle(x, y, 6, "sensor")),
       ...seams(connectors),
     ],

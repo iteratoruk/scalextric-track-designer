@@ -2,6 +2,7 @@ import { getDef } from "../catalogue";
 import { canBank } from "../layout/banking";
 import { checksOf } from "../layout/checks";
 import { CAR_CLEARANCE } from "../layout/crossings";
+import type { Circuit } from "../layout/laps";
 import { FINE_ROOM_GRID_MM, ROOM_GRID_MM } from "../layout/room";
 import { describePiece } from "../palette/pieces";
 import type { Placed, RoomRect, Track } from "../types";
@@ -40,4 +41,20 @@ export function heightWarnings(track: Track): string {
     ...(tight ? [`${tight} crossing${tight === 1 ? "" : "s"} too low for a car`] : []),
     ...(overlaps ? [`${overlaps} overlap${overlaps === 1 ? "" : "s"}`] : []),
   ].join(", ");
+}
+
+const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
+
+/** A circuit's lane lengths, longest first, and what to say before and after them. */
+export function describeLanes({ lanes, swaps }: Circuit): { before: string; lengths: string[]; after: string } {
+  const lengths = lanes.map((l) => metres(l.length));
+  if (swaps) return { before: "Lanes swap:", lengths, after: "every two laps" };
+  if (lanes.length === 1) return { before: "One lane", lengths, after: "" };
+  const difference = Math.round(lanes[0]!.length - lanes.at(-1)!.length);
+  return { before: "Lanes", lengths, after: difference === 0 ? "(equal)" : `(${difference} mm difference)` };
+}
+
+export function laneSentence(circuit: Circuit): string {
+  const { before, lengths, after } = describeLanes(circuit);
+  return [before, lengths.join(" and "), after].filter(Boolean).join(" ");
 }

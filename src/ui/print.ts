@@ -10,6 +10,7 @@ import { availability } from "../palette/pieces";
 import { makeThumb } from "../palette/thumb";
 import { getState } from "../state/store";
 import type { Placed, Track } from "../types";
+import { laneSentence } from "./hint";
 import { keyPoint, kindOf, pieceList, planSheet, type ListEntry, type PlanSheet } from "./plan";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -70,7 +71,8 @@ function planPage(track: Track, { scale, area, view }: PlanSheet): HTMLElement {
     ...renderDimensions(track.room, PX_PER_MM / scale),
   );
   const { w, h } = roomBounds(track.room);
-  return page(track.name, `Room ${mm(w)} × ${mm(h)} mm${raised.length > 0 ? ", heights in mm in blue" : ""}`, `Scale 1:${scale} on A4`, svg);
+  const lanes = checksOf(track).circuits.map((c) => `, ${laneSentence(c).replace(/^./, (l) => l.toLowerCase())}`).join("");
+  return page(track.name, `Room ${mm(w)} × ${mm(h)} mm${lanes}${raised.length > 0 ? ", heights in mm in blue" : ""}`, `Scale 1:${scale} on A4`, svg);
 }
 
 function renderKey(piece: Placed, key: string, scale: number): SVGTextElement {

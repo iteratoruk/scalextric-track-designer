@@ -1,8 +1,9 @@
-import { onTool, type Tool } from "../canvas/canvas";
+import { lanesShown, onTool, showLanes, type Tool } from "../canvas/canvas";
 import { checksOf } from "../layout/checks";
 import { openEnds } from "../layout/ends";
 import { gestureOpen, getState, subscribe } from "../state/store";
-import { heightWarnings, hintFor } from "./hint";
+import { circuitToShow } from "../layout/laps";
+import { describeLanes, heightWarnings, hintFor } from "./hint";
 
 export function mountStatusbar(el: HTMLElement) {
   const hint = document.createElement("span");
@@ -14,7 +15,16 @@ export function mountStatusbar(el: HTMLElement) {
   const height = document.createElement("span");
   height.className = "warning";
   const counts = document.createElement("span");
-  el.replaceChildren(hint, fit, loops, height, counts);
+  const lanes = document.createElement("button");
+  lanes.type = "button";
+  lanes.className = "lanes";
+  lanes.title = "Show which lane is which on the plan";
+  lanes.addEventListener("click", () => {
+    showLanes(!lanesShown());
+    refresh();
+  });
+  const circuits = document.createElement("span");
+  el.replaceChildren(hint, fit, loops, height, circuits, lanes, counts);
 
   let tool: Tool = null;
   const refresh = () => {
@@ -27,6 +37,24 @@ export function mountStatusbar(el: HTMLElement) {
     fit.textContent = out === 0 ? "" : `${out} piece${out === 1 ? " doesn't" : "s don't"} fit in the room`;
     // Track in hand passes over everything on its way, so wait until it is down.
     if (!gestureOpen()) height.textContent = heightWarnings(track);
+    const circuit = circuitToShow(checks.circuits, selectedUid);
+    const several = checks.circuits.length > 1;
+    circuits.textContent = several && !circuit ? `${checks.circuits.length} circuits: select track for its lanes` : "";
+    lanes.hidden = !circuit;
+    lanes.setAttribute("aria-pressed", String(lanesShown()));
+    if (circuit) {
+      const { before, lengths, after } = describeLanes(circuit);
+      lanes.replaceChildren(
+        `${before} `,
+        ...lengths.flatMap((text, i) => {
+          const length = document.createElement("span");
+          length.className = `lane-${Math.min(i, 1)}`;
+          length.textContent = text;
+          return i === 0 ? [length] : [" and ", length];
+        }),
+        ` ${after}`,
+      );
+    }
     const free = track.pieces.flatMap(openEnds).length;
     const pieces = track.pieces.length;
     counts.textContent = `${pieces} piece${pieces === 1 ? "" : "s"}, ${free} free end${free === 1 ? "" : "s"}`;

@@ -1,5 +1,6 @@
-import type { PieceDef, Connector } from "../types";
+import type { PieceDef, Connector, Vec } from "../types";
 import { bendOutline } from "./curve";
+import { laneThrough, LEFT, RIGHT } from "./lane";
 import { circle, lanes, path, seams } from "./draw";
 import { bend } from "./shape";
 import { SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
@@ -18,6 +19,8 @@ interface CrossingCurveOptions {
   angleDeg: number;
   /** Each lane's offset outward from the centre line, at its start and its end. */
   lanes: [number, number][];
+  /** A way across from one lane to the other, likewise. */
+  crossing?: [number, number];
   /** A sensor let into the track. */
   sensor?: { offset: number; atDeg: number };
 }
@@ -36,14 +39,18 @@ export function makeCrossingCurve(opts: CrossingCurveOptions): PieceDef {
   const conn1: Connector = { pos: { x: R * sin, y: R * (1 - cos) }, angle: angleDeg };
 
   /** A lane that moves from radius `r0` at the start to `r1` at the end. */
-  function crossingLane(r0: number, r1: number): string {
+  function crossingLane(r0: number, r1: number): Vec[] {
     const points = Array.from({ length: SAMPLES + 1 }, (_, i) => {
       const t = i / SAMPLES;
       const r = r0 + (r1 - r0) * smooth(t);
-      return `${(r * Math.sin(t * ANG)).toFixed(3)} ${(R - r * Math.cos(t * ANG)).toFixed(3)}`;
+      return { x: r * Math.sin(t * ANG), y: R - r * Math.cos(t * ANG) };
     });
-    return `M ${points.join(" L ")}`;
+    return points;
   }
+  // Every bend turns right, so its outside is on the left.
+  const laneFor = ([from, to]: [number, number]) =>
+    laneThrough(crossingLane(R + from, R + to), from > 0 ? LEFT : RIGHT, to > 0 ? LEFT : RIGHT);
+  const running = opts.lanes.map(laneFor);
 
   function sensor({ offset, atDeg }: { offset: number; atDeg: number }): SVGElement {
     const a = (atDeg * Math.PI) / 180;
@@ -54,13 +61,14 @@ export function makeCrossingCurve(opts: CrossingCurveOptions): PieceDef {
     id,
     name,
     connectors: [conn0, conn1],
+    lanes: running,
     arc: { centreRadius: R, angleDeg },
     bbox: { x: 0, y: -W / 2, w: Ro * sin, h: R - Ri * cos + W / 2 },
     outline: [bend(R, Ro, Ri, angleDeg)],
     render() {
       return [
         path(bendOutline(R, Ro, Ri, ANG), "body"),
-        ...lanes(opts.lanes.map(([from, to]) => crossingLane(R + from, R + to))),
+        ...lanes([...running, ...(opts.crossing ? [laneFor(opts.crossing)] : [])].map((l) => l.path)),
         ...(opts.sensor ? [sensor(opts.sensor)] : []),
         ...seams([conn0, conn1]),
       ];
@@ -95,7 +103,8 @@ function makeLaneChangeCurve(code: string, hand: "left" | "right", from: "in" | 
       name: `${code} Lane Change Curve (${hand}, ${from} to ${from === "in" ? "out" : "in"})`,
       centreRadius: 292,
       angleDeg: 90,
-      lanes: [[OUT, OUT], [IN, IN], crossing],
+      lanes: [[OUT, OUT], [IN, IN]],
+      crossing,
       sensor: { offset: start, atDeg: hand === "right" ? SENSOR_DEG : 90 - SENSOR_DEG },
     }),
     digital: true,

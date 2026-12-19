@@ -1,12 +1,13 @@
 import type { Track } from "../types";
 import { openLoops, type OpenLoop } from "./closure";
 import { crossings, type Crossing } from "./crossings";
+import { circuitsOf, type Circuit } from "./laps";
 import { misfits, type Misfit } from "./fit";
 import { heightsOf, type Heights } from "./heights";
 
 /** Everything worked out about a layout, for the canvas, the status bar and the
  *  printed plan to share. */
-export type Checks = { heights: Heights; crossings: Crossing[]; misfits: Misfit[]; openLoops: OpenLoop[] };
+export type Checks = { heights: Heights; crossings: Crossing[]; misfits: Misfit[]; openLoops: OpenLoop[]; circuits: Circuit[] };
 
 let latest: { of: string; track: Track; done: Partial<Checks> } | null = null;
 
@@ -29,6 +30,9 @@ export function checksOf(track: Track): Checks {
     },
     get openLoops() {
       return (now.done.openLoops ??= openLoops(now.track));
+    },
+    get circuits() {
+      return (now.done.circuits ??= circuitsOf(now.track));
     },
   };
 }
