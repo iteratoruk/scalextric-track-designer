@@ -29,7 +29,8 @@ export function fitView(track: Track): Rect {
   return { x: all.x - MARGIN, y: all.y - MARGIN, w: all.w + 2 * MARGIN, h: all.h + 2 * MARGIN };
 }
 
-function union(rects: Rect[]): Rect {
+/** The upright box round some others. */
+export function union(rects: Rect[]): Rect {
   const x = Math.min(...rects.map((r) => r.x));
   const y = Math.min(...rects.map((r) => r.y));
   return {

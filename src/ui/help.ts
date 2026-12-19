@@ -4,8 +4,12 @@ import { makeDialog } from "./dialog";
 const SHORTCUTS: [does: string, how: string][] = [
   ["Add a piece", "Drag it from the list, or press Enter on it to join it to the one selected"],
   ["Select a piece", "Click it"],
+  ["Select several", "Shift+click each, or Shift+drag a box round them"],
+  ["Select everything", "Ctrl+A"],
+  ["Duplicate what is selected", "Ctrl+D"],
   ["Deselect", "Esc, or click empty floor"],
   ["Move a piece and all it is joined to", "Drag it"],
+  ["Nudge it", "Arrow keys for 10 mm, with Shift for 1 mm"],
   ["Turn them", "R, or Shift+R to turn back"],
   ["Free a piece from its neighbours", "Double-click it"],
   ["Bank an R2 or R3 curve, or lay it flat", "B"],

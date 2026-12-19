@@ -403,6 +403,18 @@ are drawn outside the floor too, so they take up none of it.
   detached piece still sits against its old neighbours and would be turned
   straight back; the next drag snaps it. A border on a host doesn't turn.
 - **Ctrl/Cmd+Z** → undo; **Ctrl/Cmd+Shift+Z** or **Ctrl+Y** → redo.
+- **Shift+click**, or **Shift+drag** a box round pieces on empty floor → select several;
+  **Ctrl/Cmd+A** → all. Dragging, R, B and Delete then work on them all, as one step to
+  undo. Dragging moves everything any of them is joined to, as for one piece. Selected
+  pieces that aren't all joined turn about the middle of them, keeping their places.
+  `selectedUid` is the one piece selected, or null when there are several, so whatever
+  only makes sense for one needn't know about the rest; `selected` has them all.
+- **Ctrl/Cmd+D** → duplicate (`src/layout/duplicate.ts`). One piece is joined on to the
+  original where it can be. A section is copied with the joints inside it and set down
+  beside the original, not snapped, as it is most likely wanted elsewhere.
+- **Arrow keys** → nudge 10 mm, or 1 mm with Shift, with everything joined on. Nothing
+  snaps, or the last few millimetres couldn't be chosen. Holding one down is one step to
+  undo. A clipped border stays where its host puts it.
 - **Keys during a drag**: R turns and B banks what is in hand. A turn also moves where
   the drag counts as having started, or the next move would put each piece back in its
   old place, but turned. All other keys wait until the track is down.
@@ -430,7 +442,9 @@ Whether the app is being used by touch is whichever of mouse and finger was used
 - **Buttons** along the bottom of the plan turn, bank, free and delete the selected piece
   (`src/ui/actions.ts`). They replace the keys, and the handles beside the piece, which
   are small for a finger. Tapping twice doesn't free a piece, as it is too easy to do by
-  accident.
+  accident. Duplicate is there too, and "Select more", which has taps add to what is
+  selected as Shift does. There are no buttons to nudge: a finger can drag, and zoom in to
+  do it finely.
 
 Below 600 px wide, as on a phone held upright, the list is a strip under the plan.
 

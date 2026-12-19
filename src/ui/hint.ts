@@ -9,11 +9,17 @@ import { describePiece } from "../palette/pieces";
 import type { Placed, RoomRect, Track } from "../types";
 
 /** What the status bar suggests, given the tool in hand and the piece selected. */
-export function hintFor({ tool, selected, touch = false }: {
+export function hintFor({ tool, selected, touch = false, several = 0 }: {
   tool: RoomRect["op"] | "heights" | null;
   selected: Placed | null;
   touch?: boolean;
+  /** How many pieces are selected, if more than one. */
+  several?: number;
 }): string {
+  if (several > 1)
+    return touch
+      ? `${several} pieces selected. Drag one to move them all.`
+      : `${several} pieces selected. Drag, R, Ctrl+D and Delete work on them all. Shift+click adds or removes one.`;
   if (touch) return touchHint(tool, selected);
   if (tool === "heights")
     return "Click a joint to set its height. Track slopes evenly to the next one set, or down to the floor. Esc when you're done.";

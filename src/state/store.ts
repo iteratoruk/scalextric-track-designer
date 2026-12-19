@@ -9,6 +9,9 @@ import type { Placed, RoomRect, Track, Mate } from "../types";
 
 type State = {
   track: Track;
+  /** Every piece selected. */
+  selected: string[];
+  /** The piece selected, if it is the only one. */
   selectedUid: string | null;
 };
 
@@ -33,6 +36,7 @@ export const HISTORY_LIMIT = 100;
 export function createStore() {
   const state: State = {
     track: blankTrack(),
+    selected: [],
     selectedUid: null,
   };
 
@@ -59,7 +63,7 @@ export function createStore() {
   function setTrack(track: Track, savedAs: string | null = null) {
     state.track = track;
     doc = { savedAs, clean: JSON.stringify(track) };
-    state.selectedUid = null;
+    setSelected([]);
     emit();
   }
 
@@ -81,8 +85,8 @@ export function createStore() {
     emit();
   }
 
-  function addPiece(piece: Placed) {
-    state.track.pieces.push(piece);
+  function addPiece(...pieces: Placed[]) {
+    state.track.pieces.push(...pieces);
     emit();
   }
 
@@ -120,13 +124,22 @@ export function createStore() {
       if (p.host === uid) p.host = undefined;
     }
     state.track.pieces.splice(idx, 1);
-    if (state.selectedUid === uid) state.selectedUid = null;
+    setSelected(state.selected.filter((u) => u !== uid));
     emit();
   }
 
   function select(uid: string | null) {
-    state.selectedUid = uid;
+    selectAll(uid === null ? [] : [uid]);
+  }
+
+  function selectAll(uids: string[]) {
+    setSelected(uids);
     emit();
+  }
+
+  function setSelected(uids: string[]) {
+    state.selected = uids;
+    state.selectedUid = uids.length === 1 ? uids[0]! : null;
   }
 
   function detach(uid: string) {
@@ -173,12 +186,15 @@ export function createStore() {
     });
   }
 
-  /** Put a curve on banking supports, or take it off them. */
-  function toggleBank(uid: string) {
-    const piece = state.track.pieces.find((p) => p.uid === uid);
-    if (!piece || !canBank(piece.defId)) return;
-    if (piece.banked) delete piece.banked;
-    else piece.banked = true;
+  /** Put curves on banking supports, or take them off. */
+  function toggleBank(...uids: string[]) {
+    const curves = state.track.pieces.filter((p) => uids.includes(p.uid) && canBank(p.defId));
+    if (curves.length === 0) return;
+    const flat = curves.every((p) => p.banked); // if only some are banked, bank the rest
+    for (const p of curves) {
+      if (flat) delete p.banked;
+      else p.banked = true;
+    }
     emit();
   }
 
@@ -273,7 +289,7 @@ export function createStore() {
     state.track = JSON.parse(step.track) as Track;
     // Naming a layout isn't a change to it, so undo doesn't reverse that.
     if (doc.savedAs !== null) state.track.name = doc.savedAs;
-    if (!state.track.pieces.some((p) => p.uid === state.selectedUid)) state.selectedUid = null;
+    setSelected(state.selected.filter((uid) => state.track.pieces.some((p) => p.uid === uid)));
     emit();
     return true;
   }
@@ -332,6 +348,7 @@ export function createStore() {
     connectedComponent,
     removePiece,
     select,
+    selectAll,
     detach,
     setMate,
     setHeight,
@@ -367,6 +384,7 @@ export const {
   connectedComponent,
   removePiece,
   select,
+  selectAll,
   detach,
   setMate,
   setHeight,

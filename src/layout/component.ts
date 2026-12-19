@@ -1,5 +1,11 @@
 import type { Placed } from "../types";
 
+/** Everything that moves when several pieces are dragged: each one, and all that moves
+ *  with it. */
+export const movingWith = (pieces: Placed[], uids: string[]): string[] => [
+  ...new Set(uids.flatMap((uid) => componentOf(pieces, uid))),
+];
+
 /** Everything that moves together with a piece: the chain it is joined into,
  *  plus the borders hosted on that chain. */
 export function componentOf(pieces: Placed[], uid: string): string[] {

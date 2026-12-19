@@ -233,7 +233,9 @@ body.pan-active, body.pan-active * { cursor: grabbing !important; }
 /* Buttons for the selected piece, on a touch screen */
 
 .piece-actions { position: absolute; bottom: 12px; left: calc(50% + 18px); translate: -50% 0; display: flex; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(28 39 51 / 0.2); }
-.piece-actions button { width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.marquee { fill: rgb(18 68 196 / 0.1); stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* All seven fit beside the tools on a phone. */
+.piece-actions button { width: min(52px, calc((100vw - 100px) / 7)); height: 52px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
 .piece-actions button[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
 .piece-actions button:last-child { color: var(--danger); }
 /* A finger leaves whatever it last touched looking as if it were hovered over. */

@@ -29,8 +29,8 @@ export function mountStatusbar(el: HTMLElement) {
 
   let tool: Tool = null;
   const refresh = () => {
-    const { track, selectedUid } = getState();
-    hint.textContent = hintFor({ tool, touch: usingTouch(), selected: track.pieces.find((p) => p.uid === selectedUid) ?? null });
+    const { track, selected, selectedUid } = getState();
+    hint.textContent = hintFor({ tool, touch: usingTouch(), several: selected.length, selected: track.pieces.find((p) => p.uid === selectedUid) ?? null });
     const checks = checksOf(track);
     const open = checks.openLoops.length;
     loops.textContent = open === 0 ? "" : `${open} loop${open === 1 ? "" : "s"} nearly closed`;

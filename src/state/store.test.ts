@@ -326,3 +326,26 @@ test("a gesture given up on leaves no trace", () => {
   expect(store.getState().track).toEqual(before);
   expect([store.gestureOpen(), store.canUndo(), store.hasUnsavedChanges()]).toEqual([false, false, false]);
 });
+
+test("several pieces can be selected, and there is one selected piece only when it is alone", () => {
+  const store = createStore();
+  const at = (uid: string, defId = "c8206-r2-curve") => ({ uid, defId, pos: { x: 0, y: 0 }, rotation: 0, mates: [null, null] });
+  store.gesture(() => store.addPiece(at("a"), at("b"), at("c", "c8205-straight")));
+  const now = () => [store.getState().selected, store.getState().selectedUid];
+  store.selectAll(["a", "b", "c"]);
+  expect(now()).toEqual([["a", "b", "c"], null]);
+
+  const banked = () => store.getState().track.pieces.map((p) => p.banked === true);
+  store.toggleBank("a");
+  store.toggleBank("a", "b", "c"); // the rest follow, where they can
+  expect(banked()).toEqual([true, true, false]);
+  store.toggleBank("a", "b", "c");
+  expect(banked()).toEqual([false, false, false]);
+
+  store.removePiece("b");
+  expect(now()).toEqual([["a", "c"], null]);
+  store.undo(); // before there were any
+  expect(now()).toEqual([[], null]);
+  store.select("a");
+  expect(now()).toEqual([["a"], "a"]);
+});

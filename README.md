@@ -131,6 +131,8 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Delete / Backspace to remove the selected piece
 - Undo and redo, one step per gesture (the last 100)
 - Open-ring indicators on every unmated connector to help spot phantom gaps
+- Select several pieces (Shift+click, Shift+drag a box, or Ctrl+A) to move, turn, bank or
+  delete together. Ctrl+D duplicates, and the arrow keys nudge by 10 mm, or 1 mm with Shift.
 - Track box: enter what you own, and see which packs a layout still needs. The shopping
   list is printed with the plan.
 - Save layouts in the browser; Open lists them with a picture and when each was

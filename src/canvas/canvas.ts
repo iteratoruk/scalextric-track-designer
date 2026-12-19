@@ -5,6 +5,7 @@ import {
   addPiece,
   removePiece,
   select,
+  selectAll,
   detach,
   updatePiece,
   applyUpdates,
@@ -42,18 +43,20 @@ import {
   carryingOn,
 } from "./snap";
 import { isDrag, turnedInHand } from "./drag";
-import { historyShortcut } from "./keys";
+import { editShortcut, historyShortcut, nudgeFor } from "./keys";
 import { onScreen } from "./overlay";
 import { renderDimensions } from "./dimensions";
 import { mountRulers, type Rulers } from "./ruler";
 import { onTouchChange, usingTouch } from "./touch";
 import { panned, pinched, type Pinch } from "./view";
 import { getDef } from "../catalogue";
-import { fitView, worldBounds, type Rect } from "../layout/bounds";
+import { fitView, union, worldBounds, type Rect } from "../layout/bounds";
 import { circuitToShow, type Circuit } from "../layout/laps";
-import type { Misfit } from "../layout/fit";
+import { movingWith } from "../layout/component";
+import { copiesOf, setBeside } from "../layout/duplicate";
+import { worldOutline, type Misfit } from "../layout/fit";
 import { rectBetween, roomBounds, snapCorner } from "../layout/room";
-import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
+import { rotateTogether, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, type OpenLoop } from "../layout/closure";
 import { canJoin, freeEnds, openEnds } from "../layout/ends";
 import type { Placed, RoomRect, Vec, Track } from "../types";
@@ -75,6 +78,8 @@ type DragState = {
   startScreen: Vec;
   startPositions: Map<string, Vec>;
   moved: boolean;
+  /** What to have selected if it turns out to be only a click. */
+  ifClick: string[] | null;
 };
 
 let dragState: DragState | null = null;
@@ -99,7 +104,13 @@ let spaceDown = false;
 const fingers = new Map<number, Vec>();
 let pinching = false;
 /** What was selected before the latest press, to go back to if it was a pinch. */
-let selectedBefore: string | null = null;
+let selectedBefore: string[] = [];
+/** A box being drawn round pieces to select them, by two opposite corners. */
+let marquee: { from: Vec; to: Vec } | null = null;
+/** Whether a press adds to what is selected, as it does with Shift. For touch. */
+let selectingMore = false;
+/** Whether an arrow key is down. Holding it is one gesture, however far it goes. */
+let nudging = false;
 
 export function mountCanvas(el: HTMLElement) {
   host = el;
@@ -201,6 +212,64 @@ export function addFromPalette(defId: string) {
   if (joined) bringIntoView(worldBounds(joined));
 }
 
+/** Copy what is selected, and select the copy instead. One piece is joined on to the
+ *  original if it can be; anything else is set down beside it. */
+export function duplicateSelected() {
+  const { track, selected } = getState();
+  if (selected.length === 0 || dragState) return;
+  const copies = copiesOf(track, selected, newUid);
+  const original = track.pieces.find((p) => p.uid === selected[0])!;
+  if (copies.length === 1) delete copies[0]!.heldAt; // it goes somewhere else
+  const joined = copies.length === 1 ? carryingOn(copies[0]!, original) : null;
+  if (joined) layPiece(joined);
+  else {
+    const placed = setBeside(track, copies);
+    gesture(() => {
+      addPiece(...placed);
+      selectAll(placed.map((p) => p.uid));
+    });
+  }
+  const laid = getState().track.pieces.filter((p) => getState().selected.includes(p.uid));
+  bringIntoView(union(laid.map(worldBounds)));
+}
+
+export function deleteSelected() {
+  gesture(() => getState().selected.forEach(removePiece));
+}
+
+export function bankSelected() {
+  gesture(() => toggleBank(...getState().selected));
+}
+
+/** Have presses add to what is selected, or stop. */
+export function selectMore(on: boolean) {
+  selectingMore = on;
+  render();
+}
+export const isSelectingMore = () => selectingMore;
+
+/** Move what is selected, and all it is joined to. Nothing snaps: this is for putting
+ *  track just where it is wanted. */
+function nudge(by: Vec) {
+  const { track, selected } = getState();
+  const free = selected.filter((uid) => !track.pieces.find((p) => p.uid === uid)?.host);
+  if (free.length === 0) return;
+  if (!nudging) {
+    nudging = true;
+    beginGesture();
+  }
+  const moving = new Set(movingWith(track.pieces, free));
+  applyUpdates(
+    new Map(track.pieces.filter((p) => moving.has(p.uid)).map((p) => [p.uid, { pos: { x: p.pos.x + by.x, y: p.pos.y + by.y } }])),
+  );
+}
+
+function finishNudge() {
+  if (!nudging) return;
+  nudging = false;
+  commitGesture();
+}
+
 /** Move the view, if it has to, to show something. */
 function bringIntoView({ x, y, w, h }: Rect) {
   if (x >= view.x && y >= view.y && x + w <= view.x + view.w && y + h <= view.y + view.h) return;
@@ -275,14 +344,15 @@ function pointOnRulers(ev: { clientX: number; clientY: number }) {
 }
 
 function render() {
-  const { track, selectedUid } = getState();
+  const { track, selected } = getState();
+  if (selected.length === 0) selectingMore = false;
   if (track.room !== drawnRoom) {
     drawnRoom = track.room;
     roomLayer.replaceChildren(...renderRoom(track.room));
     renderRulers(); // its corner may have moved
   }
 
-  pieceLayer.replaceChildren(...renderTrack(track, selectedUid));
+  pieceLayer.replaceChildren(...renderTrack(track, selected));
 
   highlightTogether();
   renderOverlay();
@@ -332,7 +402,7 @@ function renderOverlay() {
       overlayLayer.appendChild(makeFreeDot(c.pos));
     }
   }
-  overlayLayer.append(...renderDropPreview(), ...renderDrawing());
+  overlayLayer.append(...renderDropPreview(), ...renderDrawing(), ...renderMarquee());
   for (const loop of checks.openLoops) {
     overlayLayer.appendChild(renderOpenLoop(loop));
   }
@@ -364,15 +434,25 @@ function renderMisfit({ outline, outside }: Misfit): SVGElement[] {
 }
 
 /** The rectangle being drawn for the room, with its size. */
+function renderMarquee(): SVGElement[] {
+  const rect = marquee && rectBetween(marquee.from, marquee.to);
+  return rect ? [makeBox(rect, "marquee")] : [];
+}
+
+function makeBox({ x, y, w, h }: Rect, cls: string): SVGRectElement {
+  const box = document.createElementNS(NS, "rect");
+  box.setAttribute("x", String(x));
+  box.setAttribute("y", String(y));
+  box.setAttribute("width", String(w));
+  box.setAttribute("height", String(h));
+  box.setAttribute("class", cls);
+  return box;
+}
+
 function renderDrawing(): SVGElement[] {
   const rect = drawing && rectBetween(drawing.from, drawing.to);
   if (!rect) return [];
-  const box = document.createElementNS(NS, "rect");
-  box.setAttribute("x", String(rect.x));
-  box.setAttribute("y", String(rect.y));
-  box.setAttribute("width", String(rect.w));
-  box.setAttribute("height", String(rect.h));
-  box.setAttribute("class", `room-drawing ${tool}`);
+  const box = makeBox(rect, `room-drawing ${tool}`);
   const g = screenGroup({ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
   const label = document.createElementNS(NS, "text");
   label.setAttribute("class", "room-drawing-label");
@@ -578,7 +658,7 @@ function pointerToWorld(ev: { clientX: number; clientY: number }): Vec {
 
 function attachEvents() {
   svg.addEventListener("pointerover", (ev) => {
-    if (dragState || panState || tool) return; // a held piece stays highlighted
+    if (dragState || panState || marquee || tool) return; // a held piece stays highlighted
     const target = ev.target as Element;
     // A rotation handle turns the same pieces a drag of the selection moves.
     setHovered(
@@ -595,6 +675,7 @@ function attachEvents() {
 
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0) return;
+    finishNudge();
     const at = { x: ev.clientX, y: ev.clientY };
     if (ev.pointerType === "touch") {
       fingers.set(ev.pointerId, at);
@@ -607,7 +688,7 @@ function attachEvents() {
     }
     finishPress(); // a second pointer takes over: drop what the first was holding
     pressDragged = false;
-    selectedBefore = getState().selectedUid;
+    selectedBefore = getState().selected;
     if (spaceDown) {
       panState = { start: at, last: at, moved: true, deselectIfClick: false };
       document.body.classList.add("pan-active");
@@ -624,8 +705,15 @@ function attachEvents() {
     if (target) {
       const uid = target.getAttribute("data-uid")!;
       hoveredUid = uid; // a touch presses without hovering first
-      select(uid);
-      const componentUids = connectedComponent(uid);
+      const { selected } = getState();
+      const already = selected.includes(uid);
+      const more = ev.shiftKey || selectingMore;
+      // Press one of several selected and they all move, but click it and it is the
+      // only one left, or with Shift the only one let go.
+      const others = selected.filter((u) => u !== uid);
+      const ifClick = already && others.length > 0 ? (more ? others : [uid]) : already && more ? [] : null;
+      selectAll(already ? selected : more ? [...selected, uid] : [uid]);
+      const componentUids = movingWith(getState().track.pieces, getState().selected);
       const startPositions = new Map<string, Vec>();
       for (const cid of componentUids) {
         const p = getState().track.pieces.find((pp) => pp.uid === cid)!;
@@ -637,7 +725,12 @@ function attachEvents() {
         startScreen: at,
         startPositions,
         moved: false,
+        ifClick,
       };
+      svg.setPointerCapture(ev.pointerId);
+    } else if (ev.shiftKey && !tool) {
+      const from = pointerToWorld(ev);
+      marquee = { from, to: from };
       svg.setPointerCapture(ev.pointerId);
     } else {
       panState = { start: at, last: at, moved: false, deselectIfClick: true };
@@ -674,6 +767,11 @@ function attachEvents() {
       renderOverlay();
       return;
     }
+    if (marquee) {
+      marquee.to = pointerToWorld(ev);
+      renderOverlay();
+      return;
+    }
     if (!dragState) return;
     if (!dragState.moved) {
       // Until the press becomes a drag nothing moves, so a click can't nudge a
@@ -684,9 +782,8 @@ function attachEvents() {
       beginGesture(); // finishDrag commits it
       // Dragging a border directly repositions it: drop its host link so it is
       // free to re-snap (to this or another host) on drop.
-      const [only] = dragState.uids;
-      const grabbed = getState().track.pieces.find((p) => p.uid === only);
-      if (dragState.uids.length === 1 && grabbed?.host) detach(grabbed.uid);
+      const held = new Set(dragState.uids);
+      for (const p of getState().track.pieces) if (held.has(p.uid) && p.host && !held.has(p.host)) detach(p.uid);
     }
     const world = pointerToWorld(ev);
     const dx = world.x - dragState.startPointer.x;
@@ -709,6 +806,7 @@ function attachEvents() {
   svg.addEventListener("pointercancel", (ev) => {
     if (liftFinger(ev.pointerId)) return;
     drawing = null; // unfinished, so not part of the room
+    marquee = null;
     finishPress();
     renderOverlay();
   });
@@ -783,7 +881,11 @@ function attachEvents() {
   );
   // If focus leaves the window mid-pan (alt-tab, dialog) the keyup may never
   // fire — clear armed state so it doesn't get stuck.
+  window.addEventListener("keyup", (ev) => {
+    if (ev.key.startsWith("Arrow")) finishNudge();
+  });
   window.addEventListener("blur", () => {
+    finishNudge();
     spaceDown = false;
     document.body.classList.remove("pan-ready");
     document.body.classList.remove("pan-active");
@@ -800,10 +902,28 @@ function attachEvents() {
       else redo();
       return;
     }
+    const edit = editShortcut(ev);
+    if (edit && !dragState && !tool) {
+      ev.preventDefault(); // it would bookmark the page, or select its text
+      finishNudge();
+      if (edit === "duplicate") duplicateSelected();
+      else selectAll(getState().track.pieces.map((p) => p.uid));
+      return;
+    }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return; // the browser's: Ctrl+R reloads
 
     // Track in hand can be turned or banked, but the rest must wait until it is down.
     if (dragState && !/^[rb]$/i.test(ev.key)) return;
+
+    const by = nudgeFor(ev);
+    if (by) {
+      const inList = (ev.target as Element | null)?.closest?.("#palette");
+      if (inList || getState().selected.length === 0) return; // it scrolls
+      ev.preventDefault();
+      nudge(by);
+      return;
+    }
+    if (ev.key !== "Shift") finishNudge();
 
     if (ev.key === "f" || ev.key === "F") {
       ev.preventDefault();
@@ -825,16 +945,15 @@ function attachEvents() {
       return;
     }
 
-    const { selectedUid } = getState();
-    if (!selectedUid) return;
+    if (getState().selected.length === 0) return;
 
     if (ev.key === "Escape") {
       select(null);
     } else if (ev.key === "Delete" || ev.key === "Backspace") {
       ev.preventDefault();
-      gesture(() => removePiece(selectedUid));
+      deleteSelected();
     } else if (ev.key === "b" || ev.key === "B") {
-      gesture(() => toggleBank(selectedUid));
+      bankSelected();
     } else if (ev.key === "r" || ev.key === "R") {
       ev.preventDefault();
       rotateSelected(ev.shiftKey ? -1 : +1);
@@ -857,17 +976,31 @@ function liftFinger(id: number): boolean {
 /** Forget the current press: a second finger shows it was the start of a pinch. */
 function abandonPress() {
   drawing = null;
+  marquee = null;
   panState = null;
   document.body.classList.remove("pan-active");
   const moved = dragState?.moved;
   dragState = null;
   hoveredUid = null;
   if (moved) cancelGesture();
-  select(selectedBefore);
+  selectAll(selectedBefore);
+}
+
+/** Select everything wholly inside the box just drawn, besides what already is. */
+function finishMarquee() {
+  if (!marquee) return;
+  const rect = rectBetween(marquee.from, marquee.to);
+  marquee = null;
+  if (!rect) return;
+  const inside = ({ x, y }: Vec) => x >= rect.x && y >= rect.y && x <= rect.x + rect.w && y <= rect.y + rect.h;
+  const { track, selected } = getState();
+  const caught = track.pieces.filter((p) => worldOutline(p).flat().every(inside)).map((p) => p.uid);
+  selectAll([...new Set([...selected, ...caught])]);
 }
 
 /** End the current press, whatever it was doing. */
 function finishPress() {
+  finishMarquee();
   finishDrawing();
   finishPan();
   finishDrag();
@@ -901,6 +1034,7 @@ function finishDrag() {
   // replace a rotation handle mid-click, and the browser then drops the click.
   if (!dragState) return;
   const dropped = dragState.moved ? dragState.uids : null;
+  const { ifClick } = dragState;
   dragState = null;
   if (dropped) {
     try {
@@ -909,7 +1043,7 @@ function finishDrag() {
     } finally {
       commitGesture();
     }
-  }
+  } else if (ifClick) selectAll(ifClick);
   render();
 }
 
@@ -975,10 +1109,8 @@ function applyChainSnap(snap: ChainSnap, componentUids: string[]) {
  *  afterwards: a piece taken out of a chain still sits against its old
  *  neighbours, and a snap would turn it straight back. */
 export function rotateSelected(direction: 1 | -1) {
-  const { track, selectedUid } = getState();
-  const piece = track.pieces.find((p) => p.uid === selectedUid);
-  if (!piece) return;
-  const turned = rotateLayout(track, piece.uid, ROTATE_STEP_DEG * direction);
+  const { track, selected } = getState();
+  const turned = rotateTogether(track, selected, ROTATE_STEP_DEG * direction);
   const updates = new Map<string, Partial<Placed>>();
   turned.pieces.forEach((after, n) => {
     if (after !== track.pieces[n]) updates.set(after.uid, { pos: after.pos, rotation: after.rotation });

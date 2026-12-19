@@ -8,11 +8,11 @@ const NS = "http://www.w3.org/2000/svg";
 
 /** All the track, lowest first, with a shadow beside any that passes over other
  *  track, so that it shows which is on top. */
-export function renderTrack(track: Track, selectedUid: string | null = null): SVGElement[] {
+export function renderTrack(track: Track, selected: string[] = []): SVGElement[] {
   const { heights, crossings: crossed } = checksOf(track);
   const over = new Set(crossed.filter((c) => c.clear > 0).map((c) => c.upper));
-  return drawingOrder(track, heights, crossed, selectedUid).flatMap((piece) => {
-    const drawn = renderPiece(piece, piece.uid === selectedUid);
+  return drawingOrder(track, heights, crossed, selected.length === 1 ? selected[0]! : null).flatMap((piece) => {
+    const drawn = renderPiece(piece, selected.includes(piece.uid));
     return over.has(piece.uid) ? [renderShadow(piece), drawn] : [drawn];
   });
 }

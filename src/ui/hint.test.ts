@@ -18,6 +18,11 @@ describe("the hint", () => {
     expect(hintFor({ tool: null, selected: piece("c8205-straight"), touch: true })).toContain("join it on");
   });
 
+  test("with several selected, what works on them all", () => {
+    expect(hintFor({ tool: null, selected: null, several: 4 })).toMatch(/^4 pieces selected\. .*Ctrl\+D/);
+    expect(hintFor({ tool: null, selected: null, several: 4, touch: true })).not.toMatch(/Ctrl|Shift|click/);
+  });
+
   test("with heights in hand, how to set one", () => {
     expect(hintFor({ tool: "heights", selected: null })).toMatch(/^Click a joint to set its height/);
   });

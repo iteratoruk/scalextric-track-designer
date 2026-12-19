@@ -25,7 +25,7 @@ export const packs: Pack[] = [
   of("C8207", "c8222-half-straight", 2),
   of("C8200", "c8200-quarter-straight", 2),
   of("C8236", "c8236-short-straight", 2),
-  { code: "C8246", title: "Side Swipe Straights", holds: { "c8246-sideswipe-narrowing": 1, "c8246-sideswipe-expanding": 1 } },
+  { code: "C8246", title: "Side Swipe Straights", holds: { "c8246-sideswipe-narrowing": 1, "c8246-sideswipe-expanding": 1 } }, // one of each hand, the owner confirms
   of("C7018", "c7018-start-grid", 2),
   of("C8545", "c8545-powerbase", 1),
   of("C8202", "c8202-r1-curve", 2),
