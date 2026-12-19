@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { worldConnector } from "../canvas/snap";
 import type { Placed, Track } from "../types";
 import { closeLoops, describeGap, NEAR_MISS, openLoops, type End } from "./closure";
+import { defaultRoom } from "./room";
 import { allJoints, circuit01, layOutRigidly } from "./fixtures/rebuild";
 
 function layEndToEnd(defIds: string[]): Track {
@@ -16,7 +17,7 @@ function layEndToEnd(defIds: string[]): Track {
     }
     pieces.push(piece);
   });
-  return { version: 1, name: "test", room: { w: 4000, h: 3000 }, pieces };
+  return { version: 2, name: "test", room: defaultRoom(), pieces };
 }
 
 const R1_HALF = "c8278-r1-half-curve";

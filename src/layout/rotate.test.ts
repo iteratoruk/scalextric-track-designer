@@ -3,9 +3,10 @@ import { worldConnector } from "../canvas/snap";
 import type { Placed, Track } from "../types";
 import { closeLoops, jointFlex } from "./closure";
 import { circuit01 } from "./fixtures/rebuild";
+import { defaultRoom } from "./room";
 import { rotateLayout, ROTATE_STEP_DEG } from "./rotate";
 
-const track = (pieces: Placed[]): Track => ({ version: 1, name: "t", room: { w: 4000, h: 3000 }, pieces });
+const track = (pieces: Placed[]): Track => ({ version: 2, name: "t", room: defaultRoom(), pieces });
 
 /** Straight – curve – straight, joined in a chain, with a border on the curve. */
 function chain(): Track {

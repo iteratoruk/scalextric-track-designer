@@ -1,36 +1,43 @@
-const NS = "http://www.w3.org/2000/svg";
+import { roomBounds, roomOutline } from "../layout/room";
+import type { RoomRect } from "../types";
 
-export function renderRoom(w: number, h: number): SVGElement[] {
-  const room = document.createElementNS(NS, "rect");
-  room.setAttribute("x", "0");
-  room.setAttribute("y", "0");
-  room.setAttribute("width", String(w));
-  room.setAttribute("height", String(h));
-  room.setAttribute("class", "room");
+const NS = "http://www.w3.org/2000/svg";
+const MINOR = 100;
+const MAJOR = 500;
+
+/** The room as one shape, with a grid measured from its corner and clipped to
+ *  it. */
+export function renderRoom(room: RoomRect[]): SVGElement[] {
+  const d = roomOutline(room)
+    .map((loop) => `M ${loop.map((p) => `${p.x} ${p.y}`).join(" L ")} Z`)
+    .join(" ");
+  const shape = () => {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    return path;
+  };
+  const body = shape();
+  body.setAttribute("class", "room");
+  body.setAttribute("fill-rule", "evenodd");
+
+  const clip = document.createElementNS(NS, "clipPath");
+  clip.setAttribute("id", "room-shape");
+  const clipShape = shape();
+  clipShape.setAttribute("clip-rule", "evenodd");
+  clip.appendChild(clipShape);
 
   const grid = document.createElementNS(NS, "g");
   grid.setAttribute("class", "grid");
-
-  const minor = 100;
-  const major = 500;
-  for (let x = 0; x <= w; x += minor) {
+  grid.setAttribute("clip-path", "url(#room-shape)");
+  const { x, y, w, h } = roomBounds(room);
+  const line = (x1: number, y1: number, x2: number, y2: number, major: boolean) => {
     const l = document.createElementNS(NS, "line");
-    l.setAttribute("x1", String(x));
-    l.setAttribute("x2", String(x));
-    l.setAttribute("y1", "0");
-    l.setAttribute("y2", String(h));
-    if (x % major === 0) l.setAttribute("class", "major");
+    for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, String(v));
+    if (major) l.setAttribute("class", "major");
     grid.appendChild(l);
-  }
-  for (let y = 0; y <= h; y += minor) {
-    const l = document.createElementNS(NS, "line");
-    l.setAttribute("x1", "0");
-    l.setAttribute("x2", String(w));
-    l.setAttribute("y1", String(y));
-    l.setAttribute("y2", String(y));
-    if (y % major === 0) l.setAttribute("class", "major");
-    grid.appendChild(l);
-  }
+  };
+  for (let at = 0; at <= w; at += MINOR) line(x + at, y, x + at, y + h, at % MAJOR === 0);
+  for (let at = 0; at <= h; at += MINOR) line(x, y + at, x + w, y + at, at % MAJOR === 0);
 
-  return [room, grid];
+  return [body, clip, grid];
 }

@@ -1,6 +1,7 @@
 import {
   getState,
   subscribe,
+  addRoomRect,
   addPiece,
   removePiece,
   select,
@@ -34,10 +35,11 @@ import { onScreen } from "./overlay";
 import { mountRulers, type Rulers } from "./ruler";
 import { panned } from "./view";
 import { getDef } from "../catalogue";
-import { fitView, worldBounds } from "../layout/bounds";
+import { fitView, worldBounds, type Rect } from "../layout/bounds";
+import { drawnRect, roomBounds } from "../layout/room";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
-import type { Placed, Vec } from "../types";
+import type { Placed, RoomRect, Vec } from "../types";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -47,6 +49,7 @@ let roomLayer: SVGGElement;
 let pieceLayer: SVGGElement;
 let overlayLayer: SVGGElement;
 let rulers: Rulers;
+let drawnRoom: RoomRect[] | null = null; // the room as last rendered
 const view = fitView(getState().track);
 
 type DragState = {
@@ -58,6 +61,11 @@ type DragState = {
 };
 
 let dragState: DragState | null = null;
+/** Whether pressing the canvas draws a rectangle to add to the room. */
+let addingToRoom = false;
+/** The rectangle being drawn, by its two dragged corners. */
+let drawing: { from: Vec; to: Vec } | null = null;
+const toolListeners: ((on: boolean) => void)[] = [];
 let pressDragged = false; // whether the latest press turned into a drag
 // The piece under the pointer, or being held: what a drag would act on.
 let hoveredUid: string | null = null;
@@ -107,6 +115,23 @@ export function zoomToFit() {
   renderOverlay();
 }
 
+/** Turn the add-to-room tool on or off. It stays on until turned off, so several
+ *  rectangles can be drawn in a row. */
+export function toggleAddToRoom() {
+  addingToRoom = !addingToRoom;
+  drawing = null;
+  host.classList.toggle("drawing-room", addingToRoom);
+  if (addingToRoom) {
+    setHovered(null);
+    select(null); // its handles would be in the way
+  } else renderOverlay();
+  for (const fn of toolListeners) fn(addingToRoom);
+}
+
+export function onAddToRoom(fn: (on: boolean) => void) {
+  toolListeners.push(fn);
+}
+
 /** Tell the canvas which piece a palette drag is carrying, or null when it ends.
  *  Browsers hide a drag's data until it is dropped, too late for a preview. */
 export function setPaletteDrag(defId: string | null) {
@@ -132,12 +157,13 @@ function setViewBox() {
  *  view is centred in the canvas, so it starts part-way in on one axis. */
 function renderRulers() {
   const { width, height } = svg.getBoundingClientRect();
+  const corner = roomBounds(getState().track.room);
   const scale = pxPerMm();
   rulers.draw(
     { x: width, y: height },
     {
-      x: (width - view.w * scale) / 2 - view.x * scale,
-      y: (height - view.h * scale) / 2 - view.y * scale,
+      x: (width - view.w * scale) / 2 + (corner.x - view.x) * scale,
+      y: (height - view.h * scale) / 2 + (corner.y - view.y) * scale,
     },
     scale,
   );
@@ -151,7 +177,11 @@ function pointOnRulers(ev: { clientX: number; clientY: number }) {
 
 function render() {
   const { track, selectedUid } = getState();
-  roomLayer.replaceChildren(...renderRoom(track.room.w, track.room.h));
+  if (track.room !== drawnRoom) {
+    drawnRoom = track.room;
+    roomLayer.replaceChildren(...renderRoom(track.room));
+    renderRulers(); // its corner may have moved
+  }
 
   pieceLayer.replaceChildren();
   for (const piece of track.pieces) {
@@ -189,7 +219,7 @@ function renderOverlay() {
       overlayLayer.appendChild(makeFreeDot(c.pos));
     }
   }
-  overlayLayer.append(...renderDropPreview());
+  overlayLayer.append(...renderDropPreview(), ...renderDrawing());
   for (const loop of openLoops(track)) {
     overlayLayer.appendChild(renderOpenLoop(loop));
   }
@@ -201,6 +231,26 @@ function renderOverlay() {
     }
   }
 }
+
+/** The rectangle being drawn for the room, with its size. */
+function renderDrawing(): SVGElement[] {
+  const rect = drawing && drawnRect(drawing.from, drawing.to);
+  if (!rect) return [];
+  const box = document.createElementNS(NS, "rect");
+  box.setAttribute("x", String(rect.x));
+  box.setAttribute("y", String(rect.y));
+  box.setAttribute("width", String(rect.w));
+  box.setAttribute("height", String(rect.h));
+  box.setAttribute("class", "room-drawing");
+  const g = screenGroup({ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
+  const label = document.createElementNS(NS, "text");
+  label.setAttribute("class", "room-drawing-label");
+  label.textContent = describeSize(rect);
+  g.appendChild(label);
+  return [box, g];
+}
+
+const describeSize = ({ w, h }: Rect) => `${w / 1000} × ${h / 1000} m`;
 
 /** The pieces being dragged, and the rest of the track. A piece coming from the
  *  palette isn't placed yet, so stand in the one that dropping it would add. */
@@ -330,7 +380,7 @@ function pointerToWorld(ev: { clientX: number; clientY: number }): Vec {
 
 function attachEvents() {
   svg.addEventListener("pointerover", (ev) => {
-    if (dragState || panState) return; // a held piece stays highlighted
+    if (dragState || panState || addingToRoom) return; // a held piece stays highlighted
     const target = ev.target as Element;
     // A rotation handle turns the same pieces a drag of the selection moves.
     setHovered(
@@ -353,6 +403,12 @@ function attachEvents() {
     if (spaceDown) {
       panState = { start: at, last: at, moved: true, deselectIfClick: false };
       document.body.classList.add("pan-active");
+      svg.setPointerCapture(ev.pointerId);
+      return;
+    }
+    if (addingToRoom) {
+      const from = pointerToWorld(ev);
+      drawing = { from, to: from };
       svg.setPointerCapture(ev.pointerId);
       return;
     }
@@ -395,6 +451,11 @@ function attachEvents() {
       setViewBox();
       return;
     }
+    if (drawing) {
+      drawing.to = pointerToWorld(ev);
+      renderOverlay();
+      return;
+    }
     if (!dragState) return;
     if (!dragState.moved) {
       // Until the press becomes a drag nothing moves, so a click can't nudge a
@@ -427,13 +488,17 @@ function attachEvents() {
   // The browser can take the pointer away mid-press (a touch turned into a
   // scroll, say) with no pointerup. End it, or a drag's gesture stays open and
   // blocks undo, and a pan goes on following the pointer.
-  svg.addEventListener("pointercancel", finishPress);
+  svg.addEventListener("pointercancel", () => {
+    drawing = null; // unfinished, so not part of the room
+    finishPress();
+    renderOverlay();
+  });
 
   // Double-click detaches. The browser never sends `dblclick` here: pressing a
   // piece redraws it, so the element pressed is gone by release. It still counts
   // the presses, so act on the second release, at whatever is under the pointer.
   svg.addEventListener("mouseup", (ev) => {
-    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown) return;
+    if (ev.button !== 0 || ev.detail !== 2 || pressDragged || spaceDown || addingToRoom) return;
     const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".piece[data-uid]");
     if (target) gesture(() => detach(target.getAttribute("data-uid")!));
   });
@@ -537,6 +602,15 @@ function attachEvents() {
       return;
     }
 
+    if (ev.key === "Escape" && addingToRoom) {
+      // First drop a rectangle half-drawn, then put the tool down.
+      if (drawing) {
+        drawing = null;
+        renderOverlay();
+      } else toggleAddToRoom();
+      return;
+    }
+
     const { selectedUid } = getState();
     if (!selectedUid) return;
 
@@ -554,8 +628,18 @@ function attachEvents() {
 
 /** End the current press, whatever it was doing. */
 function finishPress() {
+  finishDrawing();
   finishPan();
   finishDrag();
+}
+
+/** Add the rectangle just drawn to the room, as one undoable step. */
+function finishDrawing() {
+  if (!drawing) return;
+  const rect = drawnRect(drawing.from, drawing.to);
+  drawing = null;
+  if (rect) gesture(() => addRoomRect(rect));
+  else renderOverlay();
 }
 
 /** A press on empty canvas that never moved is a click there, which deselects.

@@ -1,6 +1,7 @@
 import { rotate } from "../canvas/snap";
 import { getDef } from "../catalogue";
 import type { Placed, Track } from "../types";
+import { roomBounds } from "./room";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
@@ -24,7 +25,7 @@ export function worldBounds(piece: Placed): Rect {
 
 /** The view that shows the whole room, and any piece that lies outside it. */
 export function fitView(track: Track): Rect {
-  const all = union([{ x: 0, y: 0, ...track.room }, ...track.pieces.map(worldBounds)]);
+  const all = union([roomBounds(track.room), ...track.pieces.map(worldBounds)]);
   return { x: all.x - MARGIN, y: all.y - MARGIN, w: all.w + 2 * MARGIN, h: all.h + 2 * MARGIN };
 }
 

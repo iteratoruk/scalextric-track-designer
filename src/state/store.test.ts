@@ -67,7 +67,7 @@ describe("undo and redo", () => {
     store.gesture(() => store.clearTrack());
     store.undo();
     expect(uids()).toEqual(["a"]);
-    store.gesture(() => store.setTrack({ version: 1, name: "other", room: { w: 1, h: 1 }, pieces: [] }));
+    store.gesture(() => store.setTrack({ version: 2, name: "other", room: [], pieces: [] }));
     store.undo();
     expect(store.getState().track.name).toBe("untitled");
     expect(uids()).toEqual(["a"]);

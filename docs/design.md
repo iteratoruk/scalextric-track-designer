@@ -12,8 +12,7 @@ deployed to GitHub Pages.
 - New / Save / Load (browser storage) / Export (PNG; PDF later).
 
 Out of scope for v1: digital track features (lane changers, pit lanes, power),
-elevation, multi-circuit overlays, freeform room polygons
-(v1 ships with a rectangular room; rectilinear polygon editor is v2).
+elevation, multi-circuit overlays, diagonal walls.
 
 ## Stack
 
@@ -27,7 +26,8 @@ elevation, multi-circuit overlays, freeform room polygons
 - World units: **millimetres**. Real piece dimensions live in the catalogue
   unchanged from manufacturer specs.
 - SVG `viewBox` is in mm. CSS sizes the SVG; the viewBox handles zoom.
-- Origin (0, 0) is the top-left of the room.
+- Origin (0, 0) is the top-left of the default room. A room drawn by hand can
+  have its corner anywhere; the rulers and grid measure from that corner.
 - Angles in degrees, clockwise (matching SVG `transform="rotate(deg)"`).
 
 ## Data model
@@ -41,6 +41,11 @@ where one copy of it came to rest: a position, a rotation, and what it is
 attached to. A **`Track`** is a named room and the pieces placed in it, and is
 what gets saved, exported and undone. Nothing about a placement ever changes the
 piece itself.
+
+The room is an ordered list of rectangles, and its shape is what they add up to
+(`src/layout/room.ts`). Keeping the rectangles, rather than just the outline,
+keeps saved layouts simple and leaves room for editing them. Layouts saved as
+version 1, whose room was only a width and height, are upgraded as they load.
 
 Pieces attach in two ways:
 
@@ -252,11 +257,20 @@ track when zoomed in. Each is drawn in a group whose `onScreen()` transform
 cancels the zoom, and the overlay is redrawn when the zoom or window changes.
 Snap rings are the exception: their size shows the real snap radius.
 
+### Drawing the room
+
+The Add to room button turns on a tool that stays on until Escape, or the button
+again. Dragging out a rectangle, snapped to 50 mm, adds it to the room as one
+undoable step. The first one drawn on an empty canvas replaces the default room,
+since it describes the real one; after that, or once there is track down, each
+adds to what is there. The combined shape is drawn as one outline. Track is never
+moved or removed.
+
 ### Rulers
 
 Metric rulers run along the top and left of the canvas, in strips of their own so
 they never cover the track. They don't pan; their ticks follow the view, with
-zero at the room's top-left corner. Labelled ticks fall on round 1, 2 or 5 steps
+zero at the top-left corner of the box round the room. Labelled ticks fall on round 1, 2 or 5 steps
 at least 70 px apart, with ten ticks to each, in metres from 0.5 m apart and
 centimetres below that. A line on each marks the pointer, including while a piece
 is being dragged in from the palette. They are part of the window, not the

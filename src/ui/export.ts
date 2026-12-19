@@ -1,5 +1,7 @@
 import { getState } from "../state/store";
 import { renderRoom } from "../canvas/room";
+import { roomBounds } from "../layout/room";
+import { pngScale } from "./png-scale";
 import { renderPiece } from "../canvas/piece";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -22,19 +24,20 @@ const STYLE = `
 
 export function exportPng(filename = "track.png") {
   const { track } = getState();
-  const pxPerMm = 2;
+  const { x, y, w, h } = roomBounds(track.room);
+  const pxPerMm = pngScale(w, h);
 
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("xmlns", NS);
-  svg.setAttribute("viewBox", `0 0 ${track.room.w} ${track.room.h}`);
-  svg.setAttribute("width", String(track.room.w * pxPerMm));
-  svg.setAttribute("height", String(track.room.h * pxPerMm));
+  svg.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+  svg.setAttribute("width", String(w * pxPerMm));
+  svg.setAttribute("height", String(h * pxPerMm));
 
   const style = document.createElementNS(NS, "style");
   style.textContent = STYLE;
   svg.appendChild(style);
 
-  for (const el of renderRoom(track.room.w, track.room.h)) svg.appendChild(el);
+  for (const el of renderRoom(track.room)) svg.appendChild(el);
   for (const piece of track.pieces) svg.appendChild(renderPiece(piece, false));
 
   const src = new XMLSerializer().serializeToString(svg);
@@ -44,8 +47,8 @@ export function exportPng(filename = "track.png") {
   const img = new Image();
   img.onload = () => {
     const canvas = document.createElement("canvas");
-    canvas.width = track.room.w * pxPerMm;
-    canvas.height = track.room.h * pxPerMm;
+    canvas.width = Math.round(w * pxPerMm);
+    canvas.height = Math.round(h * pxPerMm);
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, canvas.width, canvas.height);

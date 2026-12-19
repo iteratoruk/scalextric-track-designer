@@ -79,7 +79,8 @@ puts it on the far side). So a half-straight border clips to either side of a
 ## Features (so far)
 
 - Scaled SVG canvas (units in millimetres) with pan and zoom
-- Rectangular room boundary with a 100 mm minor / 500 mm major grid
+- A room of any right-angled shape, built by drawing rectangles that snap to
+  50 mm, with a 100 mm minor / 500 mm major grid
 - Metric rulers along the top and left, measured from the room's corner, with
   the pointer marked on them; the scale adapts as you zoom
 - Drag and drop pieces from the palette onto the canvas
@@ -101,9 +102,8 @@ puts it on the far side). So a half-straight border clips to either side of a
 - New / Save / Load to browser `localStorage` (keyed by track name)
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
 
-Not yet implemented: PDF export, and non-rectangular rooms
-([#21](https://github.com/iteratoruk/scalextric-track-designer/issues/21),
-[#22](https://github.com/iteratoruk/scalextric-track-designer/issues/22)).
+Not yet implemented: PDF export, and cutting areas out of the room
+([#22](https://github.com/iteratoruk/scalextric-track-designer/issues/22)).
 
 ## Stack
 
@@ -142,6 +142,7 @@ test, make it pass, open a PR.
 | Redo                   | `Ctrl`/`Cmd` + `Shift` + `Z`, `Ctrl` + `Y` |
 | Pan                    | Drag empty canvas, or hold `Space` and drag anywhere |
 | Zoom                   | Mouse wheel                            |
+| Add to the room        | `Add to room`, then drag out rectangles; `Esc` to finish |
 | Zoom to fit            | `F`, or the toolbar button             |
 
 ## Project layout

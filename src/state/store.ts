@@ -1,7 +1,7 @@
+import type { Rect } from "../layout/bounds";
 import { componentOf } from "../layout/component";
+import { addToRoom, defaultRoom } from "../layout/room";
 import type { Placed, Track, Mate } from "../types";
-
-const DEFAULT_ROOM = { w: 4000, h: 3000 };
 
 type State = {
   track: Track;
@@ -15,7 +15,7 @@ export const HISTORY_LIMIT = 100;
 
 export function createStore() {
   const state: State = {
-    track: { version: 1, name: "untitled", room: { ...DEFAULT_ROOM }, pieces: [] },
+    track: { version: 2, name: "untitled", room: defaultRoom(), pieces: [] },
     selectedUid: null,
   };
 
@@ -44,12 +44,18 @@ export function createStore() {
 
   function clearTrack() {
     state.track = {
-      version: 1,
+      version: 2,
       name: "untitled",
-      room: { ...DEFAULT_ROOM },
+      room: defaultRoom(),
       pieces: [],
     };
     state.selectedUid = null;
+    emit();
+  }
+
+  function addRoomRect(rect: Rect) {
+    const { track } = state;
+    track.room = addToRoom(track.room, rect, track.pieces.length > 0);
     emit();
   }
 
@@ -190,6 +196,7 @@ export function createStore() {
     subscribe,
     setTrack,
     clearTrack,
+    addRoomRect,
     addPiece,
     updatePiece,
     applyUpdates,
@@ -212,6 +219,7 @@ export const {
   subscribe,
   setTrack,
   clearTrack,
+  addRoomRect,
   addPiece,
   updatePiece,
   applyUpdates,

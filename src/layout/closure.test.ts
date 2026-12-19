@@ -4,6 +4,7 @@ import type { Placed, Track } from "../types";
 import { trackFromJson, trackToJson } from "../state/track-file";
 import { connectedComponent, setTrack } from "../state/store";
 import { closeLoops, jointFlex, JOINT_SLACK, type End, type JointFlex } from "./closure";
+import { defaultRoom } from "./room";
 import { allJoints, circuit01, layOutRigidly } from "./fixtures/rebuild";
 
 // Lays pieces end to end: each piece's connector 0 meets the previous piece's
@@ -27,7 +28,7 @@ function layEndToEnd(defIds: string[]): Track {
     }
     pieces.push(piece);
   });
-  return { version: 1, name: "test", room: { w: 4000, h: 3000 }, pieces };
+  return { version: 2, name: "test", room: defaultRoom(), pieces };
 }
 
 const R2 = "c8206-r2-curve";

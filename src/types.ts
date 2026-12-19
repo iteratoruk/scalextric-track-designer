@@ -39,9 +39,13 @@ export type Placed = {
   host?: string;
 };
 
+/** A rectangle making up the room. The room is the shape left by applying them
+ *  in order. */
+export type RoomRect = { op: "add"; x: number; y: number; w: number; h: number };
+
 export type Track = {
-  version: 1;
+  version: 2;
   name: string;
-  room: { w: number; h: number };
+  room: RoomRect[];
   pieces: Placed[];
 };

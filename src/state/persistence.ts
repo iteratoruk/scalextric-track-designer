@@ -1,4 +1,5 @@
 import type { Track } from "../types";
+import { upgradeTrack } from "./track-file";
 
 const KEY = "scalextric:tracks";
 
@@ -22,7 +23,8 @@ export function listTracks(): string[] {
 }
 
 export function loadTrack(name: string): Track | null {
-  return readStore()[name] ?? null;
+  const saved = readStore()[name];
+  return saved ? upgradeTrack(saved) : null;
 }
 
 export function saveTrack(track: Track) {
