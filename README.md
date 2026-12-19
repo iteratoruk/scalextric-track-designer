@@ -4,7 +4,7 @@
 
 A browser-based track designer for Scalextric Sport slot-car layouts. Drag
 pieces from the palette onto a to-scale canvas, snap them together to form a
-circuit, save your design to browser storage, and export it as a PNG.
+circuit, save your design to browser storage, and export it as a PNG or JSON.
 
 **Live demo:** <https://iteratoruk.github.io/scalextric-track-designer/>
 
@@ -98,8 +98,11 @@ puts it on the far side). So a half-straight border clips to either side of a
 - New / Save / Load to browser `localStorage` (keyed by track name)
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
 
-Not yet implemented: PDF export, rectilinear room polygon editor, additional
-pieces, GitHub Pages deploy workflow.
+Not yet implemented: PDF export, non-rectangular rooms
+([#21](https://github.com/iteratoruk/scalextric-track-designer/issues/21),
+[#22](https://github.com/iteratoruk/scalextric-track-designer/issues/22)), and
+the C7017 single-lane curve
+([#8](https://github.com/iteratoruk/scalextric-track-designer/issues/8)).
 
 ## Stack
 
@@ -145,14 +148,16 @@ test, make it pass, open a PR.
 ```
 docs/
   design.md                       # design notes
+  borders/                        # product diagrams the borders were measured from
   scalextric-track-sections.pdf   # manufacturer dimensions reference
 src/
-  catalogue/                      # piece definitions (straight, curve)
-  canvas/                         # SVG canvas controller and snap math
-  layout/                         # loop closure within joint tolerance
+  catalogue/                      # piece definitions: track, crossovers, borders
+  canvas/                         # SVG canvas, pointer and keys, snap math
+  layout/                         # whole layouts: what is joined, closing loops, turning, bounds
   palette/                        # piece palette / drag source
-  state/                          # in-memory store and persistence
+  state/                          # store with undo history, saving, JSON files
   ui/                             # toolbar and PNG export
+  types.ts                        # the data model
   main.ts                         # entry point
 ```
 

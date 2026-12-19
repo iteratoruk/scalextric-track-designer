@@ -34,7 +34,8 @@ export type Placed = {
   /** One entry per connector on the def; `null` means free, otherwise mated. */
   mates: (Mate | null)[];
   /** For border pieces: the uid of the host piece this border is clipped onto.
-   *  The border shares the host's pos/rotation and rides along when it moves. */
+   *  The border keeps its own pos/rotation, in the slot it took, and rides along
+   *  when the host moves. */
   host?: string;
 };
 

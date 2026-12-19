@@ -47,16 +47,16 @@ npm run dev       # http://localhost:5173
 
 The app is a Vite-built TypeScript SPA with no framework. The
 [README](README.md) has the controls and the catalogue table; the
-[design notes](docs/design.md) cover the data model, snapping math, and
-sequencing for the in-flight catalogue work.
+[design notes](docs/design.md) cover the data model, snapping, closing loops, and
+how the app behaves.
 
 ## Style and conventions
 
 Light-touch — match the surrounding code. A few things that come up:
 
 - **Pieces are rigid ideals.** A `PieceDef` carries exact geometry — no
-  tolerance fields. Tolerance is a property of joints, and lives in the
-  snap layer.
+  tolerance fields. Tolerance is a property of joints, and lives in
+  [`src/layout/closure.ts`](src/layout/closure.ts).
 - **Factories over duplication.** New curve radii or straight lengths are
   usually one call to `makeCurve()` or `makeStraight()`. Reach for a new
   factory only when the rendering genuinely diverges (see

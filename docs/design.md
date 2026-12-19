@@ -1,7 +1,7 @@
 # Scalextric Track Designer — Design Notes
 
 A browser-based track designer for Scalextric slot-car layouts. Static SPA,
-deployable to GitHub Pages.
+deployed to GitHub Pages.
 
 ## Goals (v1)
 
@@ -21,7 +21,6 @@ elevation, multi-circuit overlays, freeform room polygons
 - **SVG** for canvas rendering. Crisp at any zoom, easy to serialize for export,
   hit-testing comes for free, and snap math stays simple.
 - **localStorage** for persistence; **canvas → toBlob** for PNG export.
-- **jsPDF** (added later) for PDF export.
 
 ## Units & coordinate system
 
@@ -33,73 +32,57 @@ elevation, multi-circuit overlays, freeform room polygons
 
 ## Data model
 
-```ts
-type Vec = { x: number; y: number };
+The types are in [`src/types.ts`](../src/types.ts), which is authoritative. This
+section explains the ideas behind them.
 
-// A connector is one end of a track piece. Direction is the OUTWARD-facing
-// angle of the connector — i.e. the way the next piece would extend.
-type Connector = { pos: Vec; angle: number };
+A **`PieceDef`** is a piece as made: a rigid ideal with exact geometry in its own
+local frame, a `render()` that draws it, and a bounding box. A **`Placed`** is
+where one copy of it came to rest: a position, a rotation, and what it is
+attached to. A **`Track`** is a named room and the pieces placed in it, and is
+what gets saved, exported and undone. Nothing about a placement ever changes the
+piece itself.
 
-// Catalogue piece (intrinsic geometry, no world placement).
-type PieceDef = {
-  id: string;                 // e.g. "straight-standard"
-  name: string;
-  // Connectors in the piece's local frame (origin at piece's anchor).
-  connectors: [Connector, Connector];
-  // SVG fragment (returns <g> children) drawn in the piece's local frame.
-  render(): SVGElement[];
-  // Bounding box in local frame, for thumbnails and hit assist.
-  bbox: { w: number; h: number };
-};
+Pieces attach in two ways:
 
-// Placed piece on the canvas.
-type Placed = {
-  uid: string;                // instance id
-  defId: string;              // -> PieceDef
-  pos: Vec;                   // world position of the local origin
-  rotation: number;           // degrees, clockwise
-  // Which of this piece's connectors are mated to which neighbour.
-  // Index = connector index on this piece; value = { uid, connectorIdx } or null.
-  mates: [Mate | null, Mate | null];
-};
+- **Track mates end to end.** Each end of a track piece is a `Connector`: a
+  point, and the direction it faces outward, which is the way the next piece
+  would extend. Straights and curves have two, crossovers four. `Placed.mates`
+  has one entry per connector, naming the piece and connector it is joined to, or
+  `null` when that end is free. A joint is recorded on both pieces.
+- **Borders clip onto a host.** A border has no connectors. Its def lists the
+  pieces it fits in `borderFor`, and is marked as following either a curve
+  (`arc`) or a straight (`straight`). Once clipped on, its `Placed.host` names the
+  piece it rides on, and it keeps its own position and rotation there, because a
+  long host offers several slots.
 
-type Mate = { uid: string; connectorIdx: 0 | 1 };
+Curves also carry an `arc`, their centre-line radius and sweep, which is how a
+border finds its slots around them. How hosts are grouped into longer runs is
+described under [Borders](#borders-accessories).
 
-type Track = {
-  version: 1;
-  name: string;
-  room: { w: number; h: number };   // mm
-  pieces: Placed[];
-};
-```
+## Catalogue
 
-## Catalogue (v1)
+Each piece is one call to a factory in `src/catalogue/`, registered in
+`index.ts`. The README's table lists every piece with its dimensions. Two facts
+shape the whole system:
 
-Two pieces to validate the design loop end-to-end. Dimensions are approximate
-Sport-track values; refine when the user supplies authoritative data.
+- **Track is 156 mm wide, and the bends nest.** Each radius's outer edge is the
+  next one's inner edge, at 214, 370, 526 and 682 mm, so the centre lines of R1
+  to R4 are 136, 292, 448 and 604 mm.
+- **Every curve turns through a multiple of 22.5°**, so every end of every piece
+  faces a multiple of 22.5° too, and one rotation step reaches them all.
 
-- **Standard straight** — 350 mm × 152 mm. Connectors at the two short ends,
-  facing outward along the long axis.
-- **Standard curve (R2)** — 22.5° arc, 350 mm radius to slot centre, 152 mm
-  track width. Eight pieces complete a 180° turn.
-
-A piece's local frame puts connector 0 at the origin, pointing in the −x
-direction (so a straight extends along +x, and a curve sweeps clockwise from
-+x toward +y by default).
+In a straight or curve's local frame, connector 0 is at the origin, facing −x: a
+straight extends along +x, and a curve sweeps clockwise from +x toward +y, about
+a centre at (0, centre-line radius). A crossover's origin is its crossing point.
 
 ## Snapping
 
-When a piece is placed or moved:
-
-1. Compute world-space position+angle of each of its free connectors.
-2. For every other piece, compute world-space position+angle of free connectors.
-3. If any pair is within the snap radius (see below), snap:
-   - Translate the moving piece so its connector position equals the target's.
-   - Rotate so the moving connector faces *opposite* the target connector
-     (mating direction = target.angle + 180°).
-   - Record a `Mate` on both sides.
-4. If both ends of the moving piece can snap, prefer the closer one; the other
-   only snaps if its geometry already lines up (don't tear the piece).
+When a piece or chain is dropped, its free ends are compared with every free end
+on the rest of the track. The best pair within the snap radius is joined: the
+dropped pieces move together, as one rigid layout, so that the two ends meet and
+face each other, and the joint is recorded on both. Only one pair is joined this
+way. If the drop also brings other ends together, that closes a loop, which is
+handled [separately](#closing-loops-within-joint-tolerance).
 
 ### Snap radius
 
@@ -132,11 +115,11 @@ joints to decide, never the zoom.
 
 ### Borders (accessories)
 
-Borders (kerbs) don't mate end-to-end — they clip onto the *outside* of a
-curve. A border `PieceDef` carries **no connectors** and a `borderFor` list of
-the curve def-ids it fits; it's built in the host curve's own local frame, so
-overlaying the two origins lays the kerb exactly on the outer edge. `Placed`
-gains an optional `host` (the curve's uid). On drop/move, `findBorderSnap`
+Borders (kerbs) don't mate end-to-end — they clip onto the outside or the inside
+of a curve, or along either edge of a straight.
+
+**Curve borders** are built in the host curve's own local frame, so overlaying
+the two origins lays the kerb exactly on the track's edge. On a drop, `findBorderSnap`
 overlays a nearby border onto a matching host. Hosts expose their `arc`
 (centre-of-curvature radius + sweep). `findBorderSnap` groups candidate hosts by
 shared centre of curvature, so curves joined into a smooth bend (e.g. two R2
@@ -223,8 +206,8 @@ counts open loops.
 - **Drag from palette** → drop on canvas creates a new piece at cursor; runs
   snapping immediately.
 - **Click** a piece → select (highlight via stroke).
-- **Double-click** a piece → detach: clears its `mates` and marks it free to
-  drag without re-snapping until released.
+- **Double-click** a piece → detach: frees all its ends, or takes a border off
+  its host. It stays where it is until dragged.
 - **Hover** over or press on a piece → tints everything a drag would move: the
   whole chain it is joined into, with its borders. A border moves alone, so only
   it is tinted. The tint is separate from the orange selection outline, which
@@ -271,50 +254,22 @@ run inside a gesture, or it can't be undone.
 ## Persistence
 
 - `localStorage` key: `scalextric:tracks` → `Record<string, Track>` (name → track).
-- Save prompts for a name; load shows a picker of saved names.
-- "New" clears the canvas after confirming if dirty.
+- Save prompts for a name; Load prompts with a list of the saved ones.
+- New clears the canvas, after confirming if there are any pieces on it.
 
 ## Export
 
 - **PNG**: serialize the SVG, draw to an offscreen `<canvas>`, `toBlob` →
   download.
-- **PDF**: deferred (jsPDF + svg2pdf, or canvas-to-image embed).
+- **JSON**: the `Track` itself, indented, as `<name>.json`
+  (`src/state/track-file.ts`). It reads back to an identical layout.
+- **PDF**: not built yet.
 
-## Project layout
+## Deployment
 
-```
-index.html
-package.json
-tsconfig.json
-vite.config.ts
-docs/design.md
-src/
-  main.ts
-  style.css
-  types.ts
-  catalogue/
-    index.ts          # registry
-    straight.ts
-    curve.ts
-  state/
-    store.ts          # in-memory state + subscribe()
-    persistence.ts    # localStorage save/load
-  canvas/
-    canvas.ts         # SVG controller, pan/zoom, hit testing
-    room.ts           # room boundary
-    piece.ts          # render placed piece, selection highlight
-    snap.ts           # snapping math
-  layout/
-    closure.ts        # closing loops within joint tolerance
-  palette/
-    palette.ts        # sidebar + drag source
-  ui/
-    toolbar.ts        # New / Save / Load / Export
-    export.ts         # PNG export
-```
+Every push to `main` is built and deployed to GitHub Pages by
+[`.github/workflows/pages.yml`](../.github/workflows/pages.yml).
+`vite.config.ts` sets `base: './'` so that asset URLs work under
+`/scalextric-track-designer/`.
 
-## GitHub Pages
-
-`vite.config.ts` uses `base: './'` so relative asset URLs work under
-`/scalextric-track-designer/`. A GitHub Action (later) builds `dist/` and
-publishes to the `gh-pages` branch.
+The README has a map of the source folders.
