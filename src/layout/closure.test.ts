@@ -77,7 +77,7 @@ describe("Closing a loop within joint tolerance", () => {
       ["between the top-right hairpin's diagonal and C8210", [end("lf6971cs", 1), end("8wy16pvg", 2)]],
       ["between the bottom R2 curve and its diagonal", [end("8r5ji5np", 0), end("6kidzu8e", 0)]],
       ["between two short straights on the top straight", [end("p9l7zygi", 1), end("eouub7oz", 0)]],
-      ["between the R1 hairpin and a sideswipe on the left", [end("zhb1fuke", 1), end("trz4qhls", 1)]],
+      ["between the R1 hairpin and a sideswipe on the left", [end("zhb1fuke", 1), end("ce93oxfe", 0)]],
     ];
     const key = (f: { a: End; b: End }) =>
       [`${f.a.uid}#${f.a.idx}`, `${f.b.uid}#${f.b.idx}`].sort().join("|");

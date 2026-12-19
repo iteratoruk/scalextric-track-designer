@@ -62,7 +62,7 @@ describe("Open loops report their misfit", () => {
     // Quarter straights (87 mm) in place of the three short straights (78 mm) on
     // circuit-01's top straight throw every loop along the top out by about
     // 27 mm more; the left diamond shares the left C8210 but closes.
-    const leftDiamond: [End, End] = [{ uid: "zhb1fuke", idx: 1 }, { uid: "trz4qhls", idx: 1 }];
+    const leftDiamond: [End, End] = [{ uid: "zhb1fuke", idx: 1 }, { uid: "ce93oxfe", idx: 0 }];
     const top: [End, End] = [{ uid: "p9l7zygi", idx: 1 }, { uid: "eouub7oz", idx: 0 }];
     const quarter = "c8200-quarter-straight";
     const built = layOutRigidly(circuit01(), allJoints(circuit01()), "4gy5vjpe", [leftDiamond, top], {

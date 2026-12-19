@@ -151,20 +151,31 @@ joints to decide, never the zoom.
 Borders (kerbs) don't mate end-to-end — they clip onto the outside or the inside
 of a curve, or along either edge of a straight.
 
-**Curve borders** are built in the host curve's own local frame, so overlaying
-the two origins lays the kerb exactly on the track's edge. On a drop, `findBorderSnap`
-overlays a nearby border onto a matching host. Hosts expose their `arc`
-(centre-of-curvature radius + sweep). `findBorderSnap` groups candidate hosts by
-shared centre of curvature, so curves joined into a smooth bend (e.g. two R2
-half-curves) merge into one continuous host arc. Each contiguous run offers
-section-sized slots stepped from every section boundary (so a long single piece
-and a run of short ones both expose every valid placement); the border snaps to
-whichever it was dropped nearest, attaching to the section that holds the slot's
-start. `connectedComponent` then pulls hosted borders along when the host is
-dragged or rotated (one-directional — grabbing the border alone just repositions
-it). C8240 (R1, 45°) and C8228 (R2, 45°) are the first such pieces: one section
-borders a 45° curve, two wrap a 90° curve, and one spans two joined half-curves.
-Inner borders reuse all of this but render on the inside edge.
+Real track has a gulley under each edge that borders clip into, so a border can
+go anywhere there is enough clear edge to hold it, however that edge is made up.
+`findBorderSnap` works this out in three steps:
+
+1. Each host offers **edges**: stretches a border can lie along. A curve offers
+   its arc. A straight offers both sides, each followed in the direction that
+   keeps the border on its left, so it doesn't matter which way round the piece
+   was laid. Each arm of the crossroads offers both sides as far as the other
+   track. The bridge (C8295) offers none, because its posts stand just there.
+2. Edges that meet end to end are strung into **runs**, allowing 1 mm and 1° at
+   each joint. They can't be required to line up exactly: closing a circuit
+   shares its misfit round the joints, which leaves every piece slightly askew.
+3. Each run offers **slots** lined up with every joint, at either end of the
+   border, and whole border lengths from there. The border takes the nearest one
+   and belongs to the piece it starts on.
+
+A border may overrun a straight run by up to 2 mm, since two quarter straights
+come to 174 mm and the border sold for them is 175 mm. Borders aren't checked
+against each other: they rarely meet, and where they do (two in the corner of a
+crossroads, say) that is the builder's call.
+
+Borders are built in their host's own local frame, so overlaying the two lays the
+kerb exactly on the track's edge, outside or inside a bend. `connectedComponent`
+pulls hosted borders along when the host is dragged or rotated. That works one
+way only: dragging a border just repositions it.
 
 Every border shares one cross-section (`BORDER_PROFILE` in
 `src/catalogue/border.ts`), measured outward from the track edge: a 13 mm
@@ -178,14 +189,6 @@ measured against the 156 mm track) and the official Track Designer models,
 which agree to about a millimetre; the track-sections sheet names every border,
 inner ones included, "kerb & barrier". The barrier is drawn because it is part
 of the real footprint, which matters when planning against walls and furniture.
-
-**Straight borders** (C8223) are the linear analogue: `findBorderSnap` dispatches
-on the border kind (`arc` → concentric curve snap; `straight` → edge snap). The
-edge snap groups collinear straights pointing the same way into one run (distance
-along the line replaces angle around the centre of curvature), then offers
-length-sized slots along it on either track edge — the far edge via a 180° flip.
-Hosts (straights) expose their length through `bbox.w`, so no extra metadata is
-needed; the `host` ride-along is shared with the curve borders.
 
 ### Closing loops within joint tolerance
 

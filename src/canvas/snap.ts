@@ -106,194 +106,130 @@ export type BorderSnap = {
   rotation: number;
 };
 
-type HostArc = {
-  piece: Placed;
-  cv: Vec; // centre of curvature, world
-  lo: number; // start angle around cv (deg), unwrapped within its group
-  hi: number; // end angle (lo + sweep)
-};
+/** A stretch of a host that a border can lie along, followed in the direction
+ *  that keeps the border on its left. Distances along it are in mm on a straight
+ *  and in degrees round a curve. */
+type Edge = { uid: string; size: number; at(along: number): Pose };
+type Pose = { pos: Vec; rotation: number };
 
-const ANGLE_EPS = 1e-3;
+const normal = (deg: number) => ((deg % 360) + 360) % 360;
 
-/** Merge angular intervals into maximal contiguous runs (abutting curves form
- *  one run). Input need not be sorted; returns sorted, merged [lo, hi] runs. */
-function mergeRuns(intervals: Array<[number, number]>): Array<[number, number]> {
-  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);
-  const runs: Array<[number, number]> = [];
-  for (const [lo, hi] of sorted) {
-    const last = runs[runs.length - 1];
-    if (last && lo <= last[1] + ANGLE_EPS) last[1] = Math.max(last[1], hi);
-    else runs.push([lo, hi]);
-  }
-  return runs;
+function straightEdges(host: Placed): Edge[] {
+  return (getDef(host.defId).edges ?? []).map(({ from, angle, length }) => {
+    const r = rotate(from, host.rotation);
+    const start = { x: host.pos.x + r.x, y: host.pos.y + r.y };
+    const rotation = normal(host.rotation + angle);
+    const d = rotate({ x: 1, y: 0 }, rotation);
+    return {
+      uid: host.uid,
+      size: length,
+      at: (along) => ({ pos: { x: start.x + along * d.x, y: start.y + along * d.y }, rotation }),
+    };
+  });
 }
 
+function curveEdges(host: Placed): Edge[] {
+  const { arc } = getDef(host.defId);
+  if (!arc) return [];
+  const toCentre = { x: 0, y: arc.centreRadius };
+  const c = rotate(toCentre, host.rotation);
+  const centre = { x: host.pos.x + c.x, y: host.pos.y + c.y };
+  return [{
+    uid: host.uid,
+    size: arc.angleDeg,
+    at(along) {
+      const rotation = normal(host.rotation + along);
+      const r = rotate(toCentre, rotation);
+      return { pos: { x: centre.x - r.x, y: centre.y - r.y }, rotation };
+    },
+  }];
+}
+
+/** Edges this close end to end run on from one another. Wide enough for the flex
+ *  a closed circuit puts in its joints, which leaves no two pieces quite in line. */
+const JOINED = { mm: 1, deg: 1 };
+
+function runsOn(a: Edge, b: Edge): boolean {
+  const end = a.at(a.size);
+  const start = b.at(0);
+  return (
+    Math.hypot(end.pos.x - start.pos.x, end.pos.y - start.pos.y) <= JOINED.mm &&
+    Math.abs(shortestAngle(end.rotation, start.rotation)) <= JOINED.deg
+  );
+}
+
+/** Strings edges into runs, each as long as it can be. */
+function runsOf(edges: Edge[]): Edge[][] {
+  const next = new Map<Edge, Edge>();
+  const follows = new Set<Edge>();
+  for (const a of edges) {
+    const b = edges.find((e) => e !== a && !follows.has(e) && runsOn(a, e));
+    if (!b) continue;
+    next.set(a, b);
+    follows.add(b);
+  }
+  const used = new Set<Edge>();
+  const walk = (first: Edge) => {
+    const run: Edge[] = [];
+    for (let e: Edge | undefined = first; e && !used.has(e); e = next.get(e)) {
+      used.add(e);
+      run.push(e);
+    }
+    return run;
+  };
+  const open = edges.filter((e) => !follows.has(e)).map(walk);
+  // What is left goes round in full circles. Going round twice lets a border
+  // lie across the joint where the circle happened to be started.
+  const circles = edges.filter((e) => !used.has(e)).map(walk).filter((run) => run.length > 0);
+  return [...open, ...circles.map((run) => [...run, ...run])];
+}
+
+/** How far a border may overrun the straights it lies along, in mm. Two quarter
+ *  straights are 1 mm short of the half-straight border sold to fit them. */
+const OVERRUN_MM = 2;
+const OVERRUN_DEG = 1e-3;
+
 /** Find a host to clip a border onto. A border carries no connectors and lists
- *  its hosts in `borderFor`. Dispatches by border kind: a curve border snaps
- *  concentrically onto an arc host (sharing its centre of curvature); a straight
- *  border snaps along the edge of a collinear straight run. */
+ *  its hosts in `borderFor`. It can lie anywhere along a run of them that is long
+ *  enough to hold it, lined up with any joint, or a whole number of its own
+ *  lengths from one, so that borders can be laid end to end. */
 export function findBorderSnap(
   border: Placed,
   others: Placed[],
   radius: number = BORDER_SNAP_REACH.maxMm,
 ): BorderSnap | null {
-  const def = getDef(border.defId);
-  if (!def.borderFor || def.borderFor.length === 0) return null;
-  if (def.arc) return curveBorderSnap(border, others, radius);
-  if (def.straight) return straightBorderSnap(border, others, def.straight.length, radius);
-  return null;
-}
-
-/** Concentric snap onto a curve host. The host arc can span several pieces:
- *  curves sharing a centre of curvature (joined smoothly, e.g. two R2
- *  half-curves) merge into one continuous arc. A run longer than the border
- *  offers several section-sized slots, anchored at each section boundary; the
- *  border snaps to whichever it was dropped nearest. Each slot shares the host
- *  centre of curvature, so the kerb lands exactly on that section. */
-function curveBorderSnap(border: Placed, others: Placed[], radius: number): BorderSnap | null {
-  const def = getDef(border.defId);
-  if (!def.borderFor || !def.arc) return null;
-  const bAng = def.arc.angleDeg;
-  const bR = def.arc.centreRadius;
-
-  // Candidate host arcs, keyed by shared centre of curvature.
-  const groups = new Map<string, HostArc[]>();
-  for (const other of others) {
-    if (!def.borderFor.includes(other.defId)) continue;
-    const hostDef = getDef(other.defId);
-    if (!hostDef.arc) continue;
-    const hc = rotate({ x: 0, y: hostDef.arc.centreRadius }, other.rotation);
-    const cv = { x: other.pos.x + hc.x, y: other.pos.y + hc.y };
-    const lo = (Math.atan2(other.pos.y - cv.y, other.pos.x - cv.x) * 180) / Math.PI;
-    const key = `${Math.round(cv.x * 2)},${Math.round(cv.y * 2)}`;
-    const arc: HostArc = { piece: other, cv, lo, hi: lo + hostDef.arc.angleDeg };
-    const g = groups.get(key);
-    if (g) g.push(arc);
-    else groups.set(key, [arc]);
-  }
+  const { borderFor, arc, straight } = getDef(border.defId);
+  const size = arc?.angleDeg ?? straight?.length;
+  if (!borderFor || !size) return null;
+  const overrun = arc ? OVERRUN_DEG : OVERRUN_MM;
+  const hosts = others.filter((o) => borderFor.includes(o.defId));
 
   let best: { score: number; snap: BorderSnap } | null = null;
-  for (const group of groups.values()) {
-    const cv = group[0].cv;
-    // Unwrap each arc's angle to sit within ±180° of the group reference, so a
-    // run that crosses the atan2 ±180° seam still merges contiguously.
-    const ref = group[0].lo;
-    for (const a of group) {
-      while (a.lo - ref > 180) { a.lo -= 360; a.hi -= 360; }
-      while (a.lo - ref < -180) { a.lo += 360; a.hi += 360; }
+  for (const run of runsOf(hosts.flatMap(arc ? curveEdges : straightEdges))) {
+    const starts: number[] = [];
+    let total = 0;
+    for (const edge of run) {
+      starts.push(total);
+      total += edge.size;
     }
-    const runs = mergeRuns(group.map((a) => [a.lo, a.hi]));
-    const maxHi = Math.max(...runs.map((r) => r[1]));
-    const covered = (lo: number, hi: number) =>
-      runs.some(([rl, rh]) => lo >= rl - ANGLE_EPS && hi <= rh + ANGLE_EPS);
+    const last = total - size + overrun; // the furthest along a border can start
+    const tried = new Set<number>();
+    for (const joint of [...starts, total]) {
+      const first = joint - Math.floor((joint + overrun) / size) * size;
+      for (let along = first; along <= last; along += size) {
+        const key = Math.round(along * 100);
+        if (tried.has(key)) continue;
+        tried.add(key);
 
-    // Slots step from each section boundary by the border's own arc, so a long
-    // single piece (C8193) and a run of half-curves both expose every valid
-    // placement. Dedup by start angle.
-    const seen = new Set<number>();
-    for (const a of group) {
-      for (let phi = a.lo; phi + bAng <= maxHi + ANGLE_EPS; phi += bAng) {
-        const k = Math.round(phi * 100);
-        if (seen.has(k)) continue;
-        seen.add(k);
-        if (!covered(phi, phi + bAng)) continue;
-
-        const rotation = ((phi + 90) % 360 + 360) % 360;
-        const bc = rotate({ x: 0, y: bR }, rotation);
-        const pos = { x: cv.x - bc.x, y: cv.y - bc.y };
+        // It belongs to the piece it starts on, and rides along with that.
+        const n = Math.max(0, starts.filter((s) => s <= along + OVERRUN_DEG).length - 1);
+        const { pos, rotation } = run[n]!.at(along - starts[n]!);
         const dist = Math.hypot(border.pos.x - pos.x, border.pos.y - pos.y);
         if (dist > radius) continue;
-
-        const angDelta = Math.abs(shortestAngle(rotation, border.rotation));
-        const score = dist + angleWeight(radius) * angDelta;
-        if (!best || score < best.score) {
-          // Attach to the section that holds the slot's start, so the border
-          // rides along with that curve (and its connected run).
-          const host =
-            group.find((h) => phi >= h.lo - ANGLE_EPS && phi < h.hi - ANGLE_EPS) ??
-            group[0];
-          best = {
-            score,
-            snap: { borderUid: border.uid, hostUid: host.piece.uid, pos, rotation },
-          };
-        }
-      }
-    }
-  }
-  return best?.snap ?? null;
-}
-
-const LINE_EPS = 0.5; // mm tolerance for "same line" / contiguous run
-
-/** Edge snap onto a straight host. Collinear straights pointing the same way
- *  (a built straight run shares one rotation) merge into one edge; the border
- *  takes a length-sized slot anywhere along that run, on either side. Mirrors
- *  the curve snap but linear: distance along the line replaces angle, and the
- *  two track edges (±W/2) replace the single outer/inner edge. */
-function straightBorderSnap(
-  border: Placed,
-  others: Placed[],
-  borderLen: number,
-  radius: number,
-): BorderSnap | null {
-  const borderFor = getDef(border.defId).borderFor!;
-
-  // Group host straights by the infinite line they sit on (rotation + offset).
-  type Group = { rotation: number; ref: Vec; d: Vec; segs: Array<{ piece: Placed; lo: number; hi: number }> };
-  const groups = new Map<string, Group>();
-  for (const other of others) {
-    if (!borderFor.includes(other.defId)) continue;
-    const hostDef = getDef(other.defId);
-    const len = hostDef.bbox.w; // makeStraight bbox width is the run length
-    const rot = ((other.rotation % 360) + 360) % 360;
-    const n = rotate({ x: 0, y: 1 }, rot); // unit normal to the line
-    const offset = other.pos.x * n.x + other.pos.y * n.y;
-    const key = `${Math.round(rot)},${Math.round(offset / LINE_EPS)}`;
-    let g = groups.get(key);
-    if (!g) {
-      g = { rotation: rot, ref: other.pos, d: rotate({ x: 1, y: 0 }, rot), segs: [] };
-      groups.set(key, g);
-    }
-    const t0 = (other.pos.x - g.ref.x) * g.d.x + (other.pos.y - g.ref.y) * g.d.y;
-    g.segs.push({ piece: other, lo: t0, hi: t0 + len });
-  }
-
-  let best: { score: number; snap: BorderSnap } | null = null;
-  for (const g of groups.values()) {
-    const { d } = g;
-    const runs = mergeRuns(g.segs.map((s) => [s.lo, s.hi]));
-    const maxHi = Math.max(...runs.map((r) => r[1]));
-    const covered = (lo: number, hi: number) =>
-      runs.some(([rl, rh]) => lo >= rl - LINE_EPS && hi <= rh + LINE_EPS);
-
-    const seen = new Set<number>();
-    for (const s of g.segs) {
-      for (let t = s.lo; t + borderLen <= maxHi + LINE_EPS; t += borderLen) {
-        const k = Math.round(t * 100);
-        if (seen.has(k)) continue;
-        seen.add(k);
-        if (!covered(t, t + borderLen)) continue;
-
-        // Two placements: top edge (rotation = host) anchored at t, and bottom
-        // edge (rotation + 180) anchored at the far end t + borderLen.
-        for (const side of [0, 1]) {
-          const rotation = side === 0 ? g.rotation : (g.rotation + 180) % 360;
-          const at = side === 0 ? t : t + borderLen;
-          const pos = { x: g.ref.x + at * d.x, y: g.ref.y + at * d.y };
-          const dist = Math.hypot(border.pos.x - pos.x, border.pos.y - pos.y);
-          if (dist > radius) continue;
-
-          const angDelta = Math.abs(shortestAngle(rotation, border.rotation));
-          const score = dist + angleWeight(radius) * angDelta;
-          if (!best || score < best.score) {
-            const host =
-              g.segs.find((seg) => t >= seg.lo - LINE_EPS && t < seg.hi - LINE_EPS) ?? g.segs[0];
-            best = {
-              score,
-              snap: { borderUid: border.uid, hostUid: host.piece.uid, pos, rotation },
-            };
-          }
-        }
+        const turn = Math.abs(shortestAngle(rotation, border.rotation));
+        const score = dist + angleWeight(radius) * turn;
+        if (!best || score < best.score)
+          best = { score, snap: { borderUid: border.uid, hostUid: run[n]!.uid, pos, rotation } };
       }
     }
   }

@@ -1,6 +1,6 @@
 import type { PieceDef, Connector, Vec } from "../types";
 import { box, circle, lanes, path, polygon, seams } from "./draw";
-import { SLOT_OFFSET, TRACK_WIDTH } from "./track";
+import { edgesBetween, SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
 const HALF = TRACK_WIDTH / 2;
 
@@ -64,6 +64,14 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
     id,
     name,
     connectors,
+    // Each arm is clear from its end as far as the edge of the other track. The
+    // bridge's arms aren't: its posts stand just where a border would go.
+    edges: elevated
+      ? []
+      : connectors.flatMap(({ pos }) => {
+          const reach = Math.hypot(pos.x, pos.y);
+          return edgesBetween({ x: (pos.x * HALF) / reach, y: (pos.y * HALF) / reach }, pos);
+        }),
     bbox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
     render() {
       return [...(elevated ? renderElevated(geom) : renderFlat(geom)), ...seams(connectors)];

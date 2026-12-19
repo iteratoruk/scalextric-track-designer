@@ -1,0 +1,157 @@
+import { describe, expect, test } from "vitest";
+import { catalogue, getDef } from "../catalogue";
+import { closeLoops } from "../layout/closure";
+import { circuit01 } from "../layout/fixtures/rebuild";
+import type { Placed, Vec } from "../types";
+import { findBorderSnap, rotate, worldConnector } from "./snap";
+
+const HALF = "c8223-half-straight-border";
+const LEAD = "c8233-lead-in-border";
+
+/** Pieces joined end to end from the origin, heading east. A "~" lays a piece the
+ *  other way round, and `tilt` bends every joint, as sharing out a misfit does. */
+function lay(defIds: string[], tilt = 0): Placed[] {
+  const out: Placed[] = [];
+  let at = { pos: { x: 0, y: 0 }, angle: 0 };
+  defIds.forEach((id, n) => {
+    const defId = id.replace("~", "");
+    const [into, outOf] = id.startsWith("~") ? [1, 0] : [0, 1];
+    const c = getDef(defId).connectors[into]!;
+    const rotation = (at.angle + 180 - c.angle + (n > 0 ? tilt : 0) + 720) % 360;
+    const r = rotate(c.pos, rotation);
+    out.push({ uid: `p${n}`, defId, pos: { x: at.pos.x - r.x, y: at.pos.y - r.y }, rotation, mates: [] });
+    at = worldConnector(out[n]!, outOf);
+  });
+  return out;
+}
+
+const drop = (defId: string, pos: Vec, rotation: number, track: Placed[], radius = 20) =>
+  findBorderSnap({ uid: "b", defId, pos, rotation, mates: [] }, track, radius);
+
+const [SHORT, QUARTER, HALF_STRAIGHT, STRAIGHT] = [
+  "c8236-short-straight", "c8200-quarter-straight", "c8222-half-straight", "c8205-straight",
+];
+
+describe("borders along straights made of several pieces", () => {
+  test.each([
+    [HALF, [QUARTER, QUARTER]], // 174 mm, sold as the same length as a half straight
+    [HALF, [SHORT, SHORT, SHORT]],
+    [LEAD, [HALF_STRAIGHT, HALF_STRAIGHT]],
+    [LEAD, [HALF_STRAIGHT, QUARTER, QUARTER]],
+    [LEAD, [QUARTER, SHORT, HALF_STRAIGHT, SHORT]],
+  ])("%s fits along both edges of %j, starting from either end", (border, defIds) => {
+    const track = lay(defIds);
+    const { length } = getDef(border).straight!;
+    const end = worldConnector(track.at(-1)!, 1).pos.x;
+    for (const [x, rotation] of [[0, 0], [end - length, 0], [length, 180], [end, 180]] as const) {
+      const snap = drop(border, { x, y: 4 }, rotation, track)!;
+      expect(Math.abs(snap.pos.x - x)).toBeLessThanOrEqual(1);
+      expect(snap.pos.y).toBeCloseTo(0);
+      expect(snap.rotation).toBe(rotation);
+    }
+  });
+
+  test("a straight laid the other way round is part of the run", () => {
+    expect(drop(LEAD, { x: 0, y: 0 }, 0, lay([HALF_STRAIGHT, `~${HALF_STRAIGHT}`]))).not.toBeNull();
+  });
+
+  test.each([-0.4, 0.4])("joints flexed by %s° don't break the run", (tilt) => {
+    expect(drop(LEAD, { x: 0, y: 0 }, 0, lay([HALF_STRAIGHT, SHORT, SHORT, SHORT], tilt))).not.toBeNull();
+  });
+
+  test("a gap or a bend does break it", () => {
+    const apart = lay([HALF_STRAIGHT, HALF_STRAIGHT]);
+    apart[1]!.pos.x += 20;
+    expect(drop(LEAD, { x: 0, y: 0 }, 0, apart, 100)).toBeNull();
+    expect(drop(LEAD, { x: 0, y: 0 }, 0, lay([HALF_STRAIGHT, "c8234-r2-half-curve", HALF_STRAIGHT]), 100)).toBeNull();
+  });
+});
+
+describe("borders round bends made of several pieces", () => {
+  test("joints flexed within tolerance don't break the bend", () => {
+    const bend = lay(["c8234-r2-half-curve", "c8234-r2-half-curve"], 0.4);
+    expect(drop("c8228-r2-outer-border", { x: 0, y: 0 }, 0, bend)).not.toBeNull();
+  });
+
+  test("two R1 half curves take one R1 border, inside or out", () => {
+    const bend = lay(["c8278-r1-half-curve", "c8278-r1-half-curve"]);
+    for (const id of ["c8240-r1-outer-border", "c8279-r1-inner-border"])
+      expect(drop(id, { x: 0, y: 0 }, 0, bend)).not.toBeNull();
+  });
+
+  test("a full circle takes a border across every joint", () => {
+    const circle = lay(Array(16).fill("c8234-r2-half-curve"));
+    for (const { pos, rotation } of circle)
+      expect(drop("c8228-r2-outer-border", pos, rotation, circle, 5)?.pos.x).toBeCloseTo(pos.x);
+  });
+});
+
+describe("borders beside a crossroads", () => {
+  // Its arms are 117 mm (west, north) and 292 mm (east, south) from the middle;
+  // the other track takes the first 78 mm of each.
+  const crossroads: Placed = {
+    uid: "x", defId: "c8210-straight-crossover", pos: { x: 0, y: 0 }, rotation: 0, mates: [null, null, null, null],
+  };
+
+  test.each([
+    ["east arm, north side", { x: 78, y: 0 }, 0],
+    ["east arm, south side", { x: 253, y: 0 }, 180],
+    ["south arm, east side", { x: 0, y: 78 }, 90],
+    ["south arm, west side", { x: 0, y: 253 }, 270],
+  ])("a half-straight border fits the %s, right up to the crossing", (_, pos, rotation) => {
+    const snap = drop(HALF, pos, rotation, [crossroads], 10)!;
+    expect(snap.hostUid).toBe("x");
+    expect(snap.pos.x).toBeCloseTo(pos.x);
+    expect(snap.pos.y).toBeCloseTo(pos.y);
+    expect(snap.rotation).toBe(rotation);
+  });
+
+  test("a border never lies across the other track", () => {
+    for (let x = -117; x <= 292; x += 5) {
+      const snap = drop(HALF, { x, y: 0 }, 0, [crossroads], 400)!;
+      if (snap.rotation === 0) expect(snap.pos.x).toBeGreaterThanOrEqual(78 - 1);
+    }
+  });
+
+  test("an arm and the straight joined to it take one border between them", () => {
+    const joined: Placed = { uid: "s", defId: STRAIGHT, pos: { x: 292, y: 0 }, rotation: 0, mates: [null, null] };
+    expect(drop(LEAD, { x: 78, y: 0 }, 0, [crossroads, joined], 10)?.hostUid).toBe("x");
+  });
+});
+
+describe("circuit-01, closed, with its misfit shared round every joint", () => {
+  const { pieces } = closeLoops(circuit01());
+  const track = pieces.filter((p) => p.mates.length > 0);
+  const named = (uid: string) => track.find((p) => p.uid === uid)!;
+
+  test("a lead-in fits the half straight and three shorts on the top straight", () => {
+    const half = track.filter((p) => p.defId === HALF_STRAIGHT);
+    expect(half).toHaveLength(2);
+    for (const { pos, rotation, uid } of half)
+      expect(drop(LEAD, pos, rotation, track)?.hostUid).toBe(uid);
+  });
+
+  test("a half-straight border fits where two shorts meet the crossroads", () => {
+    for (const x of track.filter((p) => p.defId === "c8210-straight-crossover")) {
+      const short = named(x.mates[2]!.uid);
+      expect(short.defId).toBe(SHORT);
+      const { pos } = worldConnector(x, 2);
+      const along = rotate({ x: 0, y: 39 }, x.rotation); // to the edge of the crossing
+      const mouth = { x: pos.x + along.x, y: pos.y + along.y };
+      expect(drop(HALF, mouth, (x.rotation + 270) % 360, track, 10)).not.toBeNull();
+    }
+  });
+
+  test("every border already in place still has its slot", () => {
+    for (const b of pieces.filter((p) => p.mates.length === 0)) {
+      const snap = drop(b.defId, b.pos, b.rotation, track)!;
+      expect(Math.hypot(snap.pos.x - b.pos.x, snap.pos.y - b.pos.y)).toBeLessThan(0.1);
+    }
+  });
+});
+
+test("every track piece but the bridge and the single lane takes some border", () => {
+  const taken = new Set(catalogue.flatMap((d) => d.borderFor ?? []));
+  const refused = catalogue.filter((d) => !d.borderFor && !taken.has(d.id)).map((d) => d.id);
+  expect(refused).toEqual(["c7017-r3-single-lane", "c8295-elevated-crossover"]);
+});

@@ -8,7 +8,7 @@ import circuit01Json from "./circuit-01.json";
 /** circuit-01: a layout built physically, which slots together on the floor. */
 export const circuit01 = (): Track => upgradeTrack(structuredClone(circuit01Json) as never);
 
-/** The four joints left open when circuit-01 was drawn, plus its recorded ones. */
+/** Every joint recorded in a layout, plus any its drawing left open. */
 export function allJoints(track: Track): [End, End][] {
   const out: [End, End][] = [];
   const free: End[] = [];

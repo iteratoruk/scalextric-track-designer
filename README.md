@@ -35,7 +35,7 @@ for the full plan):
 | C7017 | R3 Single Lane Inner (22.5°) | The inner half of an R3 bend: 370 to 448 mm, 78 mm wide, one slot that runs on from the inner slot of two-lane track; ships 4 per pack |
 | C8235 | R4 Curve (22.5°)      | Outer R 682 mm, inner R 526 mm, centre-line 604 mm   |
 | C8193 | Racing Curve          | R2 radius, 90° (= 2 × C8206); slots cross over so inside lane becomes outside |
-| C8240 | R1 Outer Border (45°) | Kerb & barrier on the outside of an R1 curve; from R 214 mm out to 278 mm (64 mm: rumble, sand, barrier); clips concentrically to a C8202 (one section) or a C8201 hairpin (two sections); ships 4 per pack |
+| C8240 | R1 Outer Border (45°) | Kerb & barrier on the outside of an R1 curve; from R 214 mm out to 278 mm (64 mm: rumble, sand, barrier); clips concentrically to a C8202 (one section), a C8201 hairpin (two sections) or two C8278 half-curves; ships 4 per pack |
 | C8228 | R2 Outer Border (45°) | Kerb & barrier on the outside of an R2 curve; from R 370 mm, 64 mm wide; clips to a C8206, the C8193 racing curve (two sections), or two C8234 half-curves spanned as one; ships 4 per pack |
 | C8239 | R2 Outer Border (22.5°) | The 22.5° half-section for R2 bends built from C8234 half-curves; same R2 outer edge (370 mm) and 64 mm cross-section as C8228; subdivides longer hosts into more slots; ships 4 per pack |
 | C8224 | R3 Outer Border (22.5°) | Kerb & barrier on the outside of the R3 curve (C8204); from R 526 mm, 64 mm wide; joined C8204s merge into one host arc; ships 4 per pack |
@@ -57,7 +57,7 @@ Border accessories use a sibling `makeBorder()` factory in
 connectors: instead of mating end-to-end it snaps *concentrically* onto the
 outer edge of any curve listed in its `borderFor` set (C8240 → R1 curves,
 C8228 → R2 curves), and then rides along when that curve is dragged or rotated.
-Curves sharing a centre of curvature (joined smoothly) merge into one host arc,
+Curves joined into one smooth bend count as one host arc,
 so a border can span several pieces — e.g. two C8234 half-curves — and a host
 arc longer than the border offers several section-sized slots, so two borders
 wrap a 90° curve end to end. Double-click a border to peel it off.
@@ -70,11 +70,9 @@ snap with the same concentric logic but mirror that cross-section onto the
 R1 bend almost to the centre, with 22.5° break-guide lines and no kerb.
 
 Straight borders (C8223, via the `makeStraightBorder` factory) are the linear
-counterpart: they run *alongside* the edge of a straight. The same grouping idea
-applies — collinear straights pointing the same way merge into one run — and the
-border takes a length-sized slot anywhere along it, on either edge (a 180° flip
-puts it on the far side). So a half-straight border clips to either side of a
-350 mm straight, a 700 mm two-piece run, or any mix of equal total length.
+counterpart: they run *alongside* either edge of a straight, or of the arms of
+the C8210 crossroads. Straights joined in a line count as one run, so a border
+fits any mix of lengths that is long enough to hold it.
 
 ## Features (so far)
 

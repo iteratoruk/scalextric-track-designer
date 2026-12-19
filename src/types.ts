@@ -2,6 +2,10 @@ export type Vec = { x: number; y: number };
 
 export type Connector = { pos: Vec; angle: number };
 
+/** A stretch of centre line whose left-hand track edge is clear, so that a
+ *  straight border can run alongside it. Heads off from `from` at `angle`. */
+export type StraightEdge = { from: Vec; angle: number; length: number };
+
 export type PieceDef = {
   id: string;
   name: string;
@@ -18,6 +22,8 @@ export type PieceDef = {
   /** Straight-border marker: this border snaps along the edge of a straight run
    *  (rather than concentrically onto a curve). `length` is its run length. */
   straight?: { length: number };
+  /** Where a straight border can lie along this piece, in its local frame. */
+  edges?: StraightEdge[];
   /** If present, this piece is a border accessory that snaps onto any placed
    *  piece whose defId is listed here — concentrically if it has `arc`, or along
    *  the edge if it has `straight`. */

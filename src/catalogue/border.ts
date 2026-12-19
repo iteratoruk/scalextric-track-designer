@@ -224,17 +224,19 @@ const STRAIGHTS = [
   "c8236-short-straight",
   "c8246-sideswipe-narrowing",
   "c8246-sideswipe-expanding",
+  "c8210-straight-crossover",
 ];
 
 // C8240 R1 Outer Borders — 45° kerb on the outside of any R1 curve (outer edge
 // 214 mm). Ships 4 per pack; here as one placeable 45° section. Fits the C8202
-// 45° curve (one section) and the C8201 90° hairpin (two sections, side by side).
+// 45° curve (one section), the C8201 90° hairpin (two sections, side by side) and
+// two C8278 half-curves.
 export const c8240: PieceDef = makeBorder({
   id: "c8240-r1-outer-border",
   name: "C8240 R1 Outer Border (45°)",
   centreRadius: 136,
   angleDeg: 45,
-  borderFor: ["c8202-r1-curve", "c8201-r1-hairpin"],
+  borderFor: ["c8202-r1-curve", "c8278-r1-half-curve", "c8201-r1-hairpin"],
 });
 
 // C8228 R2 Outer Border, Kerb & Barrier — 45° kerb on the outside of any R2

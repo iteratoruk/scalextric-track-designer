@@ -1,6 +1,6 @@
 import type { PieceDef, Connector, Vec } from "../types";
 import { box, hatchBeside, lanes, seams } from "./draw";
-import { HAIRPIN_INNER_SLOT, SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
+import { edgesBetween, HAIRPIN_INNER_SLOT, SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
 
 const W = TRACK_WIDTH;
 const SWERVE_POINTS = 24; // enough for a smooth curve at any zoom
@@ -27,6 +27,7 @@ export function makeStraight(opts: StraightOptions): PieceDef {
     id,
     name,
     connectors: [conn0, conn1],
+    edges: edgesBetween(conn0.pos, conn1.pos),
     bbox: { x: 0, y: -W / 2, w: LEN, h: W },
     render() {
       const swerve = inner0 === inner1 ? null : swervingLane(LEN, inner0, inner1);

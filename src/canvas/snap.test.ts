@@ -88,7 +88,7 @@ describe("C8240 R1 outer border def", () => {
   test("carries no connectors and clips to the R1 curve and hairpin", () => {
     const def = getDef("c8240-r1-outer-border");
     expect(def.connectors).toEqual([]);
-    expect(def.borderFor).toEqual(["c8202-r1-curve", "c8201-r1-hairpin"]);
+    expect(def.borderFor).toEqual(["c8202-r1-curve", "c8278-r1-half-curve", "c8201-r1-hairpin"]);
   });
 
   test("inner edge lands on the C8202 outer edge (y = -78 at the start)", () => {
