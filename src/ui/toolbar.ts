@@ -1,5 +1,6 @@
 import { getState, clearTrack, setTrack } from "../state/store";
 import { saveTrack, loadTrack, listTracks } from "../state/persistence";
+import { trackFileName, trackToJson } from "../state/track-file";
 import { exportPng } from "./export";
 
 export function mountToolbar(el: HTMLElement) {
@@ -50,6 +51,18 @@ export function mountToolbar(el: HTMLElement) {
   el.appendChild(
     makeButton("Export PNG", () => {
       exportPng(`${getState().track.name || "track"}.png`);
+    }),
+  );
+
+  el.appendChild(
+    makeButton("Export JSON", () => {
+      const track = getState().track;
+      const blob = new Blob([trackToJson(track)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = trackFileName(track);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }),
   );
 
