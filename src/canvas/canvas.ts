@@ -186,7 +186,9 @@ function render() {
   }
 
   pieceLayer.replaceChildren();
-  for (const piece of track.pieces) {
+  // The selected piece goes last, so its neighbours don't cover its outline.
+  const selected = track.pieces.filter((p) => p.uid === selectedUid);
+  for (const piece of [...track.pieces.filter((p) => p.uid !== selectedUid), ...selected]) {
     pieceLayer.appendChild(renderPiece(piece, piece.uid === selectedUid));
   }
 

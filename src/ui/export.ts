@@ -3,28 +3,20 @@ import { renderRoom } from "../canvas/room";
 import { roomBounds } from "../layout/room";
 import { pngScale } from "./png-scale";
 import { renderPiece } from "../canvas/piece";
+import drawing from "../drawing.css?raw";
 
 const NS = "http://www.w3.org/2000/svg";
 
-const STYLE = `
-.room { fill: #f5f3ea; stroke: #888; stroke-width: 2; }
-.grid line { stroke: #e2dfd2; stroke-width: 1; }
-.grid line.major { stroke: #cfcbb8; }
-.piece .body { fill: #2c2c2c; stroke: #444; stroke-width: 1; }
-.piece .border { stroke: #e8e2d0; fill: none; stroke-linecap: butt; }
-.piece .slot { stroke: #0a0a0a; stroke-width: 3; fill: none; stroke-linecap: butt; }
-.piece .rail { stroke: #b4b4b4; stroke-width: 1.2; fill: none; stroke-linecap: butt; }
-.piece .shadow { fill: rgba(0, 0, 0, 0.35); }
-.piece .kerb-apron { fill: #c8aa66; stroke: #6b5a2e; stroke-width: 1; }
-.piece .kerb-barrier { fill: #9aa1ab; stroke: #3d434c; stroke-width: 1; }
-.piece .kerb-rumble-red { fill: #cf3a2c; stroke: none; }
-.piece .kerb-rumble-white { fill: #f2ede0; stroke: none; }
-.piece .kerb-guide { stroke: #6b5a2e; stroke-width: 1; fill: none; opacity: 0.5; }
-`;
+/** Space round the room for its walls, which are drawn outside it, in mm. */
+const WALL_MARGIN = 30;
 
 export function exportPng(filename = "track.png") {
   const { track } = getState();
-  const { x, y, w, h } = roomBounds(track.room);
+  const room = roomBounds(track.room);
+  const x = room.x - WALL_MARGIN;
+  const y = room.y - WALL_MARGIN;
+  const w = room.w + 2 * WALL_MARGIN;
+  const h = room.h + 2 * WALL_MARGIN;
   const pxPerMm = pngScale(w, h);
 
   const svg = document.createElementNS(NS, "svg");
@@ -34,7 +26,7 @@ export function exportPng(filename = "track.png") {
   svg.setAttribute("height", String(h * pxPerMm));
 
   const style = document.createElementNS(NS, "style");
-  style.textContent = STYLE;
+  style.textContent = drawing;
   svg.appendChild(style);
 
   for (const el of renderRoom(track.room)) svg.appendChild(el);

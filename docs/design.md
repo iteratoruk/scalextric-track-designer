@@ -91,6 +91,22 @@ In a straight or curve's local frame, connector 0 is at the origin, facing −x:
 straight extends along +x, and a curve sweeps clockwise from +x toward +y, about
 a centre at (0, centre-line radius). A crossover's origin is its crossing point.
 
+### How pieces are drawn
+
+`render()` returns plain shapes, each with a class saying what it is: `body`,
+`rail`, `slot`, `seam`, `hatch` and so on. The helpers that make them are in
+`src/catalogue/draw.ts`. How each class looks is in **`src/drawing.css`**, which
+the page loads and the PNG export embeds, so a picture always matches the screen.
+It can't use the app's custom properties, as a PNG has none.
+
+A lane is one broad rail with its slot drawn along the middle, leaving a rail
+showing either side. A seam marks each end, so joints show. Markings are our own
+drawings of what is on the real pieces: the C8210's yellow and black crossing, the
+C8295's corner posts, and the C8246's hatching, which fills the strip between the
+lane that swerves and the near edge. Its stripes lean the same way on both of the
+pair, although the pieces are handed. (Plain C8246s are sold too. The hatched ones
+are easier to spot.)
+
 ## Snapping
 
 When a piece or chain is dropped, its free ends are compared with every free end
@@ -226,7 +242,7 @@ counts open loops.
   its host. It stays where it is until dragged.
 - **Hover** over or press on a piece → tints everything a drag would move: the
   whole chain it is joined into, with its borders. A border moves alone, so only
-  it is tinted. The tint is separate from the orange selection outline, which
+  it is tinted. The tint is separate from the blue selection outline, which
   marks the one piece Delete acts on. Hovering over a rotation handle shows what
   it will turn.
 - **Drag** a piece → moves it; snapping runs on drop. A press becomes a drag only

@@ -1,0 +1,27 @@
+/* How the room and the track look. The canvas and the PNG export both use this
+ * file, so they can't drift apart; it can't use the app's custom properties,
+ * which a PNG doesn't have. Widths are in mm of real track. */
+
+/* Painting the stroke first leaves only its outer half showing, so walls stand
+ * outside the floor and take up none of the room. */
+.room { fill: #ffffff; stroke: #1c2733; stroke-width: 60; stroke-linejoin: miter; paint-order: stroke; }
+.grid line { stroke: #e6eef5; stroke-width: 3; }
+.grid line.major { stroke: #c5d6e6; stroke-width: 4; }
+
+.piece .body { fill: #3a4047; }
+.piece .rail { fill: none; stroke: #f2f5f7; stroke-width: 15; }
+.piece .slot { fill: none; stroke: #16191c; stroke-width: 5; }
+.piece .seam { fill: none; stroke: #9aa4ad; stroke-width: 4; }
+.piece .hatch-ground { fill: #17191b; }
+.piece .hatch { fill: #ffc20e; }
+.piece .crossing { fill: #16191c; }
+
+.piece .shadow { fill: #000000; fill-opacity: 0.4; }
+.piece .parapet { fill: none; stroke: #8795a1; stroke-width: 7; }
+.piece .post { fill: #8795a1; stroke: #3e474f; stroke-width: 5; }
+
+.piece .kerb-apron { fill: #e0c78f; }
+.piece .kerb-barrier { fill: #8d969e; }
+.piece .kerb-rumble-red { fill: #d62828; }
+.piece .kerb-rumble-white { fill: #ffffff; }
+.piece .kerb-guide { fill: none; stroke: #a88a4c; stroke-width: 3; }

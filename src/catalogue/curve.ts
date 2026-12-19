@@ -1,11 +1,8 @@
 import type { PieceDef, Connector } from "../types";
+import { lanes, path, seams } from "./draw";
 import { HAIRPIN_INNER_SLOT, SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
-const NS = "http://www.w3.org/2000/svg";
-
 const W = TRACK_WIDTH;
-const BORDER = 0;         // border strip width (mm); kerbs ship as separate accessories
-const RAIL_OFFSET = 2;    // rail offset from each slot (mm)
 
 interface CurveOptions {
   id: string;
@@ -30,24 +27,13 @@ export function makeCurve(opts: CurveOptions): PieceDef {
   const ANG = (angleDeg * Math.PI) / 180;
   const Ro = R + outward;
   const Ri = R - W / 2;
-  const Rbo = Ro - BORDER / 2;
-  const Rbi = R - W / 2 + BORDER / 2;
   const sin = Math.sin(ANG);
   const cos = Math.cos(ANG);
 
   const conn0: Connector = { pos: { x: 0, y: 0 }, angle: 180 };
   const conn1: Connector = { pos: { x: R * sin, y: R * (1 - cos) }, angle: angleDeg };
 
-  function arcStroke(r: number, cls: string, width?: number): SVGPathElement {
-    const path = document.createElementNS(NS, "path");
-    path.setAttribute(
-      "d",
-      `M 0 ${R - r} A ${r} ${r} 0 0 1 ${r * sin} ${R - r * cos}`,
-    );
-    path.setAttribute("class", cls);
-    if (width !== undefined) path.setAttribute("stroke-width", String(width));
-    return path;
-  }
+  const arcAt = (r: number) => `M 0 ${R - r} A ${r} ${r} 0 0 1 ${r * sin} ${R - r * cos}`;
 
   return {
     id,
@@ -56,37 +42,26 @@ export function makeCurve(opts: CurveOptions): PieceDef {
     arc: { centreRadius: R, angleDeg },
     bbox: { x: 0, y: -outward, w: Ro * sin, h: outward + R - Ri * cos },
     render() {
-      const oStart = { x: 0, y: -outward };
-      const iStart = { x: 0, y: +W / 2 };
-      const oEnd = { x: Ro * sin, y: R - Ro * cos };
-      const iEnd = { x: Ri * sin, y: R - Ri * cos };
-
-      const body = document.createElementNS(NS, "path");
-      body.setAttribute(
-        "d",
-        [
-          `M ${oStart.x} ${oStart.y}`,
-          `L ${iStart.x} ${iStart.y}`,
-          `A ${Ri} ${Ri} 0 0 1 ${iEnd.x} ${iEnd.y}`,
-          `L ${oEnd.x} ${oEnd.y}`,
-          `A ${Ro} ${Ro} 0 0 0 ${oStart.x} ${oStart.y}`,
-          `Z`,
-        ].join(" "),
-      );
-      body.setAttribute("class", "body");
-
-      const borderOuter = arcStroke(Rbo, "border", BORDER);
-      const borderInner = arcStroke(Rbi, "border", BORDER);
-
-      const lanes = slots.flatMap((out) => [
-        arcStroke(R + out + RAIL_OFFSET, "rail"),
-        arcStroke(R + out - RAIL_OFFSET, "rail"),
-        arcStroke(R + out, "slot"),
-      ]);
-
-      return [body, borderOuter, borderInner, ...lanes];
+      return [
+        path(bendOutline(R, Ro, Ri, ANG), "body"),
+        ...lanes(slots.map((out) => arcAt(R + out))),
+        ...seams([conn0, conn1], outward),
+      ];
     },
   };
+}
+
+/** The outline of a bend between two radii, about a centre at (0, R). */
+export function bendOutline(R: number, outer: number, inner: number, sweep: number): string {
+  const at = (r: number) => `${r * Math.sin(sweep)} ${R - r * Math.cos(sweep)}`;
+  return [
+    `M 0 ${R - outer}`,
+    `L 0 ${R - inner}`,
+    `A ${inner} ${inner} 0 0 1 ${at(inner)}`,
+    `L ${at(outer)}`,
+    `A ${outer} ${outer} 0 0 0 0 ${R - outer}`,
+    `Z`,
+  ].join(" ");
 }
 
 // R1 outer 214, inner 58, centre-line 136 mm.

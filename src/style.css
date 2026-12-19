@@ -7,10 +7,9 @@
   --muted: #9aa3b2;
   --accent: #4aa8ff;
   --danger: #ff6b6b;
-  --room: #f5f3ea;
-  --grid: #e2dfd2;
-  --select: #ff8a00;
+  --room: #ffffff;
   --warn: #d9480f;
+  --together: #4b65a8;
 }
 
 * { box-sizing: border-box; }
@@ -136,30 +135,12 @@ body {
 body.pan-ready, body.pan-ready * { cursor: grab !important; }
 body.pan-active, body.pan-active * { cursor: grabbing !important; }
 
-.room {
-  fill: var(--room);
-  stroke: var(--line);
-  stroke-width: 4;
-  vector-effect: non-scaling-stroke;
-}
-
-.grid line { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.grid line.major { stroke: #cfcbb8; }
-
 .piece { cursor: pointer; }
-.piece .body { fill: #2c2c2c; stroke: #444; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.piece .border { stroke: #e8e2d0; fill: none; stroke-linecap: butt; }
-.piece .slot { stroke: #0a0a0a; stroke-width: 3; fill: none; stroke-linecap: butt; }
-.piece .rail { stroke: #b4b4b4; stroke-width: 3; fill: none; stroke-linecap: butt; }
-.piece .shadow { fill: rgba(0, 0, 0, 0.35); }
-.piece .kerb-apron { fill: #c8aa66; stroke: #6b5a2e; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.piece .kerb-barrier { fill: #9aa1ab; stroke: #3d434c; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.piece .kerb-rumble-red { fill: #cf3a2c; stroke: none; }
-.piece .kerb-rumble-white { fill: #f2ede0; stroke: none; }
-.piece .kerb-guide { stroke: #6b5a2e; stroke-width: 1; fill: none; opacity: 0.5; vector-effect: non-scaling-stroke; }
-.piece.together .body { fill: #41506a; stroke: #7e91b3; }
-.piece.together .kerb-apron { fill: #e3cd94; }
-.piece.selected .body, .piece.selected .kerb-apron, .piece.selected .kerb-barrier { stroke: var(--select); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.piece.together .body { fill: var(--together); }
+.piece.together .kerb-apron { fill: #f3e4bd; }
+.halo, .halo-edge { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.halo { stroke: var(--accent); stroke-width: 7; }
+.halo-edge { stroke: #ffffff; stroke-width: 11; }
 
 .free-connector { fill: rgba(255, 255, 255, 0.9); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
 

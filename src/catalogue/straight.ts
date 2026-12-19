@@ -1,13 +1,9 @@
-import type { PieceDef, Connector } from "../types";
-import { HAIRPIN_INNER_SLOT, SLOT_OFFSET, TRACK_WIDTH } from "./track";
-
-const NS = "http://www.w3.org/2000/svg";
+import type { PieceDef, Connector, Vec } from "../types";
+import { box, hatchBeside, lanes, seams } from "./draw";
+import { HAIRPIN_INNER_SLOT, SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
 
 const W = TRACK_WIDTH;
-const BORDER = 0;
-const RAIL_OFFSET = 2;
-
-const BORDER_CENTRE = W / 2 - BORDER / 2;
+const SWERVE_POINTS = 24; // enough for a smooth curve at any zoom
 
 interface StraightOptions {
   id: string;
@@ -33,57 +29,29 @@ export function makeStraight(opts: StraightOptions): PieceDef {
     connectors: [conn0, conn1],
     bbox: { x: 0, y: -W / 2, w: LEN, h: W },
     render() {
-      const body = document.createElementNS(NS, "rect");
-      body.setAttribute("x", "0");
-      body.setAttribute("y", String(-W / 2));
-      body.setAttribute("width", String(LEN));
-      body.setAttribute("height", String(W));
-      body.setAttribute("class", "body");
-
-      const borderTop = strokeLine(0, -BORDER_CENTRE, LEN, -BORDER_CENTRE, "border", BORDER);
-      const borderBot = strokeLine(0, BORDER_CENTRE, LEN, BORDER_CENTRE, "border", BORDER);
-
-      const lane = (y0: number, y1: number) => [
-        lanePath(LEN, y0 - RAIL_OFFSET, y1 - RAIL_OFFSET, "rail"),
-        lanePath(LEN, y0 + RAIL_OFFSET, y1 + RAIL_OFFSET, "rail"),
-        lanePath(LEN, y0, y1, "slot"),
-      ];
-
+      const swerve = inner0 === inner1 ? null : swervingLane(LEN, inner0, inner1);
+      const inner = swerve ?? [{ x: 0, y: inner0 }, { x: LEN, y: inner1 }];
       return [
-        body,
-        borderTop, borderBot,
-        ...lane(-SLOT_OFFSET, -SLOT_OFFSET),
-        ...lane(inner0, inner1),
+        box(0, -W / 2, LEN, W / 2, "body"),
+        // The real chicanes are sold hatched and plain; hatched is easier to spot.
+        ...(swerve ? hatchBeside(swerve) : []),
+        ...lanes([
+          `M 0 ${-SLOT_OFFSET} L ${LEN} ${-SLOT_OFFSET}`,
+          `M ${inner.map((p) => `${p.x} ${p.y}`).join(" L ")}`,
+        ]),
+        ...seams([conn0, conn1]),
       ];
     },
   };
 }
 
-/** A slot or rail from one end to the other, sweeping across in an S if its
- *  offset changes, as on the real chicane. */
-function lanePath(len: number, y0: number, y1: number, cls: string): SVGPathElement {
-  const path = document.createElementNS(NS, "path");
-  const mid = len / 2;
-  path.setAttribute(
-    "d",
-    y0 === y1 ? `M 0 ${y0} L ${len} ${y1}` : `M 0 ${y0} C ${mid} ${y0} ${mid} ${y1} ${len} ${y1}`,
-  );
-  path.setAttribute("class", cls);
-  return path;
-}
-
-function strokeLine(
-  x1: number, y1: number, x2: number, y2: number,
-  cls: string, width?: number,
-): SVGLineElement {
-  const l = document.createElementNS(NS, "line");
-  l.setAttribute("x1", String(x1));
-  l.setAttribute("x2", String(x2));
-  l.setAttribute("y1", String(y1));
-  l.setAttribute("y2", String(y2));
-  l.setAttribute("class", cls);
-  if (width !== undefined) l.setAttribute("stroke-width", String(width));
-  return l;
+/** A lane that sweeps across from one offset to another in an S, as on the real
+ *  chicane, leaving each end square. */
+function swervingLane(len: number, y0: number, y1: number): Vec[] {
+  return Array.from({ length: SWERVE_POINTS + 1 }, (_, i) => {
+    const t = i / SWERVE_POINTS;
+    return { x: len * t, y: y0 + (y1 - y0) * smooth(t) };
+  });
 }
 
 // C8205 Standard Straight — 350 mm.

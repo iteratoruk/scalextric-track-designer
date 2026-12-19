@@ -1,7 +1,6 @@
 import type { PieceDef } from "../types";
+import { path, polygon } from "./draw";
 import { TRACK_WIDTH } from "./track";
-
-const NS = "http://www.w3.org/2000/svg";
 
 const W = TRACK_WIDTH;
 
@@ -40,9 +39,7 @@ function arcPainter(R: number) {
   return {
     /** An annular sector between radii r0 < r1 over angles [a0, a1]. */
     sector(r0: number, r1: number, a0: number, a1: number, cls: string): SVGElement {
-      const path = document.createElementNS(NS, "path");
-      path.setAttribute(
-        "d",
+      return path(
         [
           `M ${pt(r0, a0)}`,
           `A ${r0} ${r0} 0 0 1 ${pt(r0, a1)}`,
@@ -50,16 +47,12 @@ function arcPainter(R: number) {
           `A ${r1} ${r1} 0 0 0 ${pt(r1, a0)}`,
           `Z`,
         ].join(" "),
+        cls,
       );
-      path.setAttribute("class", cls);
-      return path;
     },
     /** A radial line between radii r0 and r1 at angle a. */
     radial(r0: number, r1: number, a: number, cls: string): SVGElement {
-      const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", `M ${pt(r0, a)} L ${pt(r1, a)}`);
-      path.setAttribute("class", cls);
-      return path;
+      return path(`M ${pt(r0, a)} L ${pt(r1, a)}`, cls);
     },
   };
 }
@@ -195,12 +188,7 @@ export function makeStraightBorder(opts: StraightBorderOptions): PieceDef {
     borderFor,
     bbox: { x: 0, y: yTrack - width, w: LEN, h: width },
     render() {
-      const poly = (pts: [number, number][], cls: string) => {
-        const path = document.createElementNS(NS, "path");
-        path.setAttribute("d", `M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")} Z`);
-        path.setAttribute("class", cls);
-        return path;
-      };
+      const poly = (pts: [number, number][], cls: string) => polygon(pts.map(([x, y]) => ({ x, y })), cls);
       // Sand from the rumble out to the barrier, which follows the outer edge
       // (slanted on a lead-in / lead-out).
       const sand = poly(

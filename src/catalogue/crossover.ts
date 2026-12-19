@@ -1,14 +1,11 @@
-import type { PieceDef, Connector } from "../types";
+import type { PieceDef, Connector, Vec } from "../types";
+import { box, circle, lanes, path, polygon, seams } from "./draw";
 import { SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
-const NS = "http://www.w3.org/2000/svg";
+const HALF = TRACK_WIDTH / 2;
 
-const W = TRACK_WIDTH;
-const BORDER = 0;
-const RAIL_OFFSET = 2;
-const SLOT_GAP = 10; // mm — break in a slot where a perpendicular slot crosses
-
-const BORDER_CENTRE = W / 2 - BORDER / 2;
+/** The C8295's bridge stands on a round post in each corner of the crossing. */
+const POST = { at: 98, r: 19 };
 
 /**
  * Geometry of a 90° crossover. The crossing point is the local-frame origin.
@@ -36,13 +33,11 @@ interface CrossoverOptions {
   /** For asymmetric crossovers, specify each side explicitly. */
   geometry?: CrossoverGeometry;
   /**
-   * If true, segment B (perpendicular) is rendered as if elevated above
-   * segment A — B's body conceals A's slots at the crossing and a drop-shadow
-   * under B's footprint signals the elevation.
+   * If true, segment B is a bridge over segment A: it hides A's lanes, casts a
+   * shadow on them, and stands on a post in each corner.
    *
-   * If false (default), both segments share the same level: the two bodies
-   * overlap at the crossing and each slot is visibly broken at the points
-   * where a perpendicular slot crosses it.
+   * If false (default), both are on the same level, and the square where they
+   * cross is hatched in yellow and black.
    */
   elevated?: boolean;
 }
@@ -60,10 +55,10 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
   ];
 
   // Bbox is the axis-aligned hull of both segment bodies in local coords.
-  const minX = Math.min(-geom.aWest, -W / 2);
-  const maxX = Math.max(geom.aEast, W / 2);
-  const minY = Math.min(-geom.bNorth, -W / 2);
-  const maxY = Math.max(geom.bSouth, W / 2);
+  const minX = Math.min(-geom.aWest, -HALF);
+  const maxX = Math.max(geom.aEast, HALF);
+  const minY = Math.min(-geom.bNorth, -HALF);
+  const maxY = Math.max(geom.bSouth, HALF);
 
   return {
     id,
@@ -71,7 +66,7 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
     connectors,
     bbox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
     render() {
-      return elevated ? renderElevated(geom) : renderFlat(geom);
+      return [...(elevated ? renderElevated(geom) : renderFlat(geom)), ...seams(connectors)];
     },
   };
 }
@@ -85,114 +80,55 @@ function resolveGeometry(opts: CrossoverOptions): CrossoverGeometry {
   return { aWest: half, aEast: half, bNorth: half, bSouth: half };
 }
 
-function renderElevated(geom: CrossoverGeometry): SVGElement[] {
-  // Segment A under, drop-shadow, then segment B over. B's body conceals A's
-  // slots at the crossing — the user-facing over/under indicator.
+const bodyA = (g: CrossoverGeometry) => box(-g.aWest, -HALF, g.aEast, HALF, "body");
+const bodyB = (g: CrossoverGeometry) => box(-HALF, -g.bNorth, HALF, g.bSouth, "body");
+const lanesA = (g: CrossoverGeometry) => [-SLOT_OFFSET, SLOT_OFFSET].map((y) => `M ${-g.aWest} ${y} L ${g.aEast} ${y}`);
+const lanesB = (g: CrossoverGeometry) => [-SLOT_OFFSET, SLOT_OFFSET].map((x) => `M ${x} ${-g.bNorth} L ${x} ${g.bSouth}`);
+
+function renderElevated(g: CrossoverGeometry): SVGElement[] {
+  const shade = HALF + 14;
   return [
-    ...horizontalSegment(geom),
-    verticalShadow(geom),
-    ...verticalSegment(geom),
+    bodyA(g),
+    ...lanes(lanesA(g)),
+    box(-shade, -HALF, shade, HALF, "shadow"),
+    bodyB(g),
+    ...lanes(lanesB(g)),
+    ...[-HALF, HALF].map((x) => path(`M ${x} ${-g.bNorth} L ${x} ${g.bSouth}`, "parapet")),
+    ...[-1, 1].flatMap((x) => [-1, 1].map((y) => circle(x * POST.at, y * POST.at, POST.r, "post"))),
   ];
 }
 
-function renderFlat(geom: CrossoverGeometry): SVGElement[] {
-  const { aWest, aEast, bNorth, bSouth } = geom;
-  const parts: SVGElement[] = [];
+function renderFlat(g: CrossoverGeometry): SVGElement[] {
+  const node = 8; // half the dark square where two slots cross
+  return [
+    bodyA(g),
+    bodyB(g),
+    ...crossingHatch(),
+    ...lanes([...lanesA(g), ...lanesB(g)]),
+    ...[-SLOT_OFFSET, SLOT_OFFSET].flatMap((x) =>
+      [-SLOT_OFFSET, SLOT_OFFSET].map((y) => box(x - node, y - node, x + node, y + node, "crossing")),
+    ),
+  ];
+}
 
-  // Both bodies drawn at the same level — overlap at the crossing fills the `+`.
-  parts.push(rect(-aWest, -W / 2, aWest + aEast, W, "body"));
-  parts.push(rect(-W / 2, -bNorth, W, bNorth + bSouth, "body"));
+/** The C8210's markings: a black X on yellow between the lanes, a chevron
+ *  pointing in from each side, and yellow in the corners. The same quarter is
+ *  repeated on all four sides. */
+function crossingHatch(): SVGElement[] {
+  const quarter = [
+    [[-30, -39], [30, -39], [0, -9]], // one side of the X
+    [[-39, -78], [-23, -78], [0, -59], [23, -78], [39, -78], [39, -72], [4, -42], [-4, -42], [-39, -72]],
+    [[-78, -62], [-78, -39], [-55, -39]],
+    [[-62, -78], [-39, -78], [-39, -55]],
+  ].map((pts) => pts.map(([x, y]) => ({ x: x!, y: y! })));
 
-  // Borders run continuously along each segment's length (BORDER=0 today,
-  // so visually invisible — kept for parity with the straight renderer).
-  parts.push(line(-aWest, -BORDER_CENTRE, aEast, -BORDER_CENTRE, "border", BORDER));
-  parts.push(line(-aWest, BORDER_CENTRE, aEast, BORDER_CENTRE, "border", BORDER));
-  parts.push(line(-BORDER_CENTRE, -bNorth, -BORDER_CENTRE, bSouth, "border", BORDER));
-  parts.push(line(BORDER_CENTRE, -bNorth, BORDER_CENTRE, bSouth, "border", BORDER));
-
-  // Rails — continuous, accept the small `+` crossing artefact at intersections.
-  for (const sign of [-1, 1] as const) {
-    const y = sign * SLOT_OFFSET;
-    parts.push(line(-aWest, y - RAIL_OFFSET, aEast, y - RAIL_OFFSET, "rail"));
-    parts.push(line(-aWest, y + RAIL_OFFSET, aEast, y + RAIL_OFFSET, "rail"));
-    const x = sign * SLOT_OFFSET;
-    parts.push(line(x - RAIL_OFFSET, -bNorth, x - RAIL_OFFSET, bSouth, "rail"));
-    parts.push(line(x + RAIL_OFFSET, -bNorth, x + RAIL_OFFSET, bSouth, "rail"));
+  let shapes: Vec[][] = quarter;
+  const hatch: SVGElement[] = [];
+  for (let side = 0; side < 4; side++) {
+    hatch.push(...shapes.map((pts) => polygon(pts, "hatch")));
+    shapes = shapes.map((pts) => pts.map(({ x, y }) => ({ x: -y, y: x })));
   }
-
-  // Slots — each slot is broken at the two points where a perpendicular slot
-  // crosses it, leaving SLOT_GAP of clear track between segments.
-  const g = SLOT_GAP / 2;
-  for (const sign of [-1, 1] as const) {
-    const y = sign * SLOT_OFFSET;
-    parts.push(line(-aWest, y, -SLOT_OFFSET - g, y, "slot"));
-    parts.push(line(-SLOT_OFFSET + g, y, SLOT_OFFSET - g, y, "slot"));
-    parts.push(line(SLOT_OFFSET + g, y, aEast, y, "slot"));
-  }
-  for (const sign of [-1, 1] as const) {
-    const x = sign * SLOT_OFFSET;
-    parts.push(line(x, -bNorth, x, -SLOT_OFFSET - g, "slot"));
-    parts.push(line(x, -SLOT_OFFSET + g, x, SLOT_OFFSET - g, "slot"));
-    parts.push(line(x, SLOT_OFFSET + g, x, bSouth, "slot"));
-  }
-
-  return parts;
-}
-
-function horizontalSegment(geom: CrossoverGeometry): SVGElement[] {
-  const { aWest, aEast } = geom;
-  const body = rect(-aWest, -W / 2, aWest + aEast, W, "body");
-  const borderTop = line(-aWest, -BORDER_CENTRE, aEast, -BORDER_CENTRE, "border", BORDER);
-  const borderBot = line(-aWest, BORDER_CENTRE, aEast, BORDER_CENTRE, "border", BORDER);
-  const slotTop = line(-aWest, -SLOT_OFFSET, aEast, -SLOT_OFFSET, "slot");
-  const slotBot = line(-aWest, SLOT_OFFSET, aEast, SLOT_OFFSET, "slot");
-  const railTopOuter = line(-aWest, -SLOT_OFFSET - RAIL_OFFSET, aEast, -SLOT_OFFSET - RAIL_OFFSET, "rail");
-  const railTopInner = line(-aWest, -SLOT_OFFSET + RAIL_OFFSET, aEast, -SLOT_OFFSET + RAIL_OFFSET, "rail");
-  const railBotOuter = line(-aWest, SLOT_OFFSET + RAIL_OFFSET, aEast, SLOT_OFFSET + RAIL_OFFSET, "rail");
-  const railBotInner = line(-aWest, SLOT_OFFSET - RAIL_OFFSET, aEast, SLOT_OFFSET - RAIL_OFFSET, "rail");
-  return [body, borderTop, borderBot, railTopOuter, railTopInner, railBotOuter, railBotInner, slotTop, slotBot];
-}
-
-function verticalSegment(geom: CrossoverGeometry): SVGElement[] {
-  const { bNorth, bSouth } = geom;
-  const body = rect(-W / 2, -bNorth, W, bNorth + bSouth, "body");
-  const borderLeft = line(-BORDER_CENTRE, -bNorth, -BORDER_CENTRE, bSouth, "border", BORDER);
-  const borderRight = line(BORDER_CENTRE, -bNorth, BORDER_CENTRE, bSouth, "border", BORDER);
-  const slotLeft = line(-SLOT_OFFSET, -bNorth, -SLOT_OFFSET, bSouth, "slot");
-  const slotRight = line(SLOT_OFFSET, -bNorth, SLOT_OFFSET, bSouth, "slot");
-  const railLeftOuter = line(-SLOT_OFFSET - RAIL_OFFSET, -bNorth, -SLOT_OFFSET - RAIL_OFFSET, bSouth, "rail");
-  const railLeftInner = line(-SLOT_OFFSET + RAIL_OFFSET, -bNorth, -SLOT_OFFSET + RAIL_OFFSET, bSouth, "rail");
-  const railRightOuter = line(SLOT_OFFSET + RAIL_OFFSET, -bNorth, SLOT_OFFSET + RAIL_OFFSET, bSouth, "rail");
-  const railRightInner = line(SLOT_OFFSET - RAIL_OFFSET, -bNorth, SLOT_OFFSET - RAIL_OFFSET, bSouth, "rail");
-  return [body, borderLeft, borderRight, railLeftOuter, railLeftInner, railRightOuter, railRightInner, slotLeft, slotRight];
-}
-
-function verticalShadow(geom: CrossoverGeometry): SVGElement {
-  // Drop-shadow rect drawn before segment B's body; offset down-right so the
-  // visible portion forms an L underneath/beside B and signals elevation.
-  const offset = 4;
-  return rect(-W / 2 + offset, -geom.bNorth + offset, W, geom.bNorth + geom.bSouth, "shadow");
-}
-
-function rect(x: number, y: number, w: number, h: number, cls: string): SVGRectElement {
-  const r = document.createElementNS(NS, "rect");
-  r.setAttribute("x", String(x));
-  r.setAttribute("y", String(y));
-  r.setAttribute("width", String(w));
-  r.setAttribute("height", String(h));
-  r.setAttribute("class", cls);
-  return r;
-}
-
-function line(x1: number, y1: number, x2: number, y2: number, cls: string, width?: number): SVGLineElement {
-  const l = document.createElementNS(NS, "line");
-  l.setAttribute("x1", String(x1));
-  l.setAttribute("x2", String(x2));
-  l.setAttribute("y1", String(y1));
-  l.setAttribute("y2", String(y2));
-  l.setAttribute("class", cls);
-  if (width !== undefined) l.setAttribute("stroke-width", String(width));
-  return l;
+  return [box(-HALF, -HALF, HALF, HALF, "hatch-ground"), ...hatch];
 }
 
 // C8295 Elevated Crossover — symmetric, two 233 mm straights crossing at 90° at

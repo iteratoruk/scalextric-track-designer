@@ -12,3 +12,11 @@ export const SLOT_OFFSET = 39;
  *  outer one stays at SLOT_OFFSET; the inner one is only this far inside the
  *  centre line. The C8246 chicanes bring it across and back. */
 export const HAIRPIN_INNER_SLOT = 7.5;
+
+/** A lane's metalwork: two 5 mm rails with a 5 mm slot between them. Judged from
+ *  product photographs; only the drawing depends on it. */
+export const RAIL_WIDTH = 15;
+
+/** Eases 0 to 1, level at both ends, so a lane that changes sides leaves each end
+ *  of its piece in line with the next. */
+export const smooth = (t: number) => t * t * (3 - 2 * t);

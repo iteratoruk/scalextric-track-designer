@@ -1,28 +1,15 @@
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { worldConnector } from "../canvas/snap";
 import type { PieceDef, Placed, Vec } from "../types";
 import { catalogue, getDef } from ".";
+import { collectDrawings, drawn } from "./fixtures";
 
 // Slots are only drawn, not modelled, so these tests read them off the drawing.
-// `render()` needs just enough of a DOM to collect tags and attributes.
-type Drawn = { tag: string; attrs: Record<string, string> };
-const original = globalThis.document;
-beforeAll(() => {
-  globalThis.document = {
-    createElementNS: (_: string, tag: string) => {
-      const attrs: Record<string, string> = {};
-      return { tag, attrs, setAttribute: (k: string, v: string) => void (attrs[k] = v) };
-    },
-  } as unknown as Document;
-});
-afterAll(() => {
-  globalThis.document = original;
-});
+collectDrawings();
 
 /** Both ends of every slot drawn on a piece, in its own frame. */
 function slotEnds(def: PieceDef): Vec[] {
-  const drawn = def.render() as unknown as Drawn[];
-  return drawn.filter((el) => el.attrs.class === "slot").flatMap(({ tag, attrs }) => {
+  return drawn(def, "slot").flatMap(({ tag, attrs }) => {
     const n = tag === "line"
       ? [attrs.x1, attrs.y1, attrs.x2, attrs.y2].map(Number)
       : attrs.d!.match(/-?\d+(\.\d+)?(e-?\d+)?/g)!.map(Number);

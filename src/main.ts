@@ -1,3 +1,4 @@
+import "./drawing.css";
 import { mountCanvas, onRoomTool } from "./canvas/canvas";
 import { FINE_ROOM_GRID_MM, ROOM_GRID_MM } from "./layout/room";
 import { mountPalette } from "./palette/palette";
