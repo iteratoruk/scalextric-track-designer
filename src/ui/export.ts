@@ -1,6 +1,6 @@
 import { getState } from "../state/store";
 import { renderRoom } from "../canvas/room";
-import { roomBounds } from "../layout/room";
+import { pictureBounds } from "../layout/fit";
 import { pngScale } from "./png-scale";
 import { renderPiece } from "../canvas/piece";
 import drawing from "../drawing.css?raw";
@@ -12,11 +12,11 @@ const WALL_MARGIN = 30;
 
 export function exportPng(filename = "track.png") {
   const { track } = getState();
-  const room = roomBounds(track.room);
-  const x = room.x - WALL_MARGIN;
-  const y = room.y - WALL_MARGIN;
-  const w = room.w + 2 * WALL_MARGIN;
-  const h = room.h + 2 * WALL_MARGIN;
+  const all = pictureBounds(track);
+  const x = all.x - WALL_MARGIN;
+  const y = all.y - WALL_MARGIN;
+  const w = all.w + 2 * WALL_MARGIN;
+  const h = all.h + 2 * WALL_MARGIN;
   const pxPerMm = pngScale(w, h);
 
   const svg = document.createElementNS(NS, "svg");

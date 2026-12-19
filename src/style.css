@@ -197,6 +197,11 @@ body.pan-active, body.pan-active * { cursor: grabbing !important; }
 
 .snap-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.55; vector-effect: non-scaling-stroke; pointer-events: none; }
 .snap-ring.target { fill: rgb(18 68 196 / 0.18); stroke-width: 2.5; stroke-opacity: 1; }
+.misfit-outside { fill: var(--danger); fill-opacity: 0.55; pointer-events: none; }
+.misfit-edge, .misfit-line { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.misfit-edge { stroke: #ffffff; stroke-width: 5; }
+.misfit-line { stroke: var(--danger); stroke-width: 2.5; stroke-dasharray: 7 4; }
+
 .open-loop-edge { fill: none; stroke: #ffffff; stroke-width: 7; pointer-events: none; }
 .open-loop-ring { fill: none; stroke: #c81e1e; stroke-width: 3.5; pointer-events: stroke; }
 .open-loop-label { fill: var(--danger); font: 600 17px var(--font); text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }

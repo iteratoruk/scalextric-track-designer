@@ -1,5 +1,6 @@
 import type { PieceDef } from "../types";
 import { path, polygon } from "./draw";
+import { bend } from "./shape";
 import { TRACK_WIDTH } from "./track";
 
 const W = TRACK_WIDTH;
@@ -90,6 +91,7 @@ export function makeBorder(opts: CurveBorderOptions): PieceDef {
     arc: { centreRadius: R, angleDeg },
     borderFor,
     bbox: { x: 0, y: R - rOut, w: rOut * Math.sin(ANG), h: rOut - rTrack * Math.cos(ANG) },
+    outline: [bend(R, rOut, rTrack, angleDeg)],
     render() {
       const paint = arcPainter(R);
       return [
@@ -118,6 +120,7 @@ export function makeInnerBorder(opts: CurveBorderOptions): PieceDef {
     arc: { centreRadius: R, angleDeg },
     borderFor,
     bbox: { x: 0, y: R - rTrack, w: rTrack * Math.sin(ANG), h: rTrack - rIn * Math.cos(ANG) },
+    outline: [bend(R, rTrack, rIn, angleDeg)],
     render() {
       const paint = arcPainter(R);
       return [
@@ -146,6 +149,7 @@ function makeHubBorder(opts: CurveBorderOptions): PieceDef {
     arc: { centreRadius: R, angleDeg },
     borderFor,
     bbox: { x: 0, y: R - rTrack, w: rTrack * Math.sin(ANG), h: rTrack - rIn * Math.cos(ANG) },
+    outline: [bend(R, rTrack, rIn, angleDeg)],
     render() {
       const paint = arcPainter(R);
       const guides = [];
@@ -191,6 +195,9 @@ export function makeStraightBorder(opts: StraightBorderOptions): PieceDef {
     straight: { length: LEN },
     borderFor,
     bbox: { x: 0, y: yTrack - width, w: LEN, h: width },
+    outline: [
+      [{ x: 0, y: yTrack }, { x: LEN, y: yTrack }, { x: LEN, y: yOutEnd }, { x: 0, y: yOutStart }],
+    ],
     render() {
       const poly = (pts: [number, number][], cls: string) => polygon(pts.map(([x, y]) => ({ x, y })), cls);
       // Sand from the rumble out to the barrier, which follows the outer edge

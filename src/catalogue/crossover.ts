@@ -1,11 +1,14 @@
 import type { PieceDef, Connector, Vec } from "../types";
 import { box, circle, lanes, path, polygon, seams } from "./draw";
+import { disc, rectangle } from "./shape";
 import { edgesBetween, SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
 const HALF = TRACK_WIDTH / 2;
 
 /** The C8295's bridge stands on a round post in each corner of the crossing. */
 const POST = { at: 98, r: 19 };
+const postsAt = <T>(make: (x: number, y: number) => T): T[] =>
+  [-1, 1].flatMap((x) => [-1, 1].map((y) => make(x * POST.at, y * POST.at)));
 
 /**
  * Geometry of a 90° crossover. The crossing point is the local-frame origin.
@@ -74,6 +77,11 @@ export function makeCrossover(opts: CrossoverOptions): PieceDef {
           return [{ ...out, blocked: "start" as const }, { ...back, blocked: "end" as const }];
         }),
     bbox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
+    outline: [
+      rectangle(-geom.aWest, -HALF, geom.aEast, HALF),
+      rectangle(-HALF, -geom.bNorth, HALF, geom.bSouth),
+      ...(elevated ? postsAt((x, y) => disc(x, y, POST.r)) : []),
+    ],
     render() {
       return [...(elevated ? renderElevated(geom) : renderFlat(geom)), ...seams(connectors)];
     },
@@ -103,7 +111,7 @@ function renderElevated(g: CrossoverGeometry): SVGElement[] {
     bodyB(g),
     ...lanes(lanesB(g)),
     ...[-HALF, HALF].map((x) => path(`M ${x} ${-g.bNorth} L ${x} ${g.bSouth}`, "parapet")),
-    ...[-1, 1].flatMap((x) => [-1, 1].map((y) => circle(x * POST.at, y * POST.at, POST.r, "post"))),
+    ...postsAt((x, y) => circle(x, y, POST.r, "post")),
   ];
 }
 

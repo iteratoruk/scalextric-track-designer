@@ -1,5 +1,6 @@
 import type { PieceDef, Connector } from "../types";
 import { lanes, path, seams } from "./draw";
+import { bend } from "./shape";
 import { HAIRPIN_INNER_SLOT, SLOT_OFFSET, TRACK_WIDTH } from "./track";
 
 const W = TRACK_WIDTH;
@@ -41,6 +42,7 @@ export function makeCurve(opts: CurveOptions): PieceDef {
     connectors: [conn0, conn1],
     arc: { centreRadius: R, angleDeg },
     bbox: { x: 0, y: -outward, w: Ro * sin, h: outward + R - Ri * cos },
+    outline: [bend(R, Ro, Ri, angleDeg)],
     render() {
       return [
         path(bendOutline(R, Ro, Ri, ANG), "body"),

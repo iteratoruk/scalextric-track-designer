@@ -1,4 +1,5 @@
 import type { Connector, Vec } from "../types";
+import { cut, rectangle } from "./shape";
 import { RAIL_WIDTH, TRACK_WIDTH } from "./track";
 
 // Pieces are drawn as plain shapes, each with a class that says what it is. How
@@ -20,7 +21,7 @@ export const polygon = (pts: Vec[], cls: string) =>
 
 /** The rectangle between two opposite corners. */
 export const box = (x0: number, y0: number, x1: number, y1: number, cls: string) =>
-  polygon([{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }], cls);
+  polygon(rectangle(x0, y0, x1, y1), cls);
 
 export const circle = (cx: number, cy: number, r: number, cls: string) => shape("circle", { cx, cy, r }, cls);
 
@@ -65,16 +66,4 @@ export function hatchBeside(lane: Vec[]): SVGElement[] {
     if (stripe.length > 2) stripes.push(polygon(stripe, "hatch"));
   }
   return [polygon(ground, "hatch-ground"), ...stripes];
-}
-
-/** The part of a shape on the side of a line where `side` is positive. */
-function cut(pts: Vec[], side: (p: Vec) => number): Vec[] {
-  return pts.flatMap((p, i) => {
-    const q = pts[(i + 1) % pts.length]!;
-    const [a, b] = [side(p), side(q)];
-    const kept = a >= 0 ? [p] : [];
-    if (a >= 0 === b >= 0) return kept;
-    const t = a / (a - b);
-    return [...kept, { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }];
-  });
 }

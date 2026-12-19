@@ -95,6 +95,9 @@ fits any mix of lengths, and can hang past the end of a short one.
   0.5° each), so a layout that slots together for real closes on screen,
   whichever joint is closed last; a misfit too large for the joints stays open,
   ringed on the canvas with how far it is from closing
+- Pieces that don't fit in the room, whether across a wall, outside it or over a
+  gap, are outlined in red with the part outside shaded, and counted in the
+  status bar. Nothing stops you placing, saving or exporting them
 - Click to select; visible ↺ / ↻ rotation handles on the selected piece
   (R / Shift+R also rotate) in 22.5° steps; joined pieces turn together as one layout
 - Double-click to detach a piece from its neighbours

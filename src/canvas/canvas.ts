@@ -37,6 +37,7 @@ import { mountRulers, type Rulers } from "./ruler";
 import { panned } from "./view";
 import { getDef } from "../catalogue";
 import { fitView, worldBounds, type Rect } from "../layout/bounds";
+import { misfits, type Misfit } from "../layout/fit";
 import { rectBetween, roomBounds, snapCorner } from "../layout/room";
 import { rotateLayout, ROTATE_STEP_DEG } from "../layout/rotate";
 import { closeLoops, describeGap, openLoops, type OpenLoop } from "../layout/closure";
@@ -247,7 +248,7 @@ function setHovered(uid: string | null) {
  *  millimetres, so redraw it whenever the zoom changes too. */
 function renderOverlay() {
   const { track, selectedUid } = getState();
-  overlayLayer.replaceChildren(...renderDimensions(track.room, pxPerMm()));
+  overlayLayer.replaceChildren(...misfits(track).flatMap(renderMisfit), ...renderDimensions(track.room, pxPerMm()));
   for (const piece of track.pieces) {
     for (let idx = 0; idx < piece.mates.length; idx++) {
       if (piece.mates[idx]) continue;
@@ -266,6 +267,18 @@ function renderOverlay() {
       for (const h of renderRotationHandles(selected)) overlayLayer.appendChild(h);
     }
   }
+}
+
+/** A piece that doesn't fit in the room: a line round it, and the part that is
+ *  outside shaded. */
+function renderMisfit({ outline, outside }: Misfit): SVGElement[] {
+  const shape = (shapes: Vec[][], cls: string) => {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", shapes.map((s) => `M ${s.map((p) => `${p.x} ${p.y}`).join(" L ")} Z`).join(" "));
+    path.setAttribute("class", cls);
+    return path;
+  };
+  return [shape(outside, "misfit-outside"), shape(outline, "misfit-edge"), shape(outline, "misfit-line")];
 }
 
 /** The rectangle being drawn for the room, with its size. */

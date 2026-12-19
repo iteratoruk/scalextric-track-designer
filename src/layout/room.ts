@@ -66,15 +66,9 @@ export function roomBounds(room: RoomRect[]): Rect {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
-/**
- * The outlines of the combined shape, each a loop of corners: one round the
- * room, one for each separate part, and one round any gap enclosed by it.
- *
- * The rectangles' edges cut the plane into cells, each wholly in or out of the
- * room. The outline is the edges between an inside cell and an outside one,
- * walked with the room always on the right.
- */
-export function roomOutline(room: RoomRect[]): Vec[][] {
+/** The rectangles' edges cut the plane into cells, each wholly in or out of the
+ *  room. Cell (i, j) starts at xs[i], ys[j]. */
+function cells(room: RoomRect[]) {
   const cuts = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
   const xs = cuts(room.flatMap((r) => [r.x, r.x + r.w]));
   const ys = cuts(room.flatMap((r) => [r.y, r.y + r.h]));
@@ -89,6 +83,40 @@ export function roomOutline(room: RoomRect[]): Vec[][] {
     }
     return isIn;
   };
+  return { xs, ys, inside };
+}
+
+/** An upright rectangle that can go on for ever. */
+export type Region = { left: number; right: number; top: number; bottom: number };
+
+/** Everywhere that isn't room, gaps in it included, as regions side by side. */
+export function outsideRoom(room: RoomRect[]): Region[] {
+  const { xs, ys, inside } = cells(room);
+  const regions: Region[] = [];
+  for (let j = -1; j < ys.length; j++) {
+    let open: Region | null = null; // the one being widened along this row
+    for (let i = -1; i < xs.length; i++) {
+      const right = xs[i + 1] ?? Infinity;
+      if (inside(i, j)) open = null;
+      else if (open) open.right = right;
+      else {
+        open = { left: xs[i] ?? -Infinity, right, top: ys[j] ?? -Infinity, bottom: ys[j + 1] ?? Infinity };
+        regions.push(open);
+      }
+    }
+  }
+  return regions;
+}
+
+/**
+ * The outlines of the combined shape, each a loop of corners: one round the
+ * room, one for each separate part, and one round any gap enclosed by it.
+ *
+ * The outline is the edges between an inside cell and an outside one,
+ * walked with the room always on the right.
+ */
+export function roomOutline(room: RoomRect[]): Vec[][] {
+  const { xs, ys, inside } = cells(room);
 
   type Edge = { from: Vec; to: Vec };
   const edges: Edge[] = [];

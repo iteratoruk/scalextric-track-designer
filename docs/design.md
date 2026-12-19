@@ -241,6 +241,24 @@ colour labelled with its size ("touching" when the ends meet but aren't joined,
 and the angle from 0.5°), and the status bar
 counts open loops.
 
+### Reporting track that doesn't fit
+
+`misfits` in `src/layout/fit.ts` finds the pieces that cross a wall or lie
+outside the room or over a gap in it. Each def gives its true `outline`, with
+arcs as many-sided shapes, so a curve can tuck round the corner of a chimney
+breast that its box would hit. The outline is clipped against everything that
+isn't room (`outsideRoom`). That finds a column hidden entirely under a piece,
+which checking points along the outline would miss, and gives the exact part to
+shade.
+
+A piece may reach 3 mm past a wall before it counts. That is about how far one
+joint's flex swings the end of the longest straight, so track laid along a wall
+isn't flagged once its circuit closes. Borders are checked like any other piece.
+
+It only advises. The canvas draws a dashed red line round the piece and the
+status bar counts it, but it can be placed, moved, saved and exported as usual.
+The marks aren't part of the PNG, which widens to take in track outside the room.
+
 ## The window
 
 It is laid out as a measured plan: the drawing in the middle, tools down the left,
@@ -248,7 +266,7 @@ the list of pieces on the right, the layout's name and files along the top, and 
 status bar below. Colours are custom properties at the top of `src/style.css`. Blue
 is for anything the app adds to the drawing (selection, dimensions, snapping), so
 it never looks like part of the track; yellow and red are left to the pieces, apart
-from the red that rings an open loop.
+from the red that marks an open loop or a piece that doesn't fit.
 
 The **palette** works everything out from the catalogue (`src/palette/pieces.ts`):
 which group a piece is in, its size, and what finds it. Pictures share one scale,

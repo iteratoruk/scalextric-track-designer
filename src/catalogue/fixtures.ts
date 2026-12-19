@@ -30,11 +30,3 @@ export function corners({ attrs }: Drawn): Vec[] {
   const n = attrs.d!.match(/-?\d+(\.\d+)?(e-?\d+)?/g)!.map(Number);
   return Array.from({ length: n.length / 2 }, (_, i) => ({ x: n[2 * i]!, y: n[2 * i + 1]! }));
 }
-
-/** The area those corners enclose. */
-export function area(pts: Vec[]): number {
-  return Math.abs(pts.reduce((sum, p, i) => {
-    const q = pts[(i + 1) % pts.length]!;
-    return sum + p.x * q.y - q.x * p.y;
-  }, 0)) / 2;
-}

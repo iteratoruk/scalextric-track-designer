@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import type { Vec } from "../types";
 import drawingCss from "../drawing.css?raw";
 import { catalogue, getDef } from ".";
-import { area, collectDrawings, corners, drawn } from "./fixtures";
+import { collectDrawings, corners, drawn } from "./fixtures";
+import { area } from "./shape";
 
 collectDrawings();
 

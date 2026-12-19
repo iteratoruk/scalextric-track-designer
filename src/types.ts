@@ -16,6 +16,8 @@ export type PieceDef = {
   connectors: Connector[];
   render(): SVGElement[];
   bbox: { x: number; y: number; w: number; h: number };
+  /** The floor it covers: one shape, or several that overlap. */
+  outline: Vec[][];
   /** Arc geometry for curved pieces (and the borders that wrap them), in the
    *  piece's local frame: centre of curvature at (0, centreRadius). Lets a
    *  border find each section-sized slot around a longer host arc. */

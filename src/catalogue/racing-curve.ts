@@ -1,6 +1,7 @@
 import type { PieceDef, Connector } from "../types";
 import { bendOutline } from "./curve";
 import { lanes, path, seams } from "./draw";
+import { bend } from "./shape";
 import { SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
 
 const W = TRACK_WIDTH;
@@ -48,6 +49,7 @@ export function makeRacingCurve(opts: RacingCurveOptions): PieceDef {
     connectors: [conn0, conn1],
     arc: { centreRadius: R, angleDeg },
     bbox: { x: 0, y: -W / 2, w: Ro * sin, h: R - Ri * cos + W / 2 },
+    outline: [bend(R, Ro, Ri, angleDeg)],
     render() {
       return [
         path(bendOutline(R, Ro, Ri, ANG), "body"),

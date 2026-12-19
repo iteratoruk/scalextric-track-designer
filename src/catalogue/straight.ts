@@ -1,5 +1,6 @@
 import type { PieceDef, Connector, Vec } from "../types";
 import { box, hatchBeside, lanes, seams } from "./draw";
+import { rectangle } from "./shape";
 import { edgesBetween, HAIRPIN_INNER_SLOT, SLOT_OFFSET, smooth, TRACK_WIDTH } from "./track";
 
 const W = TRACK_WIDTH;
@@ -29,6 +30,7 @@ export function makeStraight(opts: StraightOptions): PieceDef {
     connectors: [conn0, conn1],
     edges: edgesBetween(conn0.pos, conn1.pos),
     bbox: { x: 0, y: -W / 2, w: LEN, h: W },
+    outline: [rectangle(0, -W / 2, LEN, W / 2)],
     render() {
       const swerve = inner0 === inner1 ? null : swervingLane(LEN, inner0, inner1);
       const inner = swerve ?? [{ x: 0, y: inner0 }, { x: LEN, y: inner1 }];
