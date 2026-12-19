@@ -199,30 +199,28 @@ function line(x1: number, y1: number, x2: number, y2: number, cls: string, width
   return l;
 }
 
-// C8295 Elevated Crossover — symmetric, two 262 mm straights (= C8222 + C8200)
-// crossing at 90° at their midpoints, with segment B elevated over segment A.
+// C8295 Elevated Crossover — symmetric, two 233 mm straights crossing at 90° at
+// their midpoints, with segment B elevated over segment A. 233 mm comes from the
+// official Scalextric Track Designer model and a 2010 designer export of a
+// physically built circuit, whose crossings close within 1 mm at this size.
 export const c8295: PieceDef = makeCrossover({
   id: "c8295-elevated-crossover",
   name: "C8295 Elevated Crossover",
-  segmentLength: 262,
+  segmentLength: 233,
   elevated: true,
 });
 
-// C8210 Straight Crossover — asymmetric `+` of two 409 mm straights crossing
-// at 90°. Per user spec: each segment's outer edge crosses 59 mm in from the
-// end of the other segment, putting the centre of the crossing 136.5 mm from
-// one end of each segment and 272.5 mm from the other. Translated to the
-// factory's per-side geometry:
-//   A west / B north = 136.5 mm (short side)
-//   A east / B south = 272.5 mm (long side)
+// C8210 Straight Crossover — asymmetric `+` of two 409 mm straights crossing at
+// 90°, 117 mm from one end of each segment and 292 mm from the other (so each
+// segment's edge crosses the other 39 mm in from its short end). Same sources
+// as C8295: the official Track Designer model and the built circuit's closure.
+//   A west / B north = 117 mm (short side)
+//   A east / B south = 292 mm (long side)
 // Visually the X has two long arms (east, south) and two short arms (west,
 // north), all four ends carrying a connector lug.
-// Held at these figures pending a crossover cross-check: at the 156 mm track
-// width the 59 mm rule would give 137 / 272, and the official Track Designer
-// model suggests 117 / 292.
 export const c8210: PieceDef = makeCrossover({
   id: "c8210-straight-crossover",
   name: "C8210 Straight Crossover",
-  geometry: { aWest: 136.5, aEast: 272.5, bNorth: 136.5, bSouth: 272.5 },
+  geometry: { aWest: 117, aEast: 292, bNorth: 117, bSouth: 292 },
   elevated: false,
 });
