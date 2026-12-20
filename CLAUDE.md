@@ -13,7 +13,7 @@ npx vitest run src/canvas/snap.test.ts        # a single test file
 npx vitest run -t "findBorderSnap"            # tests whose name matches a pattern
 ```
 
-There is no separate linter; `npm run build` is the type-check gate (strict mode, `noUnusedLocals`, `noUnusedParameters`). Keep both `build` and `test:run` green. Tests live beside the code they cover as `src/**/*.test.ts`. Every layout in `layouts/` is also a test, with a `.txt` report of what the app makes of it (`src/layouts.test.ts`; see `layouts/README.md`): read any change to a report before accepting it with `-u`. Pushing to `main` deploys to GitHub Pages via `.github/workflows/pages.yml`.
+There is no separate linter; `npm run build` is the type-check gate (strict mode, `noUnusedLocals`, `noUnusedParameters`). Keep both `build` and `test:run` green. Tests live beside the code they cover as `src/**/*.test.ts`. Every layout in `layouts/` is also a test, with a `.txt` report of what the app makes of it (`src/layouts.test.ts`; see `layouts/README.md`): read any change to a report before accepting it with `-u`. Pushing to `main` deploys to GitHub Pages via `.github/workflows/pages.yml`; pull requests are tested and built by `checks.yml`.
 
 ## What this is
 

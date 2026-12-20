@@ -35,6 +35,7 @@ The recommended path for any change is:
    (`Closes #N` in the description so it auto-closes on merge). A short
    description of *why* the change is worth making is usually more useful than
    a long description of *what* it does — the diff already shows the what.
+   GitHub runs the tests and the build on every pull request.
 
 That's it. No CLA, no template gauntlet, no required reviewers — just an
 issue, a test, the code, and a PR.

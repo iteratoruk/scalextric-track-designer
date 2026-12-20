@@ -1,0 +1,29 @@
+name: Checks
+
+on:
+  pull_request:
+
+# A pull request can hold anyone's code, so it gets to read and nothing more.
+permissions:
+  contents: read
+
+# Only the latest push to a pull request is worth checking.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:run
+      - run: npm run build

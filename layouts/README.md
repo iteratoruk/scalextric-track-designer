@@ -12,7 +12,7 @@ sure a circuit of yours keeps working, is to add it here.
 4. **Read the `.txt` file.** It records what the app does, right or wrong. If a line is
    wrong, correct it by hand. The test then fails until the app is fixed, which is just
    what a bug report needs.
-5. Commit both files. Without the `.txt` file the tests fail when the app is deployed.
+5. Commit both files. Without the `.txt` file the tests fail on GitHub.
 
 If you don't write code, attach the layout to an
 [issue](https://github.com/iteratoruk/scalextric-track-designer/issues) and say what is
