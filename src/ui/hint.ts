@@ -9,23 +9,24 @@ import { describePiece } from "../palette/pieces";
 import type { Placed, RoomRect, Track } from "../types";
 
 /** What the status bar suggests, given the tool in hand and the piece selected. */
-export function hintFor({ tool, selected, touch = false, several = 0 }: {
+export function hintFor({ tool, selected, touch = false, several = 0, newRoom = false }: {
   tool: RoomRect["op"] | "heights" | null;
   selected: Placed | null;
   touch?: boolean;
   /** How many pieces are selected, if more than one. */
   several?: number;
+  /** Whether the room is still the one a new layout starts with. */
+  newRoom?: boolean;
 }): string {
   if (several > 1)
     return touch
       ? `${several} pieces selected. Drag one to move them all.`
       : `${several} pieces selected. Drag, R, Ctrl+D and Delete work on them all. Shift+click adds or removes one.`;
-  if (touch) return touchHint(tool, selected);
+  if (touch) return touchHint(tool, selected, newRoom);
   if (tool === "heights")
     return "Click a joint to set its height. Track slopes evenly to the next one set, or down to the floor. Esc when you're done.";
   if (tool) {
-    const what = tool === "add" ? "add to the room" : "cut out of the room";
-    return `Drag out a rectangle to ${what}. Corners snap to ${ROOM_GRID_MM} mm, or ${FINE_ROOM_GRID_MM} mm with Shift. Esc when you're done.`;
+    return `${roomHint(tool, newRoom)} Corners snap to ${ROOM_GRID_MM} mm, or ${FINE_ROOM_GRID_MM} mm with Shift. Esc when you're done.`;
   }
   if (!selected) return "Drag a piece from the list to lay it. Drag empty floor to move the view, and scroll to zoom.";
 
@@ -41,10 +42,17 @@ export function hintFor({ tool, selected, touch = false, several = 0 }: {
   ].join(" ");
 }
 
+function roomHint(op: RoomRect["op"], newRoom: boolean): string {
+  if (op === "remove") return "Drag out a rectangle to cut out of the room.";
+  return newRoom
+    ? "Drag out a rectangle past the walls to add to the room, or inside them for a smaller room."
+    : "Drag out a rectangle past the walls to add to the room.";
+}
+
 /** The same for someone with no keyboard, who has buttons for what can be done. */
-function touchHint(tool: RoomRect["op"] | "heights" | null, selected: Placed | null): string {
+function touchHint(tool: RoomRect["op"] | "heights" | null, selected: Placed | null, newRoom: boolean): string {
   if (tool === "heights") return "Tap a joint to set its height. Tap the arrow when you're done.";
-  if (tool) return `Drag out a rectangle to ${tool === "add" ? "add to the room" : "cut out of the room"}. Tap the arrow when you're done.`;
+  if (tool) return `${roomHint(tool, newRoom)} Tap the arrow when you're done.`;
   if (!selected) return "Tap a piece in the list to add it, or drag it onto the plan. Pinch to zoom.";
   const { title } = describePiece(getDef(selected.defId));
   const open = freeEnds(selected).length > 0;

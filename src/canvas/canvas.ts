@@ -796,6 +796,10 @@ function attachEvents() {
     applyUpdates(updates);
   });
 
+  // If any text is selected here, a press on it would start the browser's own drag of
+  // that text, which takes the pointer away from ours.
+  svg.addEventListener("dragstart", (ev) => ev.preventDefault());
+
   svg.addEventListener("pointerup", (ev) => {
     if (svg.hasPointerCapture(ev.pointerId)) svg.releasePointerCapture(ev.pointerId);
     if (!liftFinger(ev.pointerId)) finishPress();

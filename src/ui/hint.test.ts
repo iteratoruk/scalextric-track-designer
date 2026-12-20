@@ -54,6 +54,8 @@ describe("the hint", () => {
 
   test("with a room tool in hand, how to use it", () => {
     expect(hintFor({ tool: "add", selected: null })).toContain("add to the room");
+    expect(hintFor({ tool: "add", selected: null })).not.toContain("smaller");
+    expect(hintFor({ tool: "add", selected: null, newRoom: true })).toContain("inside them for a smaller room");
     expect(hintFor({ tool: "remove", selected: null })).toContain("cut out of the room");
     expect(hintFor({ tool: "add", selected: null })).toContain("Esc");
   });

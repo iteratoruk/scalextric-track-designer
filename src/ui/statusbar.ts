@@ -2,6 +2,7 @@ import { lanesShown, onTool, showLanes, type Tool } from "../canvas/canvas";
 import { onTouchChange, usingTouch } from "../canvas/touch";
 import { checksOf } from "../layout/checks";
 import { openEnds } from "../layout/ends";
+import { isUntouched } from "../layout/room";
 import { gestureOpen, getState, subscribe } from "../state/store";
 import { circuitToShow } from "../layout/laps";
 import { describeLanes, heightWarnings, hintFor } from "./hint";
@@ -30,7 +31,7 @@ export function mountStatusbar(el: HTMLElement) {
   let tool: Tool = null;
   const refresh = () => {
     const { track, selected, selectedUid } = getState();
-    hint.textContent = hintFor({ tool, touch: usingTouch(), several: selected.length, selected: track.pieces.find((p) => p.uid === selectedUid) ?? null });
+    hint.textContent = hintFor({ tool, newRoom: isUntouched(track.room, track.pieces.length > 0), touch: usingTouch(), several: selected.length, selected: track.pieces.find((p) => p.uid === selectedUid) ?? null });
     const checks = checksOf(track);
     const open = checks.openLoops.length;
     loops.textContent = open === 0 ? "" : `${open} loop${open === 1 ? "" : "s"} nearly closed`;

@@ -14,16 +14,18 @@ export function rectangularRoom(w: number, h: number): RoomRect[] {
 export const defaultRoom = () => rectangularRoom(4000, 3000);
 
 /**
- * Adds a rectangle to the room. The first one drawn on an empty canvas replaces
- * the default room, as it describes the real one; once there is track down, or
- * the room has been drawn, it adds to what is there. A rectangle that wouldn't
- * change the room's shape isn't recorded.
+ * Adds a rectangle to the room. One already inside the room adds nothing, so isn't
+ * recorded, unless the room is still the one a new layout starts with: then it
+ * becomes the room, which is how to draw a smaller one.
  */
 export function addToRoom(room: RoomRect[], rect: Rect, hasTrack: boolean): RoomRect[] {
   const added: RoomRect = { op: "add", ...rect };
-  if (!hasTrack && same(room, defaultRoom())) return [added];
-  return ifDifferent(room, [...room, added]);
+  const larger = ifDifferent(room, [...room, added]);
+  return larger === room && isUntouched(room, hasTrack) ? [added] : larger;
 }
+
+/** Whether this is still the room a new layout starts with, and nothing is in it. */
+export const isUntouched = (room: RoomRect[], hasTrack: boolean) => !hasTrack && same(room, defaultRoom());
 
 /** Cuts a rectangle out of the room. One that would change nothing, or leave no
  *  room at all, is ignored. */

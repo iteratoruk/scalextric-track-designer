@@ -388,3 +388,7 @@ body.file-over #canvas-host svg { pointer-events: none; opacity: 0.6; }
   .palette-item svg { max-height: 34px; }
   #statusbar { padding: 6px 12px; gap: 2px 16px; font-size: 16px; }
 }
+
+/* Dragging over the plan mustn't select the measurements on it: the next press on them
+   would drag the text instead of doing what it was meant to. */
+#canvas-host { -webkit-user-select: none; user-select: none; }

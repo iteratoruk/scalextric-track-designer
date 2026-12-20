@@ -54,7 +54,12 @@ describe("adding to the room", () => {
     expect(room).toEqual([add(0, 0, 4000, 3000), add(4000, 0, 1000, 1000)]);
   });
 
-  test("the first rectangle on an empty canvas replaces the default room", () => {
+  test("adds to the room a new layout starts with, too", () => {
+    for (const beyond of [rect(3500, 1000, 900, 1000), rect(4000, 0, 1000, 1000), rect(-500, -500, 600, 600)])
+      expect(addToRoom(defaultRoom(), beyond, false)).toEqual([...defaultRoom(), { op: "add", ...beyond }]);
+  });
+
+  test("one drawn inside a new layout's room becomes the room, to make it smaller", () => {
     expect(addToRoom(defaultRoom(), rect(100, 100, 2500, 2000), false)).toEqual([add(100, 100, 2500, 2000)]);
   });
 

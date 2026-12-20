@@ -461,9 +461,9 @@ Snap rings are the exception: their size shows the real snap radius.
 The Add to room and Cut out of room buttons each pick up a tool, which stays in
 hand until Escape, the same button, or the other one. Dragging out a rectangle
 adds it to the room, or cuts it out, as one undoable step. Corners snap to 50 mm,
-or to 10 mm while Shift is held. The first one drawn on an empty canvas replaces the default room,
-since it describes the real one; after that, or once there is track down, each
-adds to what is there. Rectangles apply in order, so adding over a gap
+or to 10 mm while Shift is held. Adding a rectangle that is already
+inside the room does nothing, except on a new layout: there it becomes the room, which
+is how to start with a smaller one. Rectangles apply in order, so adding over a gap
 fills it in. One that would change nothing, or leave no room at all, is ignored.
 
 The combined shape is drawn as one outline, with another round any gap inside it,
