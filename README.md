@@ -2,18 +2,29 @@
 
 [![Deploy](https://github.com/iteratoruk/scalextric-track-designer/actions/workflows/pages.yml/badge.svg)](https://github.com/iteratoruk/scalextric-track-designer/actions/workflows/pages.yml)
 
-A browser-based track designer for Scalextric Sport slot-car layouts. Drag
-pieces from the palette onto a to-scale canvas, snap them together to form a
-circuit, save your design to browser storage, and export it as a PNG or JSON.
+Design Scalextric Sport circuits to scale, in a plan of your own room, before you get
+the track out.
 
-**Live demo:** <https://iteratoruk.github.io/scalextric-track-designer/>
+**Use it now:** <https://iteratoruk.github.io/scalextric-track-designer/>
 
-The app is a static single-page application deployed to GitHub Pages.
+![A circuit laid out in an irregular room, with its borders, bridge and lane lengths](docs/screenshot.png)
 
-## Status
+- Draw the room, then drag track from the list. Pieces snap together, and a circuit
+  closes if the real track would.
+- Sport track, crossings, single lane and pit lane pieces, Digital lane changes and
+  borders, all to their real dimensions.
+- See how long each lane is, what doesn't fit, and where track passes over itself with
+  too little room for a car.
+- Say what you own, and get a shopping list of the packs you still need.
+- Print a plan and piece list, or share a layout by link.
 
-Catalogue progress (see issue [#1](https://github.com/iteratoruk/scalextric-track-designer/issues/1)
-for the full plan):
+It runs in the browser, with no account. Your layouts stay on your own device.
+
+Layouts, track boxes and links made with 1.0 or later will open in every later version.
+
+This is an independent project, not connected with Scalextric or Hornby.
+
+## Pieces
 
 | Code  | Piece                 | Notes                                            |
 | ----- | --------------------- | ------------------------------------------------ |
@@ -86,7 +97,7 @@ counterpart: they run *alongside* either edge of a straight, or of the arms of
 the C8210 crossroads. Straights joined in a line count as one run, so a border
 fits any mix of lengths, and can hang past the end of a short one.
 
-## Features (so far)
+## Features
 
 - Scaled SVG canvas (units in millimetres) with pan and zoom
 - A room of any right-angled shape, built by drawing rectangles to add to it or

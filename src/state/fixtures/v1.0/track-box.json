@@ -1,0 +1,9 @@
+{
+  "kind": "scalextric-track-box",
+  "version": 1,
+  "owned": {
+    "c8205-straight": 14,
+    "c8206-r2-curve": 12,
+    "c8279-r1-inner-border": 8
+  }
+}

@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import { makeButton } from "./button";
 import { makeDialog } from "./dialog";
 
@@ -38,6 +39,9 @@ export function mountHelp(): () => void {
   }
   const closeButton = makeButton("Close", () => dialog.close());
   closeButton.className = "main";
-  dialog.append(list, closeButton);
+  const about = document.createElement("p");
+  about.className = "about";
+  about.textContent = `Version ${version}`;
+  dialog.append(list, about, closeButton);
   return () => dialog.showModal();
 }

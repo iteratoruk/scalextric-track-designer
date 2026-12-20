@@ -1,0 +1,1720 @@
+{
+  "version": 2,
+  "name": "Saved by 1.0",
+  "room": [
+    {
+      "op": "add",
+      "x": 0,
+      "y": -750,
+      "w": 2000,
+      "h": 750
+    },
+    {
+      "op": "add",
+      "x": -50,
+      "y": -1200,
+      "w": 1050,
+      "h": 500
+    },
+    {
+      "op": "add",
+      "x": 850,
+      "y": -50,
+      "w": 900,
+      "h": 350
+    },
+    {
+      "op": "add",
+      "x": -50,
+      "y": 0,
+      "w": 2350,
+      "h": 650
+    },
+    {
+      "op": "add",
+      "x": 1600,
+      "y": -1050,
+      "w": 900,
+      "h": 1150
+    },
+    {
+      "op": "add",
+      "x": 1800,
+      "y": 50,
+      "w": 1250,
+      "h": 750
+    },
+    {
+      "op": "add",
+      "x": 2350,
+      "y": -950,
+      "w": 800,
+      "h": 1100
+    },
+    {
+      "op": "add",
+      "x": 200,
+      "y": -1450,
+      "w": 2950,
+      "h": 950
+    }
+  ],
+  "pieces": [
+    {
+      "uid": "0",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 458.0177,
+        "y": 297.2646
+      },
+      "rotation": 0.3156,
+      "mates": [
+        {
+          "uid": "c",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "1",
+          "connectorIdx": 0
+        }
+      ],
+      "heldAt": [
+        40,
+        null
+      ]
+    },
+    {
+      "uid": "1",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 807.9608,
+        "y": 299.1912
+      },
+      "rotation": 0.1884,
+      "mates": [
+        {
+          "uid": "0",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "2",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "2",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1157.9074,
+        "y": 300.3407
+      },
+      "rotation": 0.0693,
+      "mates": [
+        {
+          "uid": "1",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "3",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "3",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1507.8555,
+        "y": 300.7628
+      },
+      "rotation": 359.959,
+      "mates": [
+        {
+          "uid": "2",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "4",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "4",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1857.8038,
+        "y": 300.5108
+      },
+      "rotation": 359.858,
+      "mates": [
+        {
+          "uid": "3",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "5",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "5",
+      "defId": "c8222-half-straight",
+      "pos": {
+        "x": 2207.7512,
+        "y": 299.6421
+      },
+      "rotation": 359.767,
+      "mates": [
+        {
+          "uid": "4",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "6",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "6",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2382.6982,
+        "y": 298.9288
+      },
+      "rotation": 359.6811,
+      "mates": [
+        {
+          "uid": "5",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "7",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "7",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2460.6454,
+        "y": 298.4932
+      },
+      "rotation": 359.5977,
+      "mates": [
+        {
+          "uid": "6",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "8",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "8",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2538.5919,
+        "y": 297.9441
+      },
+      "rotation": 359.5168,
+      "mates": [
+        {
+          "uid": "7",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "9",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "9",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2822.1647,
+        "y": 209.7408
+      },
+      "rotation": 134.4385,
+      "mates": [
+        {
+          "uid": "a",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "8",
+          "connectorIdx": 1
+        }
+      ],
+      "banked": true
+    },
+    {
+      "uid": "a",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2905.6319,
+        "y": 2.4446
+      },
+      "rotation": 89.4445,
+      "mates": [
+        {
+          "uid": "b",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "9",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "b",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2818.7569,
+        "y": -203.4894
+      },
+      "rotation": 44.6392,
+      "mates": [
+        {
+          "uid": "f",
+          "connectorIdx": 3
+        },
+        {
+          "uid": "a",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "c",
+      "defId": "c8193-racing-curve",
+      "pos": {
+        "x": 458.0693,
+        "y": 297.2661
+      },
+      "rotation": 180.4502,
+      "mates": [
+        {
+          "uid": "0",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "d",
+          "connectorIdx": 0
+        }
+      ],
+      "heldAt": [
+        40,
+        null
+      ]
+    },
+    {
+      "uid": "d",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 168.4243,
+        "y": 2.9822
+      },
+      "rotation": 270.3274,
+      "mates": [
+        {
+          "uid": "c",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "e",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "e",
+      "defId": "c8210-straight-crossover",
+      "pos": {
+        "x": 461.7156,
+        "y": -409.4133
+      },
+      "rotation": 135.017,
+      "mates": [
+        {
+          "uid": "u",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "d",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "12",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "g",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "f",
+      "defId": "c8210-straight-crossover",
+      "pos": {
+        "x": 2612.2913,
+        "y": -410.0272
+      },
+      "rotation": 315.017,
+      "mates": [
+        {
+          "uid": "v",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "j",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "14",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "b",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "g",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 255.2501,
+        "y": -615.9512
+      },
+      "rotation": 224.6392,
+      "mates": [
+        {
+          "uid": "e",
+          "connectorIdx": 3
+        },
+        {
+          "uid": "h",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "h",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 168.375,
+        "y": -821.8851
+      },
+      "rotation": 269.4445,
+      "mates": [
+        {
+          "uid": "g",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "i",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "i",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 251.8422,
+        "y": -1029.1813
+      },
+      "rotation": 314.4385,
+      "mates": [
+        {
+          "uid": "h",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "t",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "j",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2905.5827,
+        "y": -822.4228
+      },
+      "rotation": 90.3274,
+      "mates": [
+        {
+          "uid": "k",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "f",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "k",
+      "defId": "c8193-racing-curve",
+      "pos": {
+        "x": 2615.9377,
+        "y": -1116.7067
+      },
+      "rotation": 0.4502,
+      "mates": [
+        {
+          "uid": "l",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "j",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "l",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2265.9946,
+        "y": -1118.6332
+      },
+      "rotation": 0.3156,
+      "mates": [
+        {
+          "uid": "m",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "k",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "m",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1916.048,
+        "y": -1119.7828
+      },
+      "rotation": 0.1884,
+      "mates": [
+        {
+          "uid": "n",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "l",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "n",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1566.0999,
+        "y": -1120.2048
+      },
+      "rotation": 0.0693,
+      "mates": [
+        {
+          "uid": "o",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "m",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "o",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1216.1515,
+        "y": -1119.9529
+      },
+      "rotation": 359.959,
+      "mates": [
+        {
+          "uid": "p",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "n",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "p",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 866.2042,
+        "y": -1119.0841
+      },
+      "rotation": 359.858,
+      "mates": [
+        {
+          "uid": "q",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "o",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "q",
+      "defId": "c8222-half-straight",
+      "pos": {
+        "x": 691.2572,
+        "y": -1118.3709
+      },
+      "rotation": 359.767,
+      "mates": [
+        {
+          "uid": "r",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "p",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "r",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 613.31,
+        "y": -1117.9353
+      },
+      "rotation": 359.6811,
+      "mates": [
+        {
+          "uid": "s",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "q",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "s",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 535.3635,
+        "y": -1117.3861
+      },
+      "rotation": 359.5977,
+      "mates": [
+        {
+          "uid": "t",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "r",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "t",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 535.4151,
+        "y": -1117.3846
+      },
+      "rotation": 179.5168,
+      "mates": [
+        {
+          "uid": "s",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "i",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "u",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 544.5265,
+        "y": -492.1168
+      },
+      "rotation": 315.1852,
+      "mates": [
+        {
+          "uid": "e",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "w",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "v",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2281.1945,
+        "y": -80.6376
+      },
+      "rotation": 315.1852,
+      "mates": [
+        {
+          "uid": "y",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "f",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "w",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 792.8672,
+        "y": -738.7994
+      },
+      "rotation": 315.1022,
+      "mates": [
+        {
+          "uid": "u",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "x",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "x",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 999.5494,
+        "y": -823.9523
+      },
+      "rotation": 359.925,
+      "mates": [
+        {
+          "uid": "w",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "10",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "y",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2281.1397,
+        "y": -80.6411
+      },
+      "rotation": 135.1022,
+      "mates": [
+        {
+          "uid": "v",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "z",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "z",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2074.4575,
+        "y": 4.5118
+      },
+      "rotation": 179.925,
+      "mates": [
+        {
+          "uid": "y",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "11",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "10",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1206.1911,
+        "y": -738.6942
+      },
+      "rotation": 44.8167,
+      "mates": [
+        {
+          "uid": "x",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "1w",
+          "connectorIdx": 3
+        }
+      ]
+    },
+    {
+      "uid": "11",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1619.5381,
+        "y": -327.4408
+      },
+      "rotation": 44.8167,
+      "mates": [
+        {
+          "uid": "1w",
+          "connectorIdx": 2
+        },
+        {
+          "uid": "z",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "12",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 544.471,
+        "y": -326.6578
+      },
+      "rotation": 44.8919,
+      "mates": [
+        {
+          "uid": "e",
+          "connectorIdx": 2
+        },
+        {
+          "uid": "13",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "13",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 599.7776,
+        "y": -271.6082
+      },
+      "rotation": 44.8138,
+      "mates": [
+        {
+          "uid": "12",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "1a",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "14",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2529.536,
+        "y": -492.7827
+      },
+      "rotation": 224.8919,
+      "mates": [
+        {
+          "uid": "f",
+          "connectorIdx": 2
+        },
+        {
+          "uid": "15",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "15",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2418.896,
+        "y": -602.8071
+      },
+      "rotation": 44.8138,
+      "mates": [
+        {
+          "uid": "16",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "14",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "16",
+      "defId": "c8246-sideswipe-expanding",
+      "pos": {
+        "x": 2170.4228,
+        "y": -849.3529
+      },
+      "rotation": 44.7826,
+      "mates": [
+        {
+          "uid": "17",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "15",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "17",
+      "defId": "c8201-r1-hairpin",
+      "pos": {
+        "x": 1978.0414,
+        "y": -849.2239
+      },
+      "rotation": 314.9617,
+      "mates": [
+        {
+          "uid": "18",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "16",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "18",
+      "defId": "c8246-sideswipe-narrowing",
+      "pos": {
+        "x": 1729.8905,
+        "y": -602.3527
+      },
+      "rotation": 315.1426,
+      "mates": [
+        {
+          "uid": "1e",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "17",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "19",
+      "defId": "c8246-sideswipe-narrowing",
+      "pos": {
+        "x": 1344.1164,
+        "y": -217.0879
+      },
+      "rotation": 135.1426,
+      "mates": [
+        {
+          "uid": "1c",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "1b",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "1a",
+      "defId": "c8246-sideswipe-expanding",
+      "pos": {
+        "x": 903.5842,
+        "y": 29.9123
+      },
+      "rotation": 224.7826,
+      "mates": [
+        {
+          "uid": "1b",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "13",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "1b",
+      "defId": "c8201-r1-hairpin",
+      "pos": {
+        "x": 1095.9655,
+        "y": 29.7834
+      },
+      "rotation": 134.9617,
+      "mates": [
+        {
+          "uid": "19",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "1a",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "1c",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1399.432,
+        "y": -272.1296
+      },
+      "rotation": 135.1174,
+      "mates": [
+        {
+          "uid": "1d",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "19",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "1d",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1399.4804,
+        "y": -272.1301
+      },
+      "rotation": 315.0462,
+      "mates": [
+        {
+          "uid": "1c",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "1w",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "1e",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1674.575,
+        "y": -547.3109
+      },
+      "rotation": 315.1174,
+      "mates": [
+        {
+          "uid": "1f",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "18",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "1f",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1619.3278,
+        "y": -492.2006
+      },
+      "rotation": 315.0462,
+      "mates": [
+        {
+          "uid": "1w",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "1e",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "1g",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2615.9377,
+        "y": -1116.7067
+      },
+      "rotation": 0.4502,
+      "mates": [],
+      "host": "k"
+    },
+    {
+      "uid": "1h",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2821.7345,
+        "y": -1029.5621
+      },
+      "rotation": 45.4502,
+      "mates": [],
+      "host": "k"
+    },
+    {
+      "uid": "1i",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2905.5827,
+        "y": -822.4228
+      },
+      "rotation": 90.3274,
+      "mates": [],
+      "host": "j"
+    },
+    {
+      "uid": "1j",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2818.7569,
+        "y": -203.4894
+      },
+      "rotation": 44.6392,
+      "mates": [],
+      "host": "b"
+    },
+    {
+      "uid": "1k",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2905.6319,
+        "y": 2.4446
+      },
+      "rotation": 89.4445,
+      "mates": [],
+      "host": "a"
+    },
+    {
+      "uid": "1l",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2822.1647,
+        "y": 209.7408
+      },
+      "rotation": 134.4385,
+      "mates": [],
+      "host": "9"
+    },
+    {
+      "uid": "1m",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 251.8422,
+        "y": -1029.1813
+      },
+      "rotation": 314.4385,
+      "mates": [],
+      "host": "i"
+    },
+    {
+      "uid": "1n",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 168.375,
+        "y": -821.8851
+      },
+      "rotation": 269.4445,
+      "mates": [],
+      "host": "h"
+    },
+    {
+      "uid": "1o",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 255.2501,
+        "y": -615.9512
+      },
+      "rotation": 224.6392,
+      "mates": [],
+      "host": "g"
+    },
+    {
+      "uid": "1p",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 168.4243,
+        "y": 2.9822
+      },
+      "rotation": 270.3274,
+      "mates": [],
+      "host": "d"
+    },
+    {
+      "uid": "1q",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 252.2725,
+        "y": 210.1216
+      },
+      "rotation": 225.4502,
+      "mates": [],
+      "host": "c"
+    },
+    {
+      "uid": "1r",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 458.0693,
+        "y": 297.2661
+      },
+      "rotation": 180.4502,
+      "mates": [],
+      "host": "c"
+    },
+    {
+      "uid": "1s",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 457.4179,
+        "y": -1116.7268
+      },
+      "rotation": 359.5168,
+      "mates": [],
+      "host": "t"
+    },
+    {
+      "uid": "1t",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 2265.9946,
+        "y": -1118.6332
+      },
+      "rotation": 0.3156,
+      "mates": [],
+      "host": "l"
+    },
+    {
+      "uid": "1u",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2616.5891,
+        "y": 297.2863
+      },
+      "rotation": 179.5168,
+      "mates": [],
+      "host": "8"
+    },
+    {
+      "uid": "1v",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 808.0124,
+        "y": 299.1927
+      },
+      "rotation": 180.3156,
+      "mates": [],
+      "host": "0"
+    },
+    {
+      "uid": "1w",
+      "defId": "c8295-elevated-crossover",
+      "pos": {
+        "x": 1537.0035,
+        "y": -409.7203
+      },
+      "rotation": 134.9291,
+      "mates": [
+        {
+          "uid": "1f",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "1d",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "11",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "10",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "1x",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2615.9377,
+        "y": -1116.7067
+      },
+      "rotation": 0.4502,
+      "mates": [],
+      "host": "k"
+    },
+    {
+      "uid": "1y",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2821.7345,
+        "y": -1029.5621
+      },
+      "rotation": 45.4502,
+      "mates": [],
+      "host": "k"
+    },
+    {
+      "uid": "1z",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2905.5827,
+        "y": -822.4228
+      },
+      "rotation": 90.3274,
+      "mates": [],
+      "host": "j"
+    },
+    {
+      "uid": "20",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 251.8422,
+        "y": -1029.1813
+      },
+      "rotation": 314.4385,
+      "mates": [],
+      "host": "i"
+    },
+    {
+      "uid": "21",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 168.375,
+        "y": -821.8851
+      },
+      "rotation": 269.4445,
+      "mates": [],
+      "host": "h"
+    },
+    {
+      "uid": "22",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 255.2501,
+        "y": -615.9512
+      },
+      "rotation": 224.6392,
+      "mates": [],
+      "host": "g"
+    },
+    {
+      "uid": "23",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2818.7569,
+        "y": -203.4894
+      },
+      "rotation": 44.6392,
+      "mates": [],
+      "host": "b"
+    },
+    {
+      "uid": "24",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2905.6319,
+        "y": 2.4446
+      },
+      "rotation": 89.4445,
+      "mates": [],
+      "host": "a"
+    },
+    {
+      "uid": "25",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2822.1647,
+        "y": 209.7408
+      },
+      "rotation": 134.4385,
+      "mates": [],
+      "host": "9"
+    },
+    {
+      "uid": "26",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 168.4243,
+        "y": 2.9822
+      },
+      "rotation": 270.3274,
+      "mates": [],
+      "host": "d"
+    },
+    {
+      "uid": "27",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 252.2725,
+        "y": 210.1216
+      },
+      "rotation": 225.4502,
+      "mates": [],
+      "host": "c"
+    },
+    {
+      "uid": "28",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 458.0693,
+        "y": 297.2661
+      },
+      "rotation": 180.4502,
+      "mates": [],
+      "host": "c"
+    },
+    {
+      "uid": "29",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 2266.7507,
+        "y": 299.4021
+      },
+      "rotation": 359.767,
+      "mates": [],
+      "host": "5"
+    },
+    {
+      "uid": "2a",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2615.9893,
+        "y": -1116.7052
+      },
+      "rotation": 180.3156,
+      "mates": [],
+      "host": "l"
+    },
+    {
+      "uid": "2b",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 439.018,
+        "y": 297.16
+      },
+      "rotation": 0.3156,
+      "mates": [],
+      "host": "0"
+    },
+    {
+      "uid": "2c",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 807.2563,
+        "y": -1118.8427
+      },
+      "rotation": 179.767,
+      "mates": [],
+      "host": "q"
+    },
+    {
+      "uid": "2d",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 255.3017,
+        "y": -615.9497
+      },
+      "rotation": 45.017,
+      "mates": [],
+      "host": "e"
+    },
+    {
+      "uid": "2e",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 379.0087,
+        "y": -492.1693
+      },
+      "rotation": 225.017,
+      "mates": [],
+      "host": "e"
+    },
+    {
+      "uid": "2f",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2695.0473,
+        "y": -492.7342
+      },
+      "rotation": 315.017,
+      "mates": [],
+      "host": "f"
+    },
+    {
+      "uid": "2g",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2818.8277,
+        "y": -616.4412
+      },
+      "rotation": 135.017,
+      "mates": [],
+      "host": "f"
+    },
+    {
+      "uid": "2h",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2694.9983,
+        "y": -327.2712
+      },
+      "rotation": 45.017,
+      "mates": [],
+      "host": "f"
+    },
+    {
+      "uid": "2i",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2818.7053,
+        "y": -203.4909
+      },
+      "rotation": 225.017,
+      "mates": [],
+      "host": "f"
+    },
+    {
+      "uid": "2j",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 255.1793,
+        "y": -202.9993
+      },
+      "rotation": 315.017,
+      "mates": [],
+      "host": "e"
+    },
+    {
+      "uid": "2k",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 378.9596,
+        "y": -326.7063
+      },
+      "rotation": 135.017,
+      "mates": [],
+      "host": "e"
+    },
+    {
+      "uid": "2l",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 2074.1813,
+        "y": -889.1216
+      },
+      "rotation": 359.9617,
+      "mates": [],
+      "host": "17"
+    },
+    {
+      "uid": "2m",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 1978.0414,
+        "y": -849.2239
+      },
+      "rotation": 314.9617,
+      "mates": [],
+      "host": "17"
+    },
+    {
+      "uid": "2n",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 1095.9655,
+        "y": 29.7834
+      },
+      "rotation": 134.9617,
+      "mates": [],
+      "host": "1b"
+    },
+    {
+      "uid": "2o",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 999.8256,
+        "y": 69.6811
+      },
+      "rotation": 179.9617,
+      "mates": [],
+      "host": "1b"
+    },
+    {
+      "uid": "2p",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 2074.1813,
+        "y": -889.1216
+      },
+      "rotation": 359.9617,
+      "mates": [],
+      "host": "17"
+    },
+    {
+      "uid": "2q",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 1978.0414,
+        "y": -849.2239
+      },
+      "rotation": 314.9617,
+      "mates": [],
+      "host": "17"
+    },
+    {
+      "uid": "2r",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 1095.9655,
+        "y": 29.7834
+      },
+      "rotation": 134.9617,
+      "mates": [],
+      "host": "1b"
+    },
+    {
+      "uid": "2s",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 999.8256,
+        "y": 69.6811
+      },
+      "rotation": 179.9617,
+      "mates": [],
+      "host": "1b"
+    },
+    {
+      "uid": "2t",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2170.4228,
+        "y": -849.3529
+      },
+      "rotation": 44.7826,
+      "mates": [],
+      "host": "16"
+    },
+    {
+      "uid": "2u",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 1977.9931,
+        "y": -849.2234
+      },
+      "rotation": 135.1426,
+      "mates": [],
+      "host": "18"
+    },
+    {
+      "uid": "2v",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 903.5842,
+        "y": 29.9123
+      },
+      "rotation": 224.7826,
+      "mates": [],
+      "host": "1a"
+    },
+    {
+      "uid": "2w",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 1729.8905,
+        "y": -602.3527
+      },
+      "rotation": 315.1426,
+      "mates": [],
+      "host": "18"
+    },
+    {
+      "uid": "2x",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 1344.1164,
+        "y": -217.0879
+      },
+      "rotation": 135.1426,
+      "mates": [],
+      "host": "19"
+    },
+    {
+      "uid": "2y",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 1096.0139,
+        "y": 29.7828
+      },
+      "rotation": 315.1426,
+      "mates": [],
+      "host": "19"
+    },
+    {
+      "uid": "2z",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 655.1593,
+        "y": -216.634
+      },
+      "rotation": 44.7826,
+      "mates": [],
+      "host": "1a"
+    },
+    {
+      "uid": "30",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 2418.8476,
+        "y": -602.8066
+      },
+      "rotation": 224.7826,
+      "mates": [],
+      "host": "16"
+    }
+  ]
+}
