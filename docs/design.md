@@ -190,15 +190,23 @@ go on any piece it fits, and across the joints between them.
    each joint. They can't be required to line up exactly: closing a circuit
    shares its misfit round the joints, which leaves every piece slightly askew.
 3. Each run offers **slots** lined up with every joint, at either end of the
-   border, and whole border lengths from there. The border takes the nearest one
+   border, and whole border lengths from there. The border takes the nearest free one
    and belongs to the piece it starts on.
+
+Nearest is by the middle of the border as it is seen, not by its `pos`, which is on the
+host's centre line, far from the border, and swings round as it turns. Its turn
+hardly counts: the track decides which way a border faces, and one fresh from the list
+hasn't been turned. A slot is taken if a clipped border covers more than a tenth of it, so
+dropping several in the same place fills the bend rather than stacking them. For the same
+reason the mouse holds a border from the list by its middle, though it holds track by its
+first end.
 
 The only test is that the border fits: the right radius for a curve, or any
 straight. It can be longer than its run and hang past the end, as it can on the
 floor, so long as at least 30 mm (or 5°) of it is held. It can't hang over the
 middle of a crossroads, where the other track is. Borders aren't checked against
-each other or against the track beyond their run: they rarely clash, and where
-they do that is the builder's call.
+the track beyond their run: they rarely clash, and where they do that is the builder's
+call.
 
 Borders are built in their host's own local frame, so overlaying the two lays the
 kerb exactly on the track's edge, outside or inside a bend. `connectedComponent`

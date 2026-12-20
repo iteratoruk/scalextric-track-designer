@@ -32,6 +32,7 @@ import { renderTrack } from "./layers";
 import { renderPiece } from "./piece";
 import {
   findDropSnap,
+  middleOf,
   rotate,
   snapRadius,
   SNAP_REACH,
@@ -305,6 +306,14 @@ function layPiece(piece: Placed) {
     tryCloseLoops([piece.uid]);
     if (!tool) select(piece.uid); // its handles would be in a tool's way
   });
+}
+
+/** Where a piece dragged from the list goes when the mouse is at `pointer`. Track is
+ *  held by its first end, to lay it from there. A border is held by its middle. */
+function heldAt(defId: string, pointer: Vec): Vec {
+  if (!getDef(defId).borderFor) return pointer;
+  const middle = middleOf(newPiece(defId, { x: 0, y: 0 }));
+  return { x: pointer.x - middle.x, y: pointer.y - middle.y };
 }
 
 function newPiece(defId: string, pos: Vec): Placed {
@@ -839,7 +848,7 @@ function attachEvents() {
     pointOnRulers(ev);
     if (!paletteDrag) return;
     // This fires continually, even when the pointer is still.
-    const at = pointerToWorld(ev);
+    const at = heldAt(paletteDrag.defId, pointerToWorld(ev));
     if (at.x === paletteDrag.at?.x && at.y === paletteDrag.at.y) return;
     paletteDrag.at = at;
     renderOverlay();
@@ -855,7 +864,7 @@ function attachEvents() {
     paletteDrag = null;
     const defId = ev.dataTransfer?.getData("application/x-piece");
     if (!defId) return;
-    layPiece(newPiece(defId, pointerToWorld(ev)));
+    layPiece(newPiece(defId, heldAt(defId, pointerToWorld(ev))));
   });
 
   // Capture-phase Space handling so a focused toolbar button can't activate

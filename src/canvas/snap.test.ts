@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rotate, worldConnector, findBorderSnap, findChainSnap, findDropSnap, snapped, snapRadius, SNAP_REACH, BORDER_SNAP_REACH } from "./snap";
+import { middleOf, rotate, worldConnector, findBorderSnap, findChainSnap, findDropSnap, snapped, snapRadius, SNAP_REACH, BORDER_SNAP_REACH } from "./snap";
 import { getDef } from "../catalogue";
 import type { Placed, Vec } from "../types";
 
@@ -104,6 +104,14 @@ describe("C8240 R1 outer border def", () => {
   });
 });
 
+/** A border whose middle is this far from where it would lie in a slot, but facing the
+ *  way it came from the list. */
+function unturned(border: Placed, slot: Pick<Placed, "pos" | "rotation">, off = { x: 0, y: 0 }): Placed {
+  const want = middleOf({ ...border, pos: slot.pos, rotation: slot.rotation });
+  const has = middleOf({ ...border, pos: { x: 0, y: 0 }, rotation: 0 });
+  return { ...border, rotation: 0, pos: { x: want.x - has.x + off.x, y: want.y - has.y + off.y } };
+}
+
 describe("findBorderSnap", () => {
   const border = (overrides: Partial<Placed> = {}): Placed => ({
     uid: "b1",
@@ -124,7 +132,7 @@ describe("findBorderSnap", () => {
 
   test("snaps a nearby border concentrically onto an R1 curve (host pos + rotation)", () => {
     const host = r1Curve();
-    const dropped = border({ pos: { x: 1010, y: 495 }, rotation: 0 });
+    const dropped = unturned(border(), host, { x: 10, y: -5 });
     const snap = findBorderSnap(dropped, [host]);
     expect(snap).not.toBeNull();
     expect(snap!.hostUid).toBe("c1");
@@ -134,9 +142,9 @@ describe("findBorderSnap", () => {
 
   test("does not snap when the border is beyond the catch radius", () => {
     const host = r1Curve();
-    const far = border({ pos: { x: 1000 + 41, y: 500 } });
+    const far = unturned(border(), host, { x: 45, y: 0 });
     expect(findBorderSnap(far, [host], 40)).toBeNull();
-    expect(findBorderSnap(far, [host], 42)).not.toBeNull();
+    expect(findBorderSnap(far, [host], 46)).not.toBeNull();
   });
 
   test("ignores curves it is not a border for (e.g. R2)", () => {
@@ -340,7 +348,7 @@ describe("C8224 R3 outer border (22.5°)", () => {
     const host: Placed = {
       uid: "c", defId: "c8204-r3-curve", pos: { x: 300, y: 150 }, rotation: 90, mates: [null, null],
     };
-    const snap = findBorderSnap(border({ pos: { x: 304, y: 153 } }), [host]);
+    const snap = findBorderSnap(unturned(border(), host, { x: 4, y: 3 }), [host]);
     expect(snap).not.toBeNull();
     expect(snap!.hostUid).toBe("c");
     expect(snap!.rotation).toBe(90);
@@ -377,7 +385,7 @@ describe("C8238 R4 outer border (22.5°)", () => {
     const host: Placed = {
       uid: "c", defId: "c8235-r4-curve", pos: { x: -200, y: 600 }, rotation: 135, mates: [null, null],
     };
-    const snap = findBorderSnap(border({ pos: { x: -196, y: 603 } }), [host]);
+    const snap = findBorderSnap(unturned(border(), host, { x: 4, y: 3 }), [host]);
     expect(snap).not.toBeNull();
     expect(snap!.hostUid).toBe("c");
     expect(snap!.rotation).toBe(135);
@@ -694,4 +702,57 @@ test("a snap puts the piece it moves end to end with its target", () => {
   expect(at.pos.x).toBeCloseTo(350);
   expect(at.pos.y).toBeCloseTo(0);
   expect(at.rotation % 360).toBeCloseTo(0);
+});
+
+describe("laying borders round a bend, straight from the list", () => {
+  const bend = (curve: string, count: number): Placed[] => {
+    const laid: Placed[] = [];
+    for (let i = 0; i < count; i++) {
+      const end = laid.length ? worldConnector(laid.at(-1)!, 1) : { pos: { x: 1000, y: 500 }, angle: 30 };
+      laid.push({ uid: `c${i}`, defId: curve, pos: end.pos, rotation: end.angle, mates: [null, null] });
+    }
+    return laid;
+  };
+  const free = (defId: string, uid = "new"): Placed => ({ uid, defId, pos: { x: 0, y: 0 }, rotation: 0, mates: [] });
+
+  test.each([
+    ["c8201-r1-hairpin", 2, "c8279-r1-inner-border"],
+    ["c8202-r1-curve", 4, "c8279-r1-inner-border"],
+    ["c8278-r1-half-curve", 8, "c8279-r1-inner-border"],
+    ["c8201-r1-hairpin", 2, "c8240-r1-outer-border"],
+    ["c8206-r2-curve", 4, "c8225-r2-inner-border"],
+    ["c8206-r2-curve", 4, "c8280-r2-inner-border"],
+    ["c8206-r2-curve", 4, "c8228-r2-outer-border"],
+    ["c8204-r3-curve", 8, "c8281-r3-inner-border"],
+    ["c8235-r4-curve", 8, "c8282-r4-inner-border"],
+  ])("a half circle of %s (%d): each %s goes where it is dropped", (curve, count, defId) => {
+    const track = bend(curve, count);
+    const { angleDeg, centreRadius } = getDef(defId).arc!;
+    const centre = rotate({ x: 0, y: centreRadius }, track[0]!.rotation);
+    const laid: Placed[] = [];
+    for (let at = 0; at < 180; at += angleDeg) {
+      const rotation = track[0]!.rotation + at;
+      const out = rotate({ x: 0, y: centreRadius }, rotation);
+      const pos = { x: 1000 + centre.x - out.x, y: 500 + centre.y - out.y };
+      const border = free(defId, `b${at}`);
+      const snap = findBorderSnap(unturned(border, { pos, rotation }, { x: 4, y: -4 }), [...track, ...laid])!;
+      expect(snap.rotation).toBeCloseTo(rotation);
+      expect(Math.hypot(snap.pos.x - pos.x, snap.pos.y - pos.y)).toBeLessThan(0.01);
+      laid.push({ ...border, pos: snap.pos, rotation: snap.rotation, host: snap.hostUid });
+    }
+  });
+
+  test("the same drop again and again fills a hairpin, then finds no room", () => {
+    const track = bend("c8201-r1-hairpin", 2);
+    const laid: Placed[] = [];
+    for (let i = 0; i < 4; i++) {
+      const border = free("c8279-r1-inner-border", `b${i}`);
+      const snap = findBorderSnap(unturned(border, track[0]!), [...track, ...laid])!;
+      laid.push({ ...border, pos: snap.pos, rotation: snap.rotation, host: snap.hostUid });
+    }
+    expect(laid.map((b) => Math.round(b.rotation)).sort((a, b) => a - b)).toEqual([30, 75, 120, 165]);
+    expect(findBorderSnap(unturned(free("c8279-r1-inner-border"), track[0]!), [...track, ...laid])).toBeNull();
+    // The outside of the bend is still free.
+    expect(findBorderSnap(unturned(free("c8240-r1-outer-border"), track[0]!), [...track, ...laid])).not.toBeNull();
+  });
 });

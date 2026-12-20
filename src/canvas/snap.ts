@@ -1,3 +1,4 @@
+import { shareFloor } from "../layout/crossings";
 import type { Placed, Connector, Vec } from "../types";
 import { getDef } from "../catalogue";
 import { canJoin, endOn, freeEnds } from "../layout/ends";
@@ -8,8 +9,8 @@ import { canJoin, endOn, freeEnds } from "../layout/ends";
  *  to the wrong end (parallel tracks are at least 156 mm apart). */
 export type SnapReach = { px: number; maxMm: number };
 export const SNAP_REACH: SnapReach = { px: 16, maxMm: 60 };
-/** Borders snap by overlaying their local origin on the host's, with exactly
- *  one valid placement per slot, so they can reach twice as far. */
+/** Borders snap by the middle of what is seen of them, and only to slots that are free,
+ *  so they can reach twice as far. */
 export const BORDER_SNAP_REACH: SnapReach = { px: 32, maxMm: 100 };
 
 /** The snap radius in mm at the current zoom (screen pixels per mm). */
@@ -138,6 +139,33 @@ const FLUSH = 1e-3;
  *  curve. It can hang past the end of its track, but not cling on by a sliver. */
 const MIN_HELD = { mm: 30, deg: 5 };
 
+/** How much a border's turn counts towards its choice of slot, next to a track end's.
+ *  Only enough to settle a close call: the track decides which way a border faces, and
+ *  one fresh from the list hasn't been turned at all. */
+const BORDER_TURN = 0.1;
+
+/** The middle of a border as it is seen. Its `pos` is no guide to where it is: that is
+ *  on the host's centre line, up to 190 mm away, and swings round as it turns. */
+export function middleOf({ defId, pos, rotation }: Placed): Vec {
+  let middle = middles.get(defId);
+  if (!middle) middles.set(defId, (middle = centroid(getDef(defId).outline[0]!)));
+  const r = rotate(middle, rotation);
+  return { x: pos.x + r.x, y: pos.y + r.y };
+}
+const middles = new Map<string, Vec>();
+
+function centroid(shape: Vec[]): Vec {
+  let [x, y, area] = [0, 0, 0];
+  shape.forEach((a, i) => {
+    const b = shape[(i + 1) % shape.length]!;
+    const cross = a.x * b.y - b.x * a.y;
+    x += (a.x + b.x) * cross;
+    y += (a.y + b.y) * cross;
+    area += 3 * cross;
+  });
+  return { x: x / area, y: y / area };
+}
+
 /** Find a host to clip a border onto. A border carries no connectors and lists
  *  its hosts in `borderFor`. It can lie anywhere along a run of them, lined up
  *  with any joint, or a whole number of its own lengths from one, so that borders
@@ -152,6 +180,8 @@ export function findBorderSnap(
   if (!borderFor || !size) return null;
   const held = arc ? MIN_HELD.deg : MIN_HELD.mm;
   const hosts = others.filter((o) => borderFor.includes(o.defId));
+  const clipped = others.filter((o) => o.host);
+  const dropped = middleOf(border);
 
   let best: { score: number; snap: BorderSnap } | null = null;
   for (const run of runsOf(hosts.flatMap(arc ? curveEdges : straightEdges))) {
@@ -175,11 +205,13 @@ export function findBorderSnap(
         // before the run does), and rides along with that.
         const n = Math.max(0, starts.filter((s) => s <= along + FLUSH).length - 1);
         const { pos, rotation } = run[n]!.at(along - starts[n]!);
-        const dist = Math.hypot(border.pos.x - pos.x, border.pos.y - pos.y);
+        const there = { ...border, pos, rotation };
+        const middle = middleOf(there);
+        const dist = Math.hypot(dropped.x - middle.x, dropped.y - middle.y);
         if (dist > radius) continue;
         const turn = Math.abs(shortestAngle(rotation, border.rotation));
-        const score = dist + angleWeight(radius) * turn;
-        if (!best || score < best.score)
+        const score = dist + BORDER_TURN * angleWeight(radius) * turn;
+        if ((!best || score < best.score) && !clipped.some((o) => shareFloor(there, o)))
           best = { score, snap: { borderUid: border.uid, hostUid: run[n]!.uid, pos, rotation } };
       }
     }

@@ -104,6 +104,24 @@ function samples(def: PieceDef): { part: number; p: Vec }[] {
 const sampled = new WeakMap<PieceDef, { part: number; p: Vec }[]>();
 
 /** Whether a point is well inside a shape, not just at its edge. */
+/** Whether two pieces lie on the same floor, by more than a tenth of either. Less is
+ *  only borders meeting at their corners. */
+export function shareFloor(a: Placed, b: Placed): boolean {
+  const [p, q] = [worldBounds(a), worldBounds(b)];
+  if (p.x >= q.x + q.w || q.x >= p.x + p.w || p.y >= q.y + q.h || q.y >= p.y + p.h) return false;
+  const covered = (piece: Placed, by: Placed) => {
+    const points = samples(getDef(piece.defId));
+    const { outline } = getDef(by.defId);
+    const on = points.filter(({ p }) => {
+      const r = rotate(p, piece.rotation);
+      const local = rotate({ x: piece.pos.x + r.x - by.pos.x, y: piece.pos.y + r.y - by.pos.y }, -by.rotation);
+      return outline.some((shape) => isInside(shape, local));
+    });
+    return on.length > points.length / 10;
+  };
+  return covered(a, b) || covered(b, a);
+}
+
 function isInside(shape: Vec[], p: Vec): boolean {
   let inside = false;
   for (let i = 0; i < shape.length; i++) {
