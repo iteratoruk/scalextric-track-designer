@@ -569,6 +569,21 @@ Dialogs (`src/ui/dialog.ts`) give their answer as soon as a button is pressed, n
 on the `close` event: browsers delay that in a tab that isn't showing, and a save
 waiting on it could be lost.
 
+## Sharing by link
+
+A link holds the whole layout, after `#layout=` (`src/state/link.ts`): the same JSON as a
+file, deflated and in URL-safe base64. There is no server to keep it on, and browsers don't
+send what follows the # to the one the app comes from. Pieces are named by number and
+places rounded to 0.0001 mm, which about halves it: the 91-piece circuit takes some 2,800
+characters. The dialog warns over 2,000, as some messaging apps cut links short.
+
+A link is read through `readTrack`, as a file is, and may unpack to 5 MB at most, since it
+can come from anyone. It opens as a layout that isn't saved, so it can't replace one that
+is, and asks first if there are unsaved changes in the tab. The link stays in the address
+until the layout is changed or saved, so that reloading works, and is then taken out so
+that reloading can't bring back the older layout. Unsaved work left by a closed tab isn't
+taken over when the app is opened by a link; it is kept for the next time.
+
 ## Export
 
 - **PNG**: serialize the SVG, draw to an offscreen `<canvas>`, `toBlob` →

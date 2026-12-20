@@ -4,6 +4,7 @@ import { makeButton } from "./button";
 import { downloadJson } from "./files";
 import { openTrackBox } from "./track-box";
 import { exportPng } from "./export";
+import { shareLink } from "./share";
 import { newLayout, openLayouts, save, saveAs } from "./layouts";
 
 /** The header: which layout this is, and what can be done with it as a whole. */
@@ -35,6 +36,7 @@ export function mountToolbar(el: HTMLElement) {
     makeButton("Save as", saveAs),
     makeButton("Track box", openTrackBox),
     makeMenu("Export", [
+      ["Link to share", shareLink],
       ["Plan and piece list (print or PDF)", () => window.print()],
       ["Picture (PNG)", () => exportPng(`${getState().track.name || "track"}.png`)],
       ["Layout file (JSON)", exportJson],

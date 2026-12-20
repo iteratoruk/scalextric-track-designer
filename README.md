@@ -141,6 +141,8 @@ fits any mix of lengths, and can hang past the end of a short one.
 - Unsaved work comes back if the browser closes unexpectedly.
 - Import a layout exported as JSON, from the Open list or by dropping the file on
   the app. A file that isn't a usable layout is refused with the reason
+- Share a layout by link: the link holds the whole layout, so there is no account or
+  upload. Whoever opens it gets their own copy.
 - Export the current layout as PNG (white background, 2 px / mm) or as JSON
 - Print a plan on A4, or save it as a PDF from the browser's print window: the
   room and circuit to a whole-number scale, then a list of the pieces it needs,

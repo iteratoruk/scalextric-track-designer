@@ -15,6 +15,7 @@ import {
   subscribe,
 } from "../state/store";
 import { createRecovery } from "../state/recovery";
+import { trackFromLink } from "../state/link";
 import { trackFromJson } from "../state/track-file";
 import type { Track } from "../types";
 import { makeButton } from "./button";
@@ -104,6 +105,45 @@ export async function importFile(file: File): Promise<boolean> {
     return false;
   }
   return open(track, null);
+}
+
+/** Open the layout held in the page's address, if there is one. Resolves to whether
+ *  it was opened. */
+async function openLink(): Promise<boolean> {
+  const { hash } = location;
+  let track: Track | null;
+  try {
+    track = await trackFromLink(hash);
+  } catch (err) {
+    forgetLink();
+    await tell("Can't open this link", (err as Error).message);
+    return false;
+  }
+  if (!track) return false;
+  if (!(await open(track, null))) {
+    forgetLink();
+    return false;
+  }
+  // Until something changes, leave it in the address, so that reloading the page or
+  // bookmarking it still works. After that it would bring back the wrong layout.
+  const opened = getState().track;
+  const stop = subscribe(() => {
+    const changed = getState().track !== opened || hasUnsavedChanges() || savedAs() !== null;
+    if (!changed && location.hash === hash) return;
+    stop();
+    if (location.hash === hash) forgetLink();
+  });
+  return true;
+}
+
+const forgetLink = () => history.replaceState(null, "", location.pathname + location.search);
+
+/** Start with the layout in the link that was followed here, or else with any unsaved
+ *  work. Work left behind isn't touched by following a link: it is there next time. */
+export async function startWithWork() {
+  const linked = await openLink();
+  await recoverUnsavedWork(!linked);
+  window.addEventListener("hashchange", () => void openLink()); // a link put into this tab
 }
 
 /** Let a layout file be dropped anywhere on the app. Without this the browser
@@ -250,8 +290,8 @@ export function warnBeforeLeaving() {
 }
 
 /** Keep a copy of unsaved work as it is done, and carry on with any that a closed
- *  tab left behind, as after a crash. */
-export async function recoverUnsavedWork() {
+ *  tab left behind, as after a crash, if asked to. */
+async function recoverUnsavedWork(carryOn: boolean) {
   const id = crypto.randomUUID();
   const recovery = createRecovery(() => localStorage, id);
   const lockOf = "scalextric:tab:";
@@ -260,7 +300,7 @@ export async function recoverUnsavedWork() {
   const { held = [] } = (await navigator.locks?.query()) ?? {};
   const openTabs = new Set(held.flatMap(({ name }) => (name?.startsWith(lockOf) ? [name.slice(lockOf.length)] : [])));
 
-  const work = hasUnsavedChanges() ? null : recovery.takeOver(openTabs);
+  const work = !carryOn || hasUnsavedChanges() ? null : recovery.takeOver(openTabs);
   if (work) {
     const { track, savedAs: name, savedAt } = work;
     const stillSaved = name !== null && library.has(name);
