@@ -1,0 +1,1720 @@
+{
+  "version": 2,
+  "name": "circuit-01",
+  "room": [
+    {
+      "op": "add",
+      "x": 0,
+      "y": -750,
+      "w": 2000,
+      "h": 750
+    },
+    {
+      "op": "add",
+      "x": -50,
+      "y": -1200,
+      "w": 1050,
+      "h": 500
+    },
+    {
+      "op": "add",
+      "x": 850,
+      "y": -50,
+      "w": 900,
+      "h": 350
+    },
+    {
+      "op": "add",
+      "x": -50,
+      "y": 0,
+      "w": 2350,
+      "h": 650
+    },
+    {
+      "op": "add",
+      "x": 1600,
+      "y": -1050,
+      "w": 900,
+      "h": 1150
+    },
+    {
+      "op": "add",
+      "x": 1800,
+      "y": 50,
+      "w": 1250,
+      "h": 750
+    },
+    {
+      "op": "add",
+      "x": 2350,
+      "y": -950,
+      "w": 800,
+      "h": 1100
+    },
+    {
+      "op": "add",
+      "x": 200,
+      "y": -1450,
+      "w": 2950,
+      "h": 950
+    }
+  ],
+  "pieces": [
+    {
+      "uid": "dgbu2cwp",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 458.0177119037876,
+        "y": 297.2646452955175
+      },
+      "rotation": 0.31562068147422906,
+      "mates": [
+        {
+          "uid": "nlg0ry6j",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "p3t3604u",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "p3t3604u",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 807.9608224002978,
+        "y": 299.19115697059397
+      },
+      "rotation": 0.18842961753767895,
+      "mates": [
+        {
+          "uid": "dgbu2cwp",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "x9zx28b4",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "x9zx28b4",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1157.907350501058,
+        "y": 300.34071032599013
+      },
+      "rotation": 0.06933841078097203,
+      "mates": [
+        {
+          "uid": "p3t3604u",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "kbqfmwuc",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "kbqfmwuc",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1507.8555150455807,
+        "y": 300.7627788690663
+      },
+      "rotation": 359.9590020047882,
+      "mates": [
+        {
+          "uid": "x9zx28b4",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "bc9dusp3",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "bc9dusp3",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1857.803846283256,
+        "y": 300.5108407876152
+      },
+      "rotation": 359.8580271623137,
+      "mates": [
+        {
+          "uid": "kbqfmwuc",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "igaldcte",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "igaldcte",
+      "defId": "c8222-half-straight",
+      "pos": {
+        "x": 2207.7511926312386,
+        "y": 299.642083360283
+      },
+      "rotation": 359.76696913456715,
+      "mates": [
+        {
+          "uid": "bc9dusp3",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "rty82g5x",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "rty82g5x",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2382.6981660692522,
+        "y": 298.9288374452373
+      },
+      "rotation": 359.6811198607898,
+      "mates": [
+        {
+          "uid": "igaldcte",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "4qe6h9m5",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "4qe6h9m5",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2460.6453788916638,
+        "y": 298.4932344334229
+      },
+      "rotation": 359.59769739792165,
+      "mates": [
+        {
+          "uid": "rty82g5x",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "v9hyiflb",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "v9hyiflb",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2538.5918769795367,
+        "y": 297.9440659422613
+      },
+      "rotation": 359.5168039619227,
+      "mates": [
+        {
+          "uid": "4qe6h9m5",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "339d0s70",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "339d0s70",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2822.164716520321,
+        "y": 209.74077239630992
+      },
+      "rotation": 134.4385386648662,
+      "mates": [
+        {
+          "uid": "xhimi0vj",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "v9hyiflb",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "xhimi0vj",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2905.631949550684,
+        "y": 2.4445522401874236
+      },
+      "rotation": 89.4444502934121,
+      "mates": [
+        {
+          "uid": "s2j3a53z",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "339d0s70",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "s2j3a53z",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2818.7568852904897,
+        "y": -203.4894013493896
+      },
+      "rotation": 44.639154164424326,
+      "mates": [
+        {
+          "uid": "1r8paheg",
+          "connectorIdx": 3
+        },
+        {
+          "uid": "xhimi0vj",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "nlg0ry6j",
+      "defId": "c8193-racing-curve",
+      "pos": {
+        "x": 458.06929106405,
+        "y": 297.26614089723313
+      },
+      "rotation": 180.45021207516652,
+      "mates": [
+        {
+          "uid": "dgbu2cwp",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "sv5ye7xx",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "sv5ye7xx",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 168.42430452047068,
+        "y": 2.982231119409631
+      },
+      "rotation": 270.32744204483106,
+      "mates": [
+        {
+          "uid": "nlg0ry6j",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "en40kxut",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "en40kxut",
+      "defId": "c8210-straight-crossover",
+      "pos": {
+        "x": 461.7156463627732,
+        "y": -409.41330475798395
+      },
+      "rotation": 135.01697745522029,
+      "mates": [
+        {
+          "uid": "rvoq8jtg",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "sv5ye7xx",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "tp0bzwek",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "dn3d4you",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "1r8paheg",
+      "defId": "c8210-straight-crossover",
+      "pos": {
+        "x": 2612.291316262429,
+        "y": -410.0272491675044
+      },
+      "rotation": 315.0169774552205,
+      "mates": [
+        {
+          "uid": "qy54el6u",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "v8yrvqt8",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "38gdf74p",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "s2j3a53z",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "dn3d4you",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 255.2500773347124,
+        "y": -615.9511525760985
+      },
+      "rotation": 224.63915416442433,
+      "mates": [
+        {
+          "uid": "en40kxut",
+          "connectorIdx": 3
+        },
+        {
+          "uid": "fckon991",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "fckon991",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 168.37501307451825,
+        "y": -821.8851061656757
+      },
+      "rotation": 269.4444502934123,
+      "mates": [
+        {
+          "uid": "dn3d4you",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "9x6zccki",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "9x6zccki",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 251.84224610488184,
+        "y": -1029.181326321798
+      },
+      "rotation": 314.43853866486654,
+      "mates": [
+        {
+          "uid": "fckon991",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "m9idwlic",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "v8yrvqt8",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2905.5826581047313,
+        "y": -822.4227850448974
+      },
+      "rotation": 90.32744204483106,
+      "mates": [
+        {
+          "uid": "7ru526pe",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "1r8paheg",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "7ru526pe",
+      "defId": "c8193-racing-curve",
+      "pos": {
+        "x": 2615.9376715611515,
+        "y": -1116.7066948227205
+      },
+      "rotation": 0.45021207516651884,
+      "mates": [
+        {
+          "uid": "pv1klf2p",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "v8yrvqt8",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "pv1klf2p",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2265.9945610646414,
+        "y": -1118.633206497797
+      },
+      "rotation": 0.31562068147422906,
+      "mates": [
+        {
+          "uid": "j13cugty",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "7ru526pe",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "j13cugty",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1916.0480329638817,
+        "y": -1119.7827598531926
+      },
+      "rotation": 0.1884296175376221,
+      "mates": [
+        {
+          "uid": "2kslrhai",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "pv1klf2p",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "2kslrhai",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1566.099868419359,
+        "y": -1120.2048283962667
+      },
+      "rotation": 0.0693384107808015,
+      "mates": [
+        {
+          "uid": "gc5wmxkm",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "j13cugty",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "gc5wmxkm",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1216.1515371816854,
+        "y": -1119.9528903148146
+      },
+      "rotation": 359.95900200478854,
+      "mates": [
+        {
+          "uid": "njjantq1",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "2kslrhai",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "njjantq1",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 866.2041908337028,
+        "y": -1119.084132887484
+      },
+      "rotation": 359.8580271623141,
+      "mates": [
+        {
+          "uid": "njmqi3qo",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "gc5wmxkm",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "njmqi3qo",
+      "defId": "c8222-half-straight",
+      "pos": {
+        "x": 691.2572173956893,
+        "y": -1118.370886972439
+      },
+      "rotation": 359.7669691345675,
+      "mates": [
+        {
+          "uid": "jl43e89c",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "njjantq1",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "jl43e89c",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 613.3100045732772,
+        "y": -1117.9352839606252
+      },
+      "rotation": 359.6811198607902,
+      "mates": [
+        {
+          "uid": "128f3k6k",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "njmqi3qo",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "128f3k6k",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 535.3635064854037,
+        "y": -1117.3861154694637
+      },
+      "rotation": 359.59769739792205,
+      "mates": [
+        {
+          "uid": "m9idwlic",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "jl43e89c",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "m9idwlic",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 535.415085645666,
+        "y": -1117.3846198677481
+      },
+      "rotation": 179.51680396192296,
+      "mates": [
+        {
+          "uid": "128f3k6k",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "9x6zccki",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "rvoq8jtg",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 544.5264506675818,
+        "y": -492.1167574835554
+      },
+      "rotation": 315.18518521173837,
+      "mates": [
+        {
+          "uid": "en40kxut",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "dnsqoyas",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "qy54el6u",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 2281.194530733731,
+        "y": -80.63761618918637
+      },
+      "rotation": 315.1851852117388,
+      "mates": [
+        {
+          "uid": "b1kdasib",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "1r8paheg",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "dnsqoyas",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 792.8672320547747,
+        "y": -738.7994150696413
+      },
+      "rotation": 315.1021864774034,
+      "mates": [
+        {
+          "uid": "rvoq8jtg",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "pmnaz3ep",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "pmnaz3ep",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 999.5494165639253,
+        "y": -823.9523299530255
+      },
+      "rotation": 359.92503654853635,
+      "mates": [
+        {
+          "uid": "dnsqoyas",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "3fems8d6",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "b1kdasib",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2281.1397305704245,
+        "y": -80.64113885584933
+      },
+      "rotation": 135.10218647740385,
+      "mates": [
+        {
+          "uid": "qy54el6u",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "a59r8cej",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "a59r8cej",
+      "defId": "c8206-r2-curve",
+      "pos": {
+        "x": 2074.4575460612737,
+        "y": 4.511776027533488
+      },
+      "rotation": 179.9250365485368,
+      "mates": [
+        {
+          "uid": "b1kdasib",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "s0tzh78s",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "3fems8d6",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1206.1911172511723,
+        "y": -738.6942041864019
+      },
+      "rotation": 44.81672640889167,
+      "mates": [
+        {
+          "uid": "pmnaz3ep",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "mx2pf25a",
+          "connectorIdx": 3
+        }
+      ]
+    },
+    {
+      "uid": "s0tzh78s",
+      "defId": "c8205-straight",
+      "pos": {
+        "x": 1619.5380947443139,
+        "y": -327.4408136864005
+      },
+      "rotation": 44.81672640889201,
+      "mates": [
+        {
+          "uid": "mx2pf25a",
+          "connectorIdx": 2
+        },
+        {
+          "uid": "a59r8cej",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "tp0bzwek",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 544.470979912226,
+        "y": -326.65783207971344
+      },
+      "rotation": 44.891880682093415,
+      "mates": [
+        {
+          "uid": "en40kxut",
+          "connectorIdx": 2
+        },
+        {
+          "uid": "b2w4xcji",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "b2w4xcji",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 599.7776470594889,
+        "y": -271.60821106758164
+      },
+      "rotation": 44.8137593007084,
+      "mates": [
+        {
+          "uid": "tp0bzwek",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "f2nih49d",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "38gdf74p",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2529.535982712976,
+        "y": -492.78272184577514
+      },
+      "rotation": 224.89188068209387,
+      "mates": [
+        {
+          "uid": "1r8paheg",
+          "connectorIdx": 2
+        },
+        {
+          "uid": "y005q8su",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "y005q8su",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 2418.8959984389735,
+        "y": -602.8071008451108
+      },
+      "rotation": 44.81375930070908,
+      "mates": [
+        {
+          "uid": "iflp3yrl",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "38gdf74p",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "iflp3yrl",
+      "defId": "c8246-sideswipe-expanding",
+      "pos": {
+        "x": 2170.422784442047,
+        "y": -849.3528956595588
+      },
+      "rotation": 44.782550373194,
+      "mates": [
+        {
+          "uid": "918gigcn",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "y005q8su",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "918gigcn",
+      "defId": "c8201-r1-hairpin",
+      "pos": {
+        "x": 1978.0414246988837,
+        "y": -849.2239082079153
+      },
+      "rotation": 314.9617331147847,
+      "mates": [
+        {
+          "uid": "2gvjaq6z",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "iflp3yrl",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "2gvjaq6z",
+      "defId": "c8246-sideswipe-narrowing",
+      "pos": {
+        "x": 1729.8905406366837,
+        "y": -602.3526886515688
+      },
+      "rotation": 315.1425914775914,
+      "mates": [
+        {
+          "uid": "aqo4gqqr",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "918gigcn",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "98jjyfr8",
+      "defId": "c8246-sideswipe-narrowing",
+      "pos": {
+        "x": 1344.1164219885206,
+        "y": -217.08786527393022
+      },
+      "rotation": 135.14259147759049,
+      "mates": [
+        {
+          "uid": "nk4ta0dc",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "zkh9ctxk",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "f2nih49d",
+      "defId": "c8246-sideswipe-expanding",
+      "pos": {
+        "x": 903.5841781831606,
+        "y": 29.912341734065073
+      },
+      "rotation": 224.7825503731931,
+      "mates": [
+        {
+          "uid": "zkh9ctxk",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "b2w4xcji",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "zkh9ctxk",
+      "defId": "c8201-r1-hairpin",
+      "pos": {
+        "x": 1095.9655379263238,
+        "y": 29.783354282419634
+      },
+      "rotation": 134.961733114784,
+      "mates": [
+        {
+          "uid": "98jjyfr8",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "f2nih49d",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "nk4ta0dc",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1399.4319958271317,
+        "y": -272.12960739632564
+      },
+      "rotation": 135.1173900873482,
+      "mates": [
+        {
+          "uid": "i6jlqstj",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "98jjyfr8",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "i6jlqstj",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1399.48035398435,
+        "y": -272.13013885955746
+      },
+      "rotation": 315.0462460631479,
+      "mates": [
+        {
+          "uid": "nk4ta0dc",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "mx2pf25a",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "aqo4gqqr",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1674.5749667980708,
+        "y": -547.3109465291675
+      },
+      "rotation": 315.11739008734844,
+      "mates": [
+        {
+          "uid": "84muo9ka",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "2gvjaq6z",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "84muo9ka",
+      "defId": "c8236-short-straight",
+      "pos": {
+        "x": 1619.327780079505,
+        "y": -492.2006216943856
+      },
+      "rotation": 315.0462460631484,
+      "mates": [
+        {
+          "uid": "mx2pf25a",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "aqo4gqqr",
+          "connectorIdx": 0
+        }
+      ]
+    },
+    {
+      "uid": "i11lkfso",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2615.9376715611506,
+        "y": -1116.7066948227227
+      },
+      "rotation": 0.45021207516651884,
+      "mates": [],
+      "host": "7ru526pe"
+    },
+    {
+      "uid": "so3ayoir",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2821.734457471405,
+        "y": -1029.5621153766726
+      },
+      "rotation": 45.45021207516652,
+      "mates": [],
+      "host": "7ru526pe"
+    },
+    {
+      "uid": "trpecp1n",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2905.5826581047313,
+        "y": -822.4227850448974
+      },
+      "rotation": 90.32744204483106,
+      "mates": [],
+      "host": "v8yrvqt8"
+    },
+    {
+      "uid": "3fs30rwm",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2818.7568852904888,
+        "y": -203.48940134938914
+      },
+      "rotation": 44.639154164424326,
+      "mates": [],
+      "host": "s2j3a53z"
+    },
+    {
+      "uid": "y4d1qmsb",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2905.6319495506837,
+        "y": 2.444552240187302
+      },
+      "rotation": 89.4444502934121,
+      "mates": [],
+      "host": "xhimi0vj"
+    },
+    {
+      "uid": "2b9aoi9t",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 2822.1647165203212,
+        "y": 209.7407723963091
+      },
+      "rotation": 134.4385386648662,
+      "mates": [],
+      "host": "339d0s70"
+    },
+    {
+      "uid": "o6qy78iq",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 251.8422461048811,
+        "y": -1029.1813263217978
+      },
+      "rotation": 314.43853866486654,
+      "mates": [],
+      "host": "9x6zccki"
+    },
+    {
+      "uid": "0x824lbr",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 168.37501307451825,
+        "y": -821.8851061656756
+      },
+      "rotation": 269.4444502934123,
+      "mates": [],
+      "host": "fckon991"
+    },
+    {
+      "uid": "gsn9c2r2",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 255.25007733471247,
+        "y": -615.9511525760985
+      },
+      "rotation": 224.63915416442433,
+      "mates": [],
+      "host": "dn3d4you"
+    },
+    {
+      "uid": "jwr8gf7a",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 168.42430452047066,
+        "y": 2.982231119409607
+      },
+      "rotation": 270.32744204483106,
+      "mates": [],
+      "host": "sv5ye7xx"
+    },
+    {
+      "uid": "ks6179hl",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 252.27250515379464,
+        "y": 210.12156145118306
+      },
+      "rotation": 225.45021207516652,
+      "mates": [],
+      "host": "nlg0ry6j"
+    },
+    {
+      "uid": "vqewtwc8",
+      "defId": "c8228-r2-outer-border",
+      "pos": {
+        "x": 458.06929106405005,
+        "y": 297.2661408972331
+      },
+      "rotation": 180.45021207516652,
+      "mates": [],
+      "host": "nlg0ry6j"
+    },
+    {
+      "uid": "3lgpwrm0",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 457.41785937128344,
+        "y": -1116.726825444875
+      },
+      "rotation": 359.51680396192296,
+      "mates": [],
+      "host": "m9idwlic"
+    },
+    {
+      "uid": "cow2em0w",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 2265.9945610646414,
+        "y": -1118.6332064977958
+      },
+      "rotation": 0.31562068147422906,
+      "mates": [],
+      "host": "pv1klf2p"
+    },
+    {
+      "uid": "c4z7pdmx",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2616.58910325392,
+        "y": 297.2862715193876
+      },
+      "rotation": 179.51680396192273,
+      "mates": [],
+      "host": "v9hyiflb"
+    },
+    {
+      "uid": "tbhucw6y",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 808.0124015605604,
+        "y": 299.19265257230944
+      },
+      "rotation": 180.31562068147423,
+      "mates": [],
+      "host": "dgbu2cwp"
+    },
+    {
+      "uid": "mx2pf25a",
+      "defId": "c8295-elevated-crossover",
+      "pos": {
+        "x": 1537.003481312601,
+        "y": -409.7202769627455
+      },
+      "rotation": 134.92910088621556,
+      "mates": [
+        {
+          "uid": "84muo9ka",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "i6jlqstj",
+          "connectorIdx": 1
+        },
+        {
+          "uid": "s0tzh78s",
+          "connectorIdx": 0
+        },
+        {
+          "uid": "3fems8d6",
+          "connectorIdx": 1
+        }
+      ]
+    },
+    {
+      "uid": "66qeey2g",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2615.9376715611515,
+        "y": -1116.7066948227205
+      },
+      "rotation": 0.45021207516651884,
+      "mates": [],
+      "host": "7ru526pe"
+    },
+    {
+      "uid": "d9ocnben",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2821.734457471407,
+        "y": -1029.5621153766706
+      },
+      "rotation": 45.45021207516652,
+      "mates": [],
+      "host": "7ru526pe"
+    },
+    {
+      "uid": "mblem6rx",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2905.5826581047313,
+        "y": -822.4227850448974
+      },
+      "rotation": 90.32744204483106,
+      "mates": [],
+      "host": "v8yrvqt8"
+    },
+    {
+      "uid": "fgn0xq4x",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 251.84224610488184,
+        "y": -1029.181326321798
+      },
+      "rotation": 314.43853866486654,
+      "mates": [],
+      "host": "9x6zccki"
+    },
+    {
+      "uid": "6iw5qis7",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 168.37501307451828,
+        "y": -821.8851061656757
+      },
+      "rotation": 269.4444502934123,
+      "mates": [],
+      "host": "fckon991"
+    },
+    {
+      "uid": "dxp954xu",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 255.2500773347124,
+        "y": -615.9511525760985
+      },
+      "rotation": 224.63915416442433,
+      "mates": [],
+      "host": "dn3d4you"
+    },
+    {
+      "uid": "85ws9h6c",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2818.7568852904897,
+        "y": -203.4894013493896
+      },
+      "rotation": 44.639154164424326,
+      "mates": [],
+      "host": "s2j3a53z"
+    },
+    {
+      "uid": "j1hb1p8l",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2905.631949550684,
+        "y": 2.4445522401874236
+      },
+      "rotation": 89.4444502934121,
+      "mates": [],
+      "host": "xhimi0vj"
+    },
+    {
+      "uid": "75zwxr3z",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 2822.1647165203212,
+        "y": 209.74077239630992
+      },
+      "rotation": 134.4385386648662,
+      "mates": [],
+      "host": "339d0s70"
+    },
+    {
+      "uid": "i9fgui37",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 168.42430452047068,
+        "y": 2.9822311194096316
+      },
+      "rotation": 270.32744204483106,
+      "mates": [],
+      "host": "sv5ye7xx"
+    },
+    {
+      "uid": "tj8cifrs",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 252.2725051537946,
+        "y": 210.1215614511831
+      },
+      "rotation": 225.45021207516652,
+      "mates": [],
+      "host": "nlg0ry6j"
+    },
+    {
+      "uid": "lydy675c",
+      "defId": "c8225-r2-inner-border",
+      "pos": {
+        "x": 458.06929106405,
+        "y": 297.26614089723313
+      },
+      "rotation": 180.45021207516652,
+      "mates": [],
+      "host": "nlg0ry6j"
+    },
+    {
+      "uid": "yi6qu2bk",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 2266.750704650086,
+        "y": 299.4021218260745
+      },
+      "rotation": 359.76696913456715,
+      "mates": [],
+      "host": "igaldcte"
+    },
+    {
+      "uid": "y7oxhgdh",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2615.989250721414,
+        "y": -1116.7051992210047
+      },
+      "rotation": 180.31562068147423,
+      "mates": [],
+      "host": "pv1klf2p"
+    },
+    {
+      "uid": "3w57l50c",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 439.01800017956276,
+        "y": 297.15998204334875
+      },
+      "rotation": 0.31562068147422906,
+      "mates": [],
+      "host": "dgbu2cwp"
+    },
+    {
+      "uid": "qdedpygc",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 807.2562579751178,
+        "y": -1118.84267575156
+      },
+      "rotation": 179.7669691345675,
+      "mates": [],
+      "host": "njmqi3qo"
+    },
+    {
+      "uid": "tmrjuk6a",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 255.30165649497476,
+        "y": -615.9496569743828
+      },
+      "rotation": 45.016977455220285,
+      "mates": [],
+      "host": "en40kxut"
+    },
+    {
+      "uid": "7d372n2a",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 379.0086709705389,
+        "y": -492.1693088994863
+      },
+      "rotation": 225.01697745522029,
+      "mates": [],
+      "host": "en40kxut"
+    },
+    {
+      "uid": "lhrklrsq",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2695.0473204039317,
+        "y": -492.73422455973844
+      },
+      "rotation": 315.0169774552205,
+      "mates": [],
+      "host": "1r8paheg"
+    },
+    {
+      "uid": "p3uwwg1i",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2818.827668478829,
+        "y": -616.441239035302
+      },
+      "rotation": 135.0169774552205,
+      "mates": [],
+      "host": "1r8paheg"
+    },
+    {
+      "uid": "92l0z17j",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2694.9982916546633,
+        "y": -327.27124502600174
+      },
+      "rotation": 45.01697745522051,
+      "mates": [],
+      "host": "1r8paheg"
+    },
+    {
+      "uid": "s7msrbvk",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 2818.7053061302267,
+        "y": -203.49089695110467
+      },
+      "rotation": 225.0169774552205,
+      "mates": [],
+      "host": "1r8paheg"
+    },
+    {
+      "uid": "lua6n897",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 255.17929414637427,
+        "y": -202.9993148901855
+      },
+      "rotation": 315.0169774552203,
+      "mates": [],
+      "host": "en40kxut"
+    },
+    {
+      "uid": "hbjn862u",
+      "defId": "c8223-half-straight-border",
+      "pos": {
+        "x": 378.9596422212709,
+        "y": -326.70632936574964
+      },
+      "rotation": 135.01697745522029,
+      "mates": [],
+      "host": "en40kxut"
+    },
+    {
+      "uid": "j8v504fm",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 2074.1813213855717,
+        "y": -889.1216050765332
+      },
+      "rotation": 359.9617331147847,
+      "mates": [],
+      "host": "918gigcn"
+    },
+    {
+      "uid": "c2o8boxe",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 1978.0414246988835,
+        "y": -849.2239082079153
+      },
+      "rotation": 314.9617331147847,
+      "mates": [],
+      "host": "918gigcn"
+    },
+    {
+      "uid": "qocm8z4a",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 1095.9655379263238,
+        "y": 29.783354282419637
+      },
+      "rotation": 134.961733114784,
+      "mates": [],
+      "host": "zkh9ctxk"
+    },
+    {
+      "uid": "77gk9be8",
+      "defId": "c8240-r1-outer-border",
+      "pos": {
+        "x": 999.825641239636,
+        "y": 69.68105115103866
+      },
+      "rotation": 179.961733114784,
+      "mates": [],
+      "host": "zkh9ctxk"
+    },
+    {
+      "uid": "gsml7ew1",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 2074.1813213855717,
+        "y": -889.1216050765332
+      },
+      "rotation": 359.9617331147847,
+      "mates": [],
+      "host": "918gigcn"
+    },
+    {
+      "uid": "wjioub98",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 2074.1813213855717,
+        "y": -889.1216050765332
+      },
+      "rotation": 359.9617331147847,
+      "mates": [],
+      "host": "918gigcn"
+    },
+    {
+      "uid": "xtvoy8n2",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 1978.0414246988835,
+        "y": -849.2239082079153
+      },
+      "rotation": 314.9617331147847,
+      "mates": [],
+      "host": "918gigcn"
+    },
+    {
+      "uid": "iyfa4800",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 991.628033543547,
+        "y": -152.5352573938021
+      },
+      "rotation": 0,
+      "mates": []
+    },
+    {
+      "uid": "5186p6uk",
+      "defId": "c8279-r1-inner-border",
+      "pos": {
+        "x": 923.0620980113317,
+        "y": -139.21497040029521
+      },
+      "rotation": 337.5,
+      "mates": []
+    },
+    {
+      "uid": "bmdds8hr",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 2170.422784442047,
+        "y": -849.3528956595588
+      },
+      "rotation": 44.782550373194,
+      "mates": [],
+      "host": "iflp3yrl"
+    },
+    {
+      "uid": "4frvojlo",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 1977.9930665416662,
+        "y": -849.2233767446826
+      },
+      "rotation": 135.1425914775914,
+      "mates": [],
+      "host": "2gvjaq6z"
+    },
+    {
+      "uid": "fy23x70v",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 903.5841781831606,
+        "y": 29.912341734065073
+      },
+      "rotation": 224.7825503731931,
+      "mates": [],
+      "host": "f2nih49d"
+    },
+    {
+      "uid": "ih4log05",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 1729.8905406366837,
+        "y": -602.3526886515688
+      },
+      "rotation": 315.1425914775914,
+      "mates": [],
+      "host": "2gvjaq6z"
+    },
+    {
+      "uid": "61s257m4",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 1344.1164219885206,
+        "y": -217.08786527393022
+      },
+      "rotation": 135.14259147759049,
+      "mates": [],
+      "host": "98jjyfr8"
+    },
+    {
+      "uid": "afv8ydkr",
+      "defId": "c8233-lead-in-border",
+      "pos": {
+        "x": 1096.013896083542,
+        "y": 29.782822819187544
+      },
+      "rotation": 315.1425914775905,
+      "mates": [],
+      "host": "98jjyfr8"
+    },
+    {
+      "uid": "7l8u4yrg",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 655.1593223434489,
+        "y": -216.63398454361135
+      },
+      "rotation": 44.78255037319309,
+      "mates": [],
+      "host": "f2nih49d"
+    },
+    {
+      "uid": "decy7rno",
+      "defId": "c8233-lead-out-border",
+      "pos": {
+        "x": 2418.8476402817546,
+        "y": -602.8065693818785
+      },
+      "rotation": 224.782550373194,
+      "mates": [],
+      "host": "iflp3yrl"
+    }
+  ]
+}

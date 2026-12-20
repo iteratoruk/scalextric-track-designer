@@ -1,0 +1,29 @@
+Pieces: 110
+  2 x C8201 R1 Hairpin
+  2 x C8203 Racing Curve
+  14 x C8205 Standard Straight
+  12 x C8206 R2 Curve
+  2 x C8207 Half Straight
+  2 x C8210 Straight Crossover
+  8 x C8223 Half-Straight Border
+  12 x C8225 R2 Inner Border
+  12 x C8228 R2 Outer Border
+  8 x C8233 Lead-In Border
+  8 x C8233 Lead-Out Border
+  14 x C8236 Short Straight
+  4 x C8240 R1 Outer Border
+  2 x C8246 Sideswipe (expanding)
+  2 x C8246 Sideswipe (narrowing)
+  5 x C8279 R1 Inner Border
+  1 x C8295 Elevated Crossover
+Joints: 56, 0 bent too far
+Free ends: 0
+Loops nearly closed: 0
+Circuits: 1
+  Lanes 14.01 m and 14.01 m (equal)
+Pieces that don't fit in the room: 0
+Crossings: 0, 0 colliding
+Pieces too steep: 0
+Borders: 57, 2 loose, 2 sharing a place
+  loose R1 Inner Border would clip to R1 Hairpin, turned 135°
+  loose R1 Inner Border would clip to R1 Hairpin, turned 180°

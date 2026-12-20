@@ -171,7 +171,8 @@ npm run preview    # serve the production build locally
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) — short version: open an issue, add a
-test, make it pass, open a PR.
+test, make it pass, open a PR. A layout can be a test: see
+[layouts/](layouts/README.md).
 
 ## Controls
 
@@ -214,3 +215,9 @@ src/
 ```
 
 See [`docs/design.md`](docs/design.md) for the data model and snapping rules.
+
+## Licence
+
+Free software under the [GNU General Public License, version 3](LICENSE). You can use,
+change and share it. If you pass on a changed version, it must be under the same licence,
+with its source.

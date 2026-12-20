@@ -20,6 +20,9 @@ The recommended path for any change is:
    [`src/canvas/snap.test.ts`](src/canvas/snap.test.ts) for examples). For
    rendering and DOM work, tests are encouraged but not yet required while the
    testing layer for the canvas matures.
+
+   **A layout can be the test.** If a layout shows the problem, export it, put it in
+   [`layouts/`](layouts/README.md) and run the tests. There is no code to write.
 3. **Code to pass it.** Make the change. Keep the type-check and the test suite
    green:
 
